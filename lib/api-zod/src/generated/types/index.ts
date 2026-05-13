@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 
 export * from "./articleResult";
@@ -14,6 +14,10 @@ export * from "./auditEventDetails";
 export * from "./auditEventEventType";
 export * from "./auditEventResult";
 export * from "./auditResponse";
+export * from "./authorizationSessionHeaderParameter";
+export * from "./authUser";
+export * from "./authUserEnvelope";
+export * from "./beginBrowserLoginParams";
 export * from "./clearSession200";
 export * from "./commandInput";
 export * from "./commandInputForceMode";
@@ -23,6 +27,7 @@ export * from "./commandResponseDataParserMode";
 export * from "./deviceCommand";
 export * from "./deviceCommandDeviceType";
 export * from "./deviceCommandSafetyLevel";
+export * from "./handleBrowserLoginCallbackParams";
 export * from "./healthStatus";
 export * from "./healthStatusAuditTrail";
 export * from "./healthStatusHardwareMode";
@@ -30,6 +35,9 @@ export * from "./healthStatusParserMode";
 export * from "./healthStatusPersistenceMode";
 export * from "./healthStatusSafetyGate";
 export * from "./healthStatusSimulator";
+export * from "./logoutSuccess";
+export * from "./mobileTokenExchangeRequest";
+export * from "./mobileTokenExchangeSuccess";
 export * from "./safetyDecision";
 export * from "./safetyDecisionDecision";
 export * from "./sessionInfo";

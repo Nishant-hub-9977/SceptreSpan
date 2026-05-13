@@ -3,13 +3,14 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 
 export type SessionInfoPersistenceMode =
   (typeof SessionInfoPersistenceMode)[keyof typeof SessionInfoPersistenceMode];
 
 export const SessionInfoPersistenceMode = {
+  database: "database",
   "server-session": "server-session",
   "local-fallback": "local-fallback",
 } as const;

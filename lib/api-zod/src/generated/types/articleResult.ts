@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 import type { ArticleResultArticle } from "./articleResultArticle";
 import type { ArticleResultStatus } from "./articleResultStatus";

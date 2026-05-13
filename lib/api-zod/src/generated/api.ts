@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 import * as zod from "zod";
 
@@ -14,8 +14,9 @@ export const HealthCheckResponse = zod.object({
   ok: zod.boolean(),
   service: zod.string(),
   version: zod.string(),
+  auth: zod.string(),
   parserMode: zod.enum(["gemini", "mock", "fallback", "unconfigured"]),
-  persistenceMode: zod.enum(["server-session", "local-fallback"]),
+  persistenceMode: zod.enum(["database", "server-session", "local-fallback"]),
   hardwareMode: zod.enum(["disabled"]),
   safetyGate: zod.enum(["active"]),
   simulator: zod.enum(["active"]),
@@ -28,7 +29,86 @@ export const HealthCheckResponse = zod.object({
  */
 export const GetStatusResponse = zod.object({
   parserMode: zod.enum(["gemini", "mock"]),
-  persistenceMode: zod.enum(["server-session", "local-fallback"]),
+  persistenceMode: zod.enum(["database", "server-session", "local-fallback"]),
+});
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentAuthUserHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const GetCurrentAuthUserResponse = zod.object({
+  user: zod.union([
+    zod.object({
+      id: zod.string(),
+      email: zod.string().nullable(),
+      firstName: zod.string().nullable(),
+      lastName: zod.string().nullable(),
+      profileImageUrl: zod.string().nullable(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary Start the browser OIDC login flow
+ */
+export const BeginBrowserLoginQueryParams = zod.object({
+  returnTo: zod.coerce.string().optional(),
+});
+
+/**
+ * @summary Complete the browser OIDC login flow
+ */
+export const HandleBrowserLoginCallbackQueryParams = zod.object({
+  code: zod.coerce.string().optional(),
+  state: zod.coerce.string().optional(),
+  iss: zod.coerce.string().optional(),
+});
+
+/**
+ * @summary Clear the session and begin OIDC logout
+ */
+export const LogoutBrowserSessionHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+/**
+ * @summary Exchange a mobile OIDC code for a session token
+ */
+
+export const ExchangeMobileAuthorizationCodeBody = zod.object({
+  code: zod.string().min(1),
+  code_verifier: zod.string().min(1),
+  redirect_uri: zod.string().min(1),
+  state: zod.string().min(1),
+  nonce: zod.string().min(1).optional(),
+});
+
+export const ExchangeMobileAuthorizationCodeResponse = zod.object({
+  token: zod.string(),
+});
+
+/**
+ * @summary Delete a mobile session token
+ */
+export const LogoutMobileSessionHeader = zod.object({
+  Authorization: zod
+    .string()
+    .optional()
+    .describe("Opaque session token — `Bearer <sid>`."),
+});
+
+export const LogoutMobileSessionResponse = zod.object({
+  success: zod.boolean(),
 });
 
 /**
@@ -48,7 +128,11 @@ export const GetSessionResponse = zod.object({
       fallbackCount: zod.number(),
       currentLogicalTime: zod.number(),
       parserModePreference: zod.enum(["auto", "mock"]),
-      persistenceMode: zod.enum(["server-session", "local-fallback"]),
+      persistenceMode: zod.enum([
+        "database",
+        "server-session",
+        "local-fallback",
+      ]),
     }),
     simulatorState: zod.object({
       ledOn: zod.boolean(),
@@ -208,7 +292,11 @@ export const ParseCommandResponse = zod.object({
       fallbackCount: zod.number(),
       currentLogicalTime: zod.number(),
       parserModePreference: zod.enum(["auto", "mock"]),
-      persistenceMode: zod.enum(["server-session", "local-fallback"]),
+      persistenceMode: zod.enum([
+        "database",
+        "server-session",
+        "local-fallback",
+      ]),
     }),
   }),
 });

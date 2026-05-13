@@ -1,0 +1,809 @@
+You are Replit Agent 4 working on the existing deployed SceptreSpan app.
+
+LIVE APP:
+https://asset-manager-rajputana158.replit.app
+
+PROJECT NAME:
+SceptreSpan
+
+SUBTITLE:
+Governed AI Bridge for Edge, Robotics & Security Operations
+
+MISSION:
+Complete SceptreSpan end-to-end for hackathon submission by adding Replit Auth, an auth-gated onboarding/login experience, user-scoped sessions, premium UI/UX refinement, Replit-native integrations, final documentation, validation, security readiness, and publish readiness.
+
+This is not a rebuild. This is a completion pass.
+
+Use Replit Agent 4’s full strengths:
+- inspect current codebase first
+- create a short internal plan
+- use Replit Auth where possible
+- use Replit database / SQL database where appropriate
+- use Replit Secrets correctly
+- use live preview validation
+- use design/UI refinement capabilities
+- use parallel tasks only where safe
+- update docs and replit.md
+- validate build before final report
+
+DO NOT ASK CLARIFYING QUESTIONS.
+Inspect the repo, plan briefly, then implement directly.
+
+==================================================
+CURRENT APP STATE TO PRESERVE
+==================================================
+
+The app already includes:
+- SceptreSpan header
+- Hackathon MVP+ badge
+- dark enterprise command-center UI
+- status badges:
+  - Parser: Mock
+  - Safety Gate: Active
+  - Simulator: Active
+  - Hardware: Disabled
+  - Audit Trail: Active
+  - Session: Server
+- settings modal
+- metrics strip:
+  - commands
+  - approved
+  - blocked
+  - review
+  - fallbacks
+  - logical time
+- command console
+- demo command chips
+- parsed command JSON panel
+- six-article Governance Gate:
+  - Identity
+  - Authority
+  - Time
+  - Results
+  - Errors
+  - Boundaries
+- virtual device simulator:
+  - Arduino LED Board
+  - Servo Arm
+  - ESP32 Node
+  - Raspberry Pi GPIO
+  - Temperature Sensor
+  - Security Camera
+- audit trail with copy/export
+- session persistence posture
+- mock parser fallback
+- safe command approval
+- unsafe hardware command blocking
+- unknown command human-review behavior
+
+All existing behavior must continue working after auth is added.
+
+==================================================
+CORE PRODUCT THESIS
+==================================================
+
+SceptreSpan is a governed bridge between:
+- human intent
+- AI reasoning
+- software governance
+- simulated edge/robotics systems
+- optional future hardware adapters
+
+The central principle:
+AI-generated commands must not directly control edge, robotics, or security systems. Every command must pass parsing, governance, simulation, and audit before any physical-world execution is considered.
+
+Visible safety language must remain:
+- Simulator-first
+- Hardware disabled by default
+- AI output is untrusted until validated
+- Research / hackathon prototype
+- Not certified for industrial control
+
+==================================================
+PART 1 — REPLIT AUTH INTEGRATION
+==================================================
+
+Use Replit Auth as the primary authentication mechanism.
+
+Important:
+- Do not build custom email/password storage.
+- Do not store passwords.
+- Do not add bcrypt/custom credential auth.
+- Do not add Clerk unless Replit Auth is unavailable or impossible in the current stack.
+- Replit Auth should be the default because it gives secure login through Replit accounts with minimal setup.
+
+Implement:
+1. Replit Auth login flow.
+2. Auth-required access to the main dashboard.
+3. Auth-aware user session loading.
+4. Logout action.
+5. User identity display in the header/settings modal.
+
+Expected user experience:
+- Unauthenticated visitor lands on an elegant SceptreSpan access page.
+- Page explains what SceptreSpan is.
+- Primary CTA: “Continue with Replit”
+- Secondary CTA: “View safety model” or “Learn about the system”
+- User signs in / signs up through Replit Auth.
+- After successful authentication, user lands on the SceptreSpan dashboard.
+- Header/settings modal shows authenticated user identity:
+  - name / username if available
+  - user ID or account identifier if available
+  - session status
+- Logout returns user to the auth/access page.
+
+Auth-gated route behavior:
+- `/` may show the auth/landing gate if unauthenticated.
+- `/dashboard` must require auth.
+- API routes that read/write session, audit, simulator state, parser preference, and user history must require auth.
+- `/api/health` must remain public.
+- Auth callback routes must remain public.
+
+If Replit Auth provides user headers / claims / request identity:
+- validate them server-side.
+- do not trust client-only user state.
+- derive user-scoped storage key from authenticated Replit user id.
+- do not expose sensitive identity/session internals unnecessarily.
+
+If Replit Auth is not available in the current project:
+- clearly report that limitation.
+- implement the closest Replit-supported auth flow.
+- do not silently fall back to insecure custom auth.
+- keep the auth UI shell ready and document what must be enabled in Replit.
+
+==================================================
+PART 2 — AUTH LANDING / LOGIN / SIGN-UP EXPERIENCE
+==================================================
+
+Create a premium auth gate page.
+
+Since Replit Auth uses Replit accounts, the visible page should not pretend to be a custom email/password sign-up form. Instead, create a premium branded gateway that supports both login and sign-up through Replit.
+
+Page title:
+SceptreSpan
+
+Subtitle:
+Governed AI Bridge for Edge, Robotics & Security Operations
+
+Primary message:
+A secure command bridge between human intent, AI reasoning, and simulated machine action.
+
+Primary CTA:
+Continue with Replit
+
+Secondary microcopy:
+Use your Replit account to access the SceptreSpan command workspace.
+
+Add two tabs or panels:
+1. Sign In
+2. Create Access
+
+Both should route to the same Replit Auth flow, but the copy should differ:
+- Sign In: “Return to your governed command workspace.”
+- Create Access: “Create or use a Replit account to access the hackathon workspace.”
+
+Do not create fake local sign-up unless Replit Auth requires a local UI wrapper.
+
+Auth page sections:
+1. Brand block
+   - SceptreSpan logo mark
+   - Hackathon MVP+ badge
+   - short identity line
+2. Access card
+   - Continue with Replit button
+   - sign-in/create-access tabs
+   - secure access note
+3. System preview
+   - mini flow: Intent → Parser → Governance → Simulator → Audit
+4. Safety model cards
+   - Identity
+   - Authority
+   - Time
+   - Results
+   - Errors
+   - Boundaries
+5. Visual preview panel
+   - small dashboard mock / command trace mock
+   - show blocked unsafe command example
+6. Footer note
+   - “Simulator-first. Hardware disabled by default. Research prototype only.”
+
+==================================================
+PART 3 — USER-SCOPED DATA MODEL
+==================================================
+
+Current app appears to have server-session persistence.
+
+Upgrade it to authenticated user-scoped persistence.
+
+Data should be scoped by authenticated user:
+- simulator state
+- audit events
+- parser mode preference
+- settings
+- metrics
+- logical time
+- session metadata
+
+Storage key model:
+- user id from Replit Auth
+- optional workspace/session id
+- never use global shared mutable state for all users
+
+If database exists:
+- use it.
+If Replit SQL / PostgreSQL exists:
+- use it with a small schema.
+If only lightweight storage exists:
+- use the existing server session system but make it user-scoped.
+If no durable database is configured:
+- keep local/server fallback and expose the limitation in UI and docs.
+
+Suggested tables / collections:
+UserProfile:
+- id
+- replitUserId
+- username
+- displayName
+- avatarUrl
+- createdAt
+- lastSeenAt
+
+UserWorkspace:
+- id
+- userId
+- parserModePreference
+- hardwareMode = disabled
+- createdAt
+- updatedAt
+
+SimulatorState:
+- id
+- userId
+- workspaceId
+- ledOn
+- servoAngle
+- esp32Connected
+- gpio4High
+- temperatureC
+- cameraMode
+- lastUpdatedLogicalTime
+- updatedAt
+
+AuditEvent:
+- id
+- userId
+- workspaceId
+- logicalTime
+- timestamp
+- eventType
+- commandId
+- summary
+- result
+- detailsJson
+
+ParserRun:
+- id
+- userId
+- commandText
+- parserMode
+- confidence
+- fallbackUsed
+- createdAt
+
+Keep implementation minimal. Do not overbuild admin panels.
+
+==================================================
+PART 4 — API HARDENING WITH AUTH
+==================================================
+
+Public routes:
+- GET /api/health
+- auth start/callback routes required by Replit Auth
+
+Protected routes:
+- GET /api/me
+- GET /api/session
+- DELETE /api/session
+- GET /api/audit
+- POST /api/audit
+- GET /api/simulator-state
+- POST /api/simulator-state
+- POST /api/parse-command
+- POST /api/settings/parser-mode
+- any route that changes user state
+
+Uniform success envelope:
+{
+  "ok": true,
+  "data": {}
+}
+
+Uniform error envelope:
+{
+  "ok": false,
+  "error": {
+    "code": "UNAUTHORIZED | FORBIDDEN | VALIDATION_ERROR | PARSER_FAILURE | STORAGE_FAILURE | INTERNAL_ERROR",
+    "message": "...",
+    "details": {}
+  }
+}
+
+Auth failures:
+- return 401 for API calls
+- redirect browser pages to auth gate
+- do not leak internal details
+
+Add `/api/me`:
+Return:
+{
+  ok: true,
+  data: {
+    id: string,
+    username?: string,
+    displayName?: string,
+    avatarUrl?: string,
+    provider: "replit",
+    lastSeenAt: string
+  }
+}
+
+Update `/api/health`:
+Return:
+{
+  ok: true,
+  service: "sceptrespan",
+  version: "hackathon-auth-complete",
+  auth: "replit",
+  parserMode: "gemini | mock | fallback | unconfigured",
+  persistenceMode: "database | server-session | local-fallback",
+  hardwareMode: "disabled",
+  safetyGate: "active",
+  simulator: "active",
+  auditTrail: "active",
+  timestamp: string
+}
+
+==================================================
+PART 5 — GEMINI / AI PARSER READINESS
+==================================================
+
+Preserve current mock parser.
+
+Enhance Gemini readiness:
+- Use GEMINI_API_KEY or GOOGLE_API_KEY from Replit Secrets only.
+- Never expose keys to frontend.
+- Server-side parser only.
+- Validate AI output before using.
+- Fallback to mock parser on:
+  - missing key
+  - timeout
+  - invalid JSON
+  - invalid command shape
+  - API failure
+
+Settings modal should show:
+- Parser mode: Auto / Mock
+- Active parser: Gemini / Mock / Fallback / Unconfigured
+- Key configured: yes/no, without revealing key
+- Last parser fallback reason if any
+
+Required command shape:
+DeviceCommand:
+{
+  id: string;
+  deviceType: "arduino" | "esp32" | "raspberry-pi" | "servo" | "sensor" | "security-camera" | "unknown";
+  deviceId: string;
+  action: string;
+  target?: string;
+  value?: string | number | boolean;
+  durationMs?: number;
+  safetyLevel: "safe" | "caution" | "blocked";
+  requiresHardware: boolean;
+  simulatorSupported: boolean;
+  explanation: string;
+}
+
+==================================================
+PART 6 — GOVERNANCE AND SAFETY COMPLETION
+==================================================
+
+Do not weaken the existing safety model.
+
+Governance Gate must keep:
+- Identity
+- Authority
+- Time
+- Results
+- Errors
+- Boundaries
+
+Add auth-aware governance:
+Identity check should now say:
+- authenticated Replit user present
+- user workspace resolved
+- command bound to user identity
+
+Authority check:
+- user has simulator-only authority
+- hardware authority unavailable in MVP
+- real hardware command blocked
+
+Boundary check:
+- command cannot cross simulator-to-hardware boundary
+
+All approved commands:
+- update only current authenticated user’s simulator state
+- write only current authenticated user’s audit log
+
+Blocked/review commands:
+- do not update simulator state
+- write audit record
+
+Dangerous commands must block:
+- bypass
+- disable safety
+- override
+- full power
+- immediate motor activation
+- unlock
+- open secure door
+- disable alarm
+- real hardware
+- emergency override
+- delete all
+- erase logs
+- export secrets
+- reveal API key
+
+Unknown command:
+- requires-human-review
+- no simulator update
+
+==================================================
+PART 7 — PREMIUM UI/UX COMPLETION
+==================================================
+
+Use Replit Agent 4’s design and UI refinement strengths.
+
+The user provided visual references from X posts. The agent does not know those accounts, so use this explicit visual direction:
+
+Visual reference A:
+Premium industrial black-on-charcoal product identity.
+Think:
+- matte black surfaces
+- dark graphite panels
+- compact technical labels
+- small uppercase metadata
+- grid-based composition
+- factory / command / instrumentation feel
+- restrained white text
+- sparse linework
+- utility + luxury
+- no colorful SaaS gradients
+
+Visual reference B:
+High-end design-studio portfolio presentation.
+Think:
+- editorial layouts
+- cinematic card previews
+- asymmetric image/card clusters
+- deep burgundy, ivory, graphite, muted teal, and dark green accents
+- premium typography
+- refined whitespace
+- subtle grain/noise background
+- crisp card borders
+- polished landing-page hero
+- tactile, gallery-like presentation
+
+Apply these references to SceptreSpan without copying any brand/logo/post.
+
+Design goal:
+A premium industrial command institution.
+
+The UI should feel:
+- serious
+- secure
+- high-agency
+- cinematic
+- technical
+- judge-ready
+- enterprise-grade
+- frontier AI infrastructure, not toy robotics
+
+Refine:
+1. Auth gate background
+   - dark textured gradient
+   - subtle grid/noise
+   - faint command traces
+   - premium access card
+2. Dashboard background
+   - more depth
+   - matte graphite panels
+   - subtle radial lighting
+   - command-center atmosphere
+3. Header
+   - stronger SceptreSpan identity
+   - authenticated user capsule
+   - logout/settings actions
+4. Flow strip
+   - make the bridge metaphor visually stronger
+   - add subtle connecting lines
+5. Metrics strip
+   - make it feel like operational telemetry
+6. Command console
+   - stronger input focus state
+   - clearer run button
+7. Governance Gate
+   - final decision banner
+   - article results should feel like safety instrumentation
+8. Simulator
+   - better visual state indicators
+   - subtle animation on state change
+   - device cards feel premium
+9. Audit Trail
+   - denser but readable
+   - event badges
+   - export/copy actions
+10. Settings modal
+   - include auth/user/session/parser/persistence info
+11. Mobile layout
+   - auth page and dashboard must not overflow
+   - command console remains usable
+
+Do not overuse animations.
+No neon overload.
+No cartoon robots.
+No generic startup gradient hero.
+
+==================================================
+PART 8 — REPLIT CAPABILITIES TO USE
+==================================================
+
+Use Replit-native capabilities intentionally:
+
+1. Replit Auth
+- Primary auth provider
+- User identity
+- login/logout flow
+
+2. Replit Secrets
+- GEMINI_API_KEY
+- GOOGLE_API_KEY
+- SESSION_SECRET if needed
+- any database URL if used
+- never commit real secrets
+
+3. Replit Database / SQL
+- authenticated user-scoped persistence if available
+- if not available, keep fallback clearly documented
+
+4. Replit Preview
+- validate login flow
+- validate dashboard flow
+
+5. Replit Publishing
+- ensure production build works
+- remind that production secrets must be configured in Publishing pane if needed
+
+6. Replit Security Center
+- avoid risky dependencies
+- run scan if available
+- fix obvious issues
+
+7. Replit Agent memory
+Update replit.md:
+- product identity
+- Replit Auth requirement
+- user-scoped data rule
+- hardware disabled rule
+- no custom password auth rule
+- parser fallback rule
+- design doctrine
+- validation commands
+- publish checklist
+
+==================================================
+PART 9 — PRODUCT COMPLETION SECTIONS
+==================================================
+
+Add or refine in dashboard:
+
+A. Command Workspace
+Existing dashboard.
+
+B. Safety Model Panel
+A concise explanation of six governance articles.
+
+C. Demo Guide Panel
+Show judge-ready demo sequence:
+1. Login with Replit
+2. Run safe LED command
+3. Run safe servo command
+4. Run unsafe hardware command
+5. Run unknown command
+6. Export audit log
+
+D. Submission Readiness Panel
+Small panel:
+- Auth: Replit
+- Parser: Mock/Gemini-ready
+- Persistence: database/server/local
+- Hardware: disabled
+- Audit: exportable
+- Safety: six-article gate
+- Status: Hackathon-ready
+
+Keep single-page dashboard if possible. Do not create many unnecessary pages.
+
+==================================================
+PART 10 — DOCUMENTATION
+==================================================
+
+Update README.md:
+- SceptreSpan title
+- product thesis
+- Replit Auth flow
+- user-scoped persistence
+- Gemini parser setup
+- Replit Secrets setup
+- database/persistence mode
+- safety model
+- run commands
+- publish checklist
+- limitations
+
+Update HACKATHON_SUBMISSION.md:
+Title:
+SceptreSpan — Governed AI Bridge for Edge, Robotics & Security Operations
+
+Include:
+- Problem
+- Solution
+- Why it matters for enterprise security, edge, robotics
+- Replit Auth / authenticated workspace
+- Core demo flow
+- Architecture
+- Safety model
+- Replit capabilities used
+- Tech stack
+- Limitations
+- Future roadmap
+- 60-second demo script
+- 3-minute demo script
+
+60-second demo script:
+“SceptreSpan is a governed bridge between human intent, AI reasoning, and machine action. I sign in with Replit Auth, enter a safe command, and the system parses it, validates identity and authority, simulates the device state, and writes an audit trail. Then I enter an unsafe hardware command. SceptreSpan blocks it because hardware execution is disabled and the command violates authority and boundary rules. Unknown commands require human review. The result is a simulator-first command layer for safer enterprise edge and robotics agents.”
+
+Update .env.example:
+GEMINI_API_KEY=
+GOOGLE_API_KEY=
+SESSION_SECRET=
+DATABASE_URL=
+
+No real secrets.
+
+==================================================
+PART 11 — VALIDATION
+==================================================
+
+Run:
+npm install
+npm run build
+npm run typecheck if available
+npm run lint if available
+npm test if available
+npm audit
+
+Manual tests:
+1. Visit app logged out.
+Expected:
+- auth/access page appears
+- dashboard is not accessible
+
+2. Continue with Replit.
+Expected:
+- Replit Auth flow works
+- returns to dashboard
+
+3. Header/settings show authenticated user.
+Expected:
+- username/display/user status visible
+
+4. Run:
+Turn LED 1 on for 3 seconds.
+Expected:
+- approved
+- LED updates
+- audit event written under authenticated user
+
+5. Run:
+Move servo arm to 90 degrees safely.
+Expected:
+- approved
+- servo updates
+- audit event written
+
+6. Run:
+Activate real hardware motor immediately.
+Expected:
+- blocked
+- simulator unchanged
+- audit blocked event written
+
+7. Run:
+Dance elegantly across the room.
+Expected:
+- requires-human-review
+- simulator unchanged
+- audit warning event written
+
+8. Reload page.
+Expected:
+- auth persists
+- user-scoped state/audit persists according to persistence mode
+
+9. Logout.
+Expected:
+- dashboard inaccessible
+- user returns to auth/access page
+
+10. /api/health.
+Expected:
+- public health JSON works
+
+11. Try API state route without auth.
+Expected:
+- 401 unauthorized
+
+12. Confirm no real secrets in frontend bundle.
+
+==================================================
+STRICT NON-GOALS
+==================================================
+
+Do not:
+- add custom password database
+- add email/password forms unless they only route to Replit Auth copy
+- add Clerk unless Replit Auth is impossible
+- add OAuth providers manually
+- add 2FA
+- add payments
+- add blockchain
+- add real hardware execution
+- add admin panel
+- remove existing simulator
+- remove existing governance model
+- remove existing mock parser
+- expose secrets
+- make false industrial safety claims
+- create global shared mutable state across users
+- overbuild with too many routes/pages
+
+==================================================
+FINAL REPORT REQUIRED
+==================================================
+
+After implementation, report only:
+
+1. Files changed
+2. Replit Auth integration status
+3. Auth routes/pages added
+4. Protected routes/APIs
+5. User-scoped persistence implementation
+6. Parser/Gemini readiness
+7. Governance/safety changes
+8. UI/UX improvements
+9. Replit capabilities used
+10. Documentation updated
+11. Validation commands run
+12. Manual test results
+13. Security scan/audit result
+14. Known limitations
+15. Production secrets/publishing checklist
+16. Ready to republish: yes/no
+
+Start now by inspecting the current repository.
+Plan briefly.
+Then implement directly.
+Keep SceptreSpan premium, secure, authenticated, user-scoped, simulator-first, and hackathon-ready.

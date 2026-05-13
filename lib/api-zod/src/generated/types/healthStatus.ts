@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 import type { HealthStatusAuditTrail } from "./healthStatusAuditTrail";
 import type { HealthStatusHardwareMode } from "./healthStatusHardwareMode";
@@ -16,6 +16,7 @@ export interface HealthStatus {
   ok: boolean;
   service: string;
   version: string;
+  auth: string;
   parserMode: HealthStatusParserMode;
   persistenceMode: HealthStatusPersistenceMode;
   hardwareMode: HealthStatusHardwareMode;

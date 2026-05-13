@@ -40,7 +40,10 @@ import {
   BarChart3,
   RefreshCw,
   Server,
+  LogOut,
+  User,
 } from "lucide-react";
+import { useAuth } from "@workspace/replit-auth-web";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -119,6 +122,7 @@ function parserBadgeClass(mode: string) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function Home() {
+  const { user, logout } = useAuth();
   const [commandText, setCommandText] = useState("");
   const [latestRun, setLatestRun] = useState<RunData | null>(null);
   const [localEvents, setLocalEvents] = useState<AuditEvent[]>([]);
@@ -252,8 +256,8 @@ export default function Home() {
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white font-mono">
                   SceptreSpan
                 </h1>
-                <Badge className="hidden sm:flex bg-primary/10 text-primary border border-primary/25 font-mono text-[10px] uppercase tracking-widest">
-                  Hackathon MVP+
+                <Badge className="hidden sm:flex bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-mono text-[10px] uppercase tracking-widest">
+                  Auth: OIDC
                 </Badge>
               </div>
               <p className="text-muted-foreground text-sm font-mono uppercase tracking-wider pl-12">
@@ -264,15 +268,36 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Settings */}
-            <SettingsModal
-              parserPref={parserPref}
-              onParserPrefChange={setParserPref}
-              persistenceMode={persistenceMode}
-              sessionMeta={sessionMeta}
-              onClearSession={handleClearSession}
-              parserMode={parserMode}
-            />
+            {/* User capsule + Settings */}
+            <div className="flex items-center gap-2 shrink-0">
+              {user && (
+                <div className="flex items-center gap-2 border border-white/10 rounded-lg px-2.5 py-1.5 bg-white/[0.03]">
+                  <div className="h-5 w-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-400 uppercase">
+                    {(user.firstName?.[0] || user.email?.[0] || "O")}
+                  </div>
+                  <span className="text-xs font-mono text-white/55 hidden sm:block max-w-[120px] truncate">
+                    {user.firstName
+                      ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
+                      : user.email?.split("@")[0] ?? "Operator"}
+                  </span>
+                  <button
+                    onClick={logout}
+                    title="Log out"
+                    className="text-white/25 hover:text-red-400 transition-colors ml-0.5"
+                  >
+                    <LogOut className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
+              <SettingsModal
+                parserPref={parserPref}
+                onParserPrefChange={setParserPref}
+                persistenceMode={persistenceMode}
+                sessionMeta={sessionMeta}
+                onClearSession={handleClearSession}
+                parserMode={parserMode}
+              />
+            </div>
           </div>
 
           {/* Status badges */}
@@ -296,7 +321,7 @@ export default function Home() {
             </Badge>
             <Badge variant="outline" className="font-mono text-xs border-sky-500/30 text-sky-400 gap-1.5">
               <Server className="h-2.5 w-2.5" />
-              {persistenceMode === "server-session" ? "Session: Server" : "Session: Local"}
+              {persistenceMode === "database" ? "Session: DB" : persistenceMode === "server-session" ? "Session: Server" : "Session: Local"}
             </Badge>
           </div>
         </header>

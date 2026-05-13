@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
   getOrCreateSession,
-  clearSession,
+  clearSession as clearSessionStore,
   getAuditEvents,
   getSessionInfo,
   getSimulatorState,
@@ -9,42 +9,46 @@ import {
 
 const router: IRouter = Router();
 
-const COOKIE_NAME = "ss_sid";
-const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000; // 24 hours
-
-export function getOrCreateSessionFromReq(req: Request, res: Response) {
-  const rawId =
-    (req.cookies as Record<string, string> | undefined)?.[COOKIE_NAME];
-  const { sessionId, data, isNew } = getOrCreateSession(rawId);
-  if (isNew || rawId !== sessionId) {
-    res.cookie(COOKIE_NAME, sessionId, {
-      httpOnly: true,
-      sameSite: "lax",
-      maxAge: COOKIE_MAX_AGE,
-      secure: process.env.NODE_ENV === "production",
+function requireAuth(req: Request, res: Response): string | null {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({
+      ok: false,
+      error: { code: "UNAUTHORIZED", message: "Authentication required" },
     });
+    return null;
   }
+  return req.user.id;
+}
+
+export function getOrCreateSessionFromReq(req: Request, _res: Response) {
+  const userId = req.isAuthenticated() ? req.user.id : `anon-${Date.now()}`;
+  const { sessionId, data } = getOrCreateSession(userId);
   return { sessionId, data };
 }
 
 router.get("/session", (req, res) => {
-  const { sessionId } = getOrCreateSessionFromReq(req, res);
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const { sessionId } = getOrCreateSession(userId);
   const info = getSessionInfo(sessionId)!;
   const simulatorState = getSimulatorState(sessionId)!;
   res.json({ ok: true, data: { session: info, simulatorState } });
 });
 
 router.delete("/session", (req, res) => {
-  const { sessionId } = getOrCreateSessionFromReq(req, res);
-  clearSession(sessionId);
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const { sessionId } = getOrCreateSession(userId);
+  clearSessionStore(sessionId);
   res.json({ ok: true });
 });
 
 router.get("/audit", (req, res) => {
-  const { sessionId } = getOrCreateSessionFromReq(req, res);
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const { sessionId } = getOrCreateSession(userId);
   const events = getAuditEvents(sessionId);
   res.json({ ok: true, data: events });
 });
 
-export { COOKIE_NAME };
 export default router;

@@ -4,7 +4,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import AuthGate from "@/pages/auth-gate";
 import { useEffect } from "react";
+import { useAuth } from "@workspace/replit-auth-web";
 
 const queryClient = new QueryClient();
 
@@ -18,10 +20,23 @@ function Router() {
 }
 
 function App() {
-  // Force dark mode
+  const { isAuthenticated, isLoading, login } = useAuth();
+
   useEffect(() => {
     document.documentElement.classList.add("dark");
   }, []);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#090c10] flex items-center justify-center">
+        <span className="h-6 w-6 rounded-full border-2 border-emerald-500/30 border-t-emerald-400 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <AuthGate onLogin={login} />;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

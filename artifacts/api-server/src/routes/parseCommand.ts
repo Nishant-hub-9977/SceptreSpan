@@ -1,6 +1,6 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { ParseCommandBody } from "@workspace/api-zod";
-import { getOrCreateSessionFromReq } from "./session";
+import { getOrCreateSession } from "../lib/sessionStore";
 import {
   nextLogicalTime,
   updateSessionAfterCommand,
@@ -347,6 +347,7 @@ Return ONLY valid JSON (no markdown, no explanation):
 function evaluateGovernance(
   command: DeviceCommand,
   logicalTime: number,
+  userId: string,
 ): SafetyDecision {
   const blocked =
     command.safetyLevel === "blocked" || command.requiresHardware;
@@ -356,7 +357,7 @@ function evaluateGovernance(
     {
       article: "Identity",
       status: "pass",
-      reason: "Operator session context established via server-issued session",
+      reason: `Authenticated operator [${userId.slice(0, 8)}…] verified via Replit OIDC — identity confirmed`,
     },
     {
       article: "Authority",
@@ -598,8 +599,15 @@ function buildAuditEvents(
 }
 
 // ── Route ────────────────────────────────────────────────────────────────────
-router.post("/parse-command", async (req, res) => {
-  const { sessionId } = getOrCreateSessionFromReq(req, res);
+router.post("/parse-command", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({
+      ok: false,
+      error: { code: "UNAUTHORIZED", message: "Authentication required" },
+    });
+    return;
+  }
+  const { sessionId } = getOrCreateSession(req.user.id);
   const logicalTime = nextLogicalTime(sessionId);
   const commandId = `cmd-${uid()}`;
 
@@ -640,7 +648,7 @@ router.post("/parse-command", async (req, res) => {
       lastCommandId: null,
     };
 
-    const safetyDecision = evaluateGovernance(command, logicalTime);
+    const safetyDecision = evaluateGovernance(command, logicalTime, req.user.id);
     const simState = applySimulation(command, safetyDecision, logicalTime, currentSimState);
     const auditEvents = buildAuditEvents(
       command,

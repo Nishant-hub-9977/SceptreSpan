@@ -3,8 +3,45 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
+export interface AuthUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  profileImageUrl: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export interface MobileTokenExchangeRequest {
+  /** @minLength 1 */
+  code: string;
+  /** @minLength 1 */
+  code_verifier: string;
+  /** @minLength 1 */
+  redirect_uri: string;
+  /** @minLength 1 */
+  state: string;
+  /** @minLength 1 */
+  nonce?: string;
+}
+
+export interface MobileTokenExchangeSuccess {
+  token: string;
+}
+
+export interface LogoutSuccess {
+  success: boolean;
+}
+
 export type HealthStatusParserMode =
   (typeof HealthStatusParserMode)[keyof typeof HealthStatusParserMode];
 
@@ -19,6 +56,7 @@ export type HealthStatusPersistenceMode =
   (typeof HealthStatusPersistenceMode)[keyof typeof HealthStatusPersistenceMode];
 
 export const HealthStatusPersistenceMode = {
+  database: "database",
   "server-session": "server-session",
   "local-fallback": "local-fallback",
 } as const;
@@ -55,6 +93,7 @@ export interface HealthStatus {
   ok: boolean;
   service: string;
   version: string;
+  auth: string;
   parserMode: HealthStatusParserMode;
   persistenceMode: HealthStatusPersistenceMode;
   hardwareMode: HealthStatusHardwareMode;
@@ -76,6 +115,7 @@ export type SystemStatusPersistenceMode =
   (typeof SystemStatusPersistenceMode)[keyof typeof SystemStatusPersistenceMode];
 
 export const SystemStatusPersistenceMode = {
+  database: "database",
   "server-session": "server-session",
   "local-fallback": "local-fallback",
 } as const;
@@ -97,6 +137,7 @@ export type SessionInfoPersistenceMode =
   (typeof SessionInfoPersistenceMode)[keyof typeof SessionInfoPersistenceMode];
 
 export const SessionInfoPersistenceMode = {
+  database: "database",
   "server-session": "server-session",
   "local-fallback": "local-fallback",
 } as const;
@@ -315,6 +356,21 @@ export interface CommandResponse {
   ok: boolean;
   data: CommandResponseData;
 }
+
+/**
+ * Opaque session token — `Bearer <sid>`.
+ */
+export type AuthorizationSessionHeaderParameter = string;
+
+export type BeginBrowserLoginParams = {
+  returnTo?: string;
+};
+
+export type HandleBrowserLoginCallbackParams = {
+  code?: string;
+  state?: string;
+  iss?: string;
+};
 
 export type ClearSession200 = {
   ok: boolean;
