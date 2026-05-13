@@ -6,4 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./commandInput";
+export * from "./commandResult";
+export * from "./commandResultParserMode";
+export * from "./deviceUpdate";
+export * from "./deviceUpdateStatus";
+export * from "./governanceCheck";
+export * from "./governanceCheckStatus";
 export * from "./healthStatus";
+export * from "./parsedCommand";
+export * from "./parsedCommandParameters";
+export * from "./parsedCommandSafetyLevel";

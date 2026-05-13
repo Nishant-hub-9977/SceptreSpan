@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: commands
+    description: Command governance operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /parse-command:
+    post:
+      operationId: parseCommand
+      tags: [commands]
+      summary: Parse and govern a natural-language command
+      description: Parses a natural-language command through the governance pipeline and returns structured output
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandInput"
+      responses:
+        "200":
+          description: Command processed through governance pipeline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +54,97 @@ components:
           type: string
       required:
         - status
-
+    CommandInput:
+      type: object
+      required:
+        - command
+      properties:
+        command:
+          type: string
+          description: The natural-language command to parse and govern
+    GovernanceCheck:
+      type: object
+      required:
+        - name
+        - status
+        - reason
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pass, fail, warn]
+        reason:
+          type: string
+    DeviceUpdate:
+      type: object
+      required:
+        - deviceId
+        - deviceName
+        - action
+        - status
+      properties:
+        deviceId:
+          type: string
+        deviceName:
+          type: string
+        action:
+          type: string
+        status:
+          type: string
+          enum: [simulated, blocked, idle]
+        detail:
+          type: ["string", "null"]
+    ParsedCommand:
+      type: object
+      required:
+        - intent
+        - target
+        - parameters
+        - safetyLevel
+      properties:
+        intent:
+          type: string
+        target:
+          type: string
+        parameters:
+          type: object
+          additionalProperties: true
+        safetyLevel:
+          type: string
+          enum: [safe, caution, dangerous]
+        rawInput:
+          type: string
+    CommandResult:
+      type: object
+      required:
+        - parsed
+        - governance
+        - deviceUpdates
+        - blocked
+        - parserMode
+        - auditId
+        - timestamp
+      properties:
+        parsed:
+          $ref: "#/components/schemas/ParsedCommand"
+        governance:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceCheck"
+        deviceUpdates:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeviceUpdate"
+        blocked:
+          type: boolean
+          description: True if the governance gate blocked the command
+        blockReason:
+          type: ["string", "null"]
+        parserMode:
+          type: string
+          enum: [gemini, mock]
+        auditId:
+          type: string
+        timestamp:
+          type: string

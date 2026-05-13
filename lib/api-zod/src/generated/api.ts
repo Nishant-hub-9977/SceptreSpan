@@ -14,3 +14,46 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Parses a natural-language command through the governance pipeline and returns structured output
+ * @summary Parse and govern a natural-language command
+ */
+export const ParseCommandBody = zod.object({
+  command: zod
+    .string()
+    .describe("The natural-language command to parse and govern"),
+});
+
+export const ParseCommandResponse = zod.object({
+  parsed: zod.object({
+    intent: zod.string(),
+    target: zod.string(),
+    parameters: zod.record(zod.string(), zod.unknown()),
+    safetyLevel: zod.enum(["safe", "caution", "dangerous"]),
+    rawInput: zod.string().optional(),
+  }),
+  governance: zod.array(
+    zod.object({
+      name: zod.string(),
+      status: zod.enum(["pass", "fail", "warn"]),
+      reason: zod.string(),
+    }),
+  ),
+  deviceUpdates: zod.array(
+    zod.object({
+      deviceId: zod.string(),
+      deviceName: zod.string(),
+      action: zod.string(),
+      status: zod.enum(["simulated", "blocked", "idle"]),
+      detail: zod.string().nullish(),
+    }),
+  ),
+  blocked: zod
+    .boolean()
+    .describe("True if the governance gate blocked the command"),
+  blockReason: zod.string().nullish(),
+  parserMode: zod.enum(["gemini", "mock"]),
+  auditId: zod.string(),
+  timestamp: zod.string(),
+});

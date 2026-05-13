@@ -8,3 +8,81 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface CommandInput {
+  /** The natural-language command to parse and govern */
+  command: string;
+}
+
+export type GovernanceCheckStatus =
+  (typeof GovernanceCheckStatus)[keyof typeof GovernanceCheckStatus];
+
+export const GovernanceCheckStatus = {
+  pass: "pass",
+  fail: "fail",
+  warn: "warn",
+} as const;
+
+export interface GovernanceCheck {
+  name: string;
+  status: GovernanceCheckStatus;
+  reason: string;
+}
+
+export type DeviceUpdateStatus =
+  (typeof DeviceUpdateStatus)[keyof typeof DeviceUpdateStatus];
+
+export const DeviceUpdateStatus = {
+  simulated: "simulated",
+  blocked: "blocked",
+  idle: "idle",
+} as const;
+
+export interface DeviceUpdate {
+  deviceId: string;
+  deviceName: string;
+  action: string;
+  status: DeviceUpdateStatus;
+  /** @nullable */
+  detail?: string | null;
+}
+
+export type ParsedCommandParameters = { [key: string]: unknown };
+
+export type ParsedCommandSafetyLevel =
+  (typeof ParsedCommandSafetyLevel)[keyof typeof ParsedCommandSafetyLevel];
+
+export const ParsedCommandSafetyLevel = {
+  safe: "safe",
+  caution: "caution",
+  dangerous: "dangerous",
+} as const;
+
+export interface ParsedCommand {
+  intent: string;
+  target: string;
+  parameters: ParsedCommandParameters;
+  safetyLevel: ParsedCommandSafetyLevel;
+  rawInput?: string;
+}
+
+export type CommandResultParserMode =
+  (typeof CommandResultParserMode)[keyof typeof CommandResultParserMode];
+
+export const CommandResultParserMode = {
+  gemini: "gemini",
+  mock: "mock",
+} as const;
+
+export interface CommandResult {
+  parsed: ParsedCommand;
+  governance: GovernanceCheck[];
+  deviceUpdates: DeviceUpdate[];
+  /** True if the governance gate blocked the command */
+  blocked: boolean;
+  /** @nullable */
+  blockReason?: string | null;
+  parserMode: CommandResultParserMode;
+  auditId: string;
+  timestamp: string;
+}

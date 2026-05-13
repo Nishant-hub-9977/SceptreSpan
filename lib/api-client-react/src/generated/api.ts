@@ -5,18 +5,21 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type { CommandInput, CommandResult, HealthStatus } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +102,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Parses a natural-language command through the governance pipeline and returns structured output
+ * @summary Parse and govern a natural-language command
+ */
+export const getParseCommandUrl = () => {
+  return `/api/parse-command`;
+};
+
+export const parseCommand = async (
+  commandInput: CommandInput,
+  options?: RequestInit,
+): Promise<CommandResult> => {
+  return customFetch<CommandResult>(getParseCommandUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(commandInput),
+  });
+};
+
+export const getParseCommandMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof parseCommand>>,
+    TError,
+    { data: BodyType<CommandInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof parseCommand>>,
+  TError,
+  { data: BodyType<CommandInput> },
+  TContext
+> => {
+  const mutationKey = ["parseCommand"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof parseCommand>>,
+    { data: BodyType<CommandInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return parseCommand(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ParseCommandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof parseCommand>>
+>;
+export type ParseCommandMutationBody = BodyType<CommandInput>;
+export type ParseCommandMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Parse and govern a natural-language command
+ */
+export const useParseCommand = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof parseCommand>>,
+    TError,
+    { data: BodyType<CommandInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof parseCommand>>,
+  TError,
+  { data: BodyType<CommandInput> },
+  TContext
+> => {
+  return useMutation(getParseCommandMutationOptions(options));
+};
