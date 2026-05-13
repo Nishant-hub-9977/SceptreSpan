@@ -19,11 +19,15 @@ SceptreSpan inserts a structured governance layer between human intent and any d
 ```
 Operator Intent
     ↓
+Live Intent Preview (local classifier — real-time, pre-submit)
+    ↓
 AI Parser (Gemini 1.5 Flash / deterministic mock)
     ↓
 Governance Gate (6 sequential articles — any failure = blocked)
     ↓
 Simulator Digital Twin (state update only if all articles pass)
+    ↓
+Device Topology Graph (full command path visualisation)
     ↓
 Audit Trail (every step, every decision, immutable)
     ↓
@@ -43,14 +47,14 @@ Hardware Adapter Layer (gated — operator-authorized only)
 ### Governance
 - **Six-article governance gate** — Identity, Authority, Time, Results, Errors, Boundaries — animated article-by-article with pass/warn/fail verdicts
 - **Three decision outcomes** — `approved-for-simulation`, `requires-human-review`, `blocked`
-- **Pre-parser keyword screening** — high-risk patterns blocked before AI call
+- **Pre-parser keyword screening** — high-risk patterns blocked before any AI call
 
 ### Command Path Visualisation
 - **Device Topology Graph** — full-width node-link diagram (Operator → Parser → Gate → Simulator → Adapter → Device) with live state coloring based on each command's decision
 - **Six device node cards** — real-time state indicators for all devices; highlights active target node on each run
 
 ### Hardware Connection Workflow
-- **Hardware Connection Panel** — four-step connection workflow: select device class, connection mode, governance handshake (5 checks), live telemetry
+- **Hardware Connection Panel** — four-step connection workflow: select device class, governance handshake (5 checks), live telemetry
 - **Virtual Adapter** — simulated hardware connection with heartbeat, latency, and packet telemetry
 - **Adapter lock / disconnect** — operator-controlled session management; all actions emit audit events
 
@@ -63,7 +67,7 @@ Hardware Adapter Layer (gated — operator-authorized only)
 - **Immutable event log** — every pipeline step recorded with logical timestamps, article verdicts, and state diffs
 - **Shareable snapshots** — generate a read-only public link for any audit session
 - **Export** — copy or download full audit as JSON
-- **Hardware events** — Connection, adapter lock, and disconnect events included in trail
+- **Hardware events** — connection, adapter lock, and disconnect events included in trail
 
 ### Operational Metrics
 - Commands run · Approved · Blocked · Review · Parser fallbacks · Logical clock T
@@ -133,6 +137,8 @@ pnpm --filter @workspace/sceptrespan run dev
 | `DELETE /api/session` | Clear current session |
 | `GET /api/audit` | Audit events for current session (max 250) |
 | `POST /api/parse-command` | Full governance pipeline |
+| `POST /api/audit/share` | Create a read-only shareable audit snapshot |
+| `GET /api/audit/share/:token` | Retrieve a shared audit snapshot |
 
 ---
 
@@ -171,3 +177,14 @@ pnpm run build       # full production build
 - Physical adapter pathways require explicit operator action through the Hardware Connection Workflow
 - Session data is in-memory — persisted per server process
 - Audit trail covers the full command path including hardware connection events
+
+---
+
+## Roadmap
+
+1. **Durable persistence** — PostgreSQL-backed audit trail and session state
+2. **Role-based authority** — operator roles with scoped command authorization
+3. **Hardware adapter** — OTA firmware bridge to real ESP32 / Arduino via MQTT, gated by governance
+4. **Multi-agent orchestration** — AI agents propose; SceptreSpan governs execution
+5. **Policy engine** — configurable governance rules per deployment context
+6. **Streaming parser** — Gemini streaming mode with partial validation

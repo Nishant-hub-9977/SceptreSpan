@@ -1,0 +1,31 @@
+kind = "video"
+previewPath = "/sceptrespan-demo/"
+title = "SceptreSpan Demo Video"
+version = "1.0.0"
+id = "artifacts/sceptrespan-demo"
+router = "path"
+
+[[integratedSkills]]
+name = "video-js"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/sceptrespan-demo/" ]
+localPort = 22429
+
+[services.development]
+run = "pnpm --filter @workspace/sceptrespan-demo run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sceptrespan-demo", "run", "build" ]
+publicDir = "artifacts/sceptrespan-demo/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22429"
+BASE_PATH = "/sceptrespan-demo/"

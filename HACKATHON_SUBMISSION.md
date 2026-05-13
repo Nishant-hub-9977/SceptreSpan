@@ -59,7 +59,7 @@ As the operator types, a local keyword classifier predicts the target device, ri
 A full-width command path visualisation: six nodes (Operator → AI Parser → Governance Gate → Simulator → Hardware Adapter → Device), live-colored on each run. Below the graph, all six device nodes show real-time state with the active target highlighted.
 
 ### Hardware Connection Workflow
-A four-step wizard: select device class, select connection mode, five-check governance handshake, live telemetry (heartbeat, latency, packet count). All actions emit audit events. The adapter boundary is always enforced.
+A four-step wizard: select device class, governance handshake (five checks: Identity, Authority, Hardware Boundary, Simulation Required, Audit Trail), live telemetry (heartbeat, latency, packet count). All actions emit audit events. The adapter boundary is always enforced.
 
 ### Governance Gate
 Six sequential articles — Identity, Authority, Time, Results, Errors, Boundaries. Any failure blocks the command. Any warning routes to human review. All-pass enables simulation only.
@@ -72,12 +72,12 @@ Every pipeline step is logged with logical timestamps, article verdicts, simulat
 
 ---
 
-## Demo Flow
+## Walkthrough
 
 1. Open SceptreSpan — landing page shows "Governed command for edge systems"
 2. Log in → dashboard loads with Device Topology Graph, Command Console, and Hardware Connection Panel
 3. Type `Turn LED 1 on for 3 seconds.` — Live Intent Preview shows "Arduino LED Board · safe" before submission
-4. Run → parser, gate (all six pass), simulator all animated; Device Topology lights up the full path; audit trail records six events
+4. Run → parser, gate (all six articles pass), simulator all animated; Device Topology lights up the full path; audit trail records events
 5. Type `Activate real hardware motor immediately.` — Live Intent Preview shows "blocked" prediction
 6. Run → Authority + Boundaries fail; command blocked; simulator unchanged; topology shows red at gate
 7. Connect a device via Hardware Connection Panel → five-check handshake runs; heartbeat starts; connection event in audit trail
@@ -109,7 +109,7 @@ Every pipeline step is logged with logical timestamps, article verdicts, simulat
 └──────────────────────────┬──────────────────────────────────────┘
                            │ POST /api/parse-command
                            │ GET  /api/session + /api/audit
-                           │ DELETE /api/session
+                           │ POST /api/audit/share
 ┌──────────────────────────▼──────────────────────────────────────┐
 │  Express 5 API Server                                            │
 │  ┌────────────────┐  ┌──────────────────────────────────────┐   │
@@ -159,8 +159,19 @@ Every pipeline step is logged with logical timestamps, article verdicts, simulat
 - **Replit Secrets** — `GEMINI_API_KEY` stored securely, never exposed to frontend
 - **Replit Deployment** — published and live at `.replit.app`
 - **Replit pnpm Workspaces** — monorepo with shared API contract and generated client
-- **Replit Workflows** — three concurrent services (api-server, sceptrespan, mockup-sandbox)
-- **Replit AI** (Agent) — used throughout development
+- **Replit Workflows** — concurrent services (api-server, sceptrespan, sceptrespan-demo, sceptrespan-pitch)
+- **Replit Agent** — used throughout development for component generation, architecture, and debugging
+
+---
+
+## Artifacts
+
+| Artifact | Description |
+|---|---|
+| `sceptrespan` | Main application — governed command workspace |
+| `api-server` | Express 5 governance API |
+| `sceptrespan-pitch` | 8-slide pitch deck |
+| `sceptrespan-demo` | 30-second animated motion graphics demo video |
 
 ---
 
@@ -170,15 +181,15 @@ Every pipeline step is logged with logical timestamps, article verdicts, simulat
 - AI output is treated as untrusted until validated by the governance gate
 - All commands pass through the digital twin before any adapter pathway opens
 - Audit trail captures the complete decision record — including hardware connection events
-- Session data is in-memory; a PostgreSQL upgrade would provide durable persistence
+- Session data is in-memory; a PostgreSQL upgrade path provides durable persistence
 
 ---
 
 ## Roadmap
 
 1. **Durable persistence** — PostgreSQL-backed audit trail and session state
-2. **Operator identity** — Replit Auth with role-based command authorization
+2. **Role-based authority** — operator roles with scoped command authorization
 3. **Hardware adapter** — OTA firmware bridge to real ESP32 / Arduino via MQTT, gated by governance
 4. **Multi-agent orchestration** — AI agents propose; SceptreSpan governs execution
-5. **Policy engine** — custom governance rules per deployment context
+5. **Policy engine** — configurable governance rules per deployment context
 6. **Streaming parser** — Gemini streaming mode with partial validation

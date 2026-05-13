@@ -72,7 +72,7 @@ type ParserPref = "auto" | "mock";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const DEMO_COMMANDS = [
+const SAMPLE_COMMANDS = [
   { label: "Turn LED 1 on for 3 seconds.", unsafe: false },
   { label: "Move servo arm to 90 degrees safely.", unsafe: false },
   { label: "Check ESP32 connectivity.", unsafe: false },
@@ -489,13 +489,13 @@ export default function Home() {
                   </Button>
                 </div>
 
-                {/* Demo chips */}
+                {/* Sample commands */}
                 <div className="space-y-2">
                   <p className="text-[10px] font-mono uppercase text-muted-foreground/50 tracking-wider">
-                    Quick commands:
+                    Sample commands:
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {DEMO_COMMANDS.map((cmd, i) => (
+                    {SAMPLE_COMMANDS.map((cmd, i) => (
                       <button
                         key={i}
                         onClick={() => setCommandText(cmd.label)}
