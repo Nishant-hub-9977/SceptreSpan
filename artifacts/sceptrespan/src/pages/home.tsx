@@ -106,7 +106,7 @@ const PREF_KEY = "ss_parser_pref";
 function auditResultColor(result: AuditEvent["result"]) {
   if (result === "success") return "text-emerald-700 dark:text-emerald-400";
   if (result === "blocked") return "text-red-600 dark:text-red-400";
-  if (result === "warning") return "text-amber-700 dark:text-amber-400";
+  if (result === "warning") return "text-amber-600 dark:text-amber-400";
   return "text-sky-600 dark:text-sky-400";
 }
 
@@ -622,11 +622,11 @@ export default function Home() {
                   <SimCard icon={<CircleDot className="h-4 w-4" />} name="Arduino LED Board" deviceId="arduino-led-1"
                     active={simState.ledOn} isTargeted={command?.deviceId === "arduino-led-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "arduino-led-1"}
-                    value={simState.ledOn ? "ON" : "OFF"} valueColor={simState.ledOn ? "text-amber-600 dark:text-amber-300" : "text-muted-foreground"} sub="LED1 state" />
+                    value={simState.ledOn ? "ON" : "OFF"} valueColor={simState.ledOn ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"} sub="LED1 state" />
                   <SimCard icon={<ChevronRight className="h-4 w-4" />} name="Servo Arm" deviceId="servo-arm-1"
                     active={simState.servoAngle > 0} isTargeted={command?.deviceId === "servo-arm-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "servo-arm-1"}
-                    value={`${simState.servoAngle}°`} valueColor="text-sky-600 dark:text-sky-300" sub="angle (0–180°)" />
+                    value={`${simState.servoAngle}°`} valueColor="text-sky-600 dark:text-sky-400" sub="angle (0–180°)" />
                   <SimCard icon={<Wifi className="h-4 w-4" />} name="ESP32 Node" deviceId="esp32-node-1"
                     active={simState.esp32Connected} isTargeted={command?.deviceId === "esp32-node-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "esp32-node-1"}
@@ -640,12 +640,12 @@ export default function Home() {
                   <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
                     active isTargeted={command?.deviceType === "sensor"}
                     isApproved={isApproved} isBlocked={false}
-                    value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-orange-600 dark:text-orange-300" sub="ambient" />
+                    value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-orange-600 dark:text-orange-400" sub="ambient" />
                   <SimCard icon={<Camera className="h-4 w-4" />} name="Security Cam" deviceId="cam-pantilt-1"
                     active={simState.cameraMode !== "idle"} isTargeted={command?.deviceId === "cam-pantilt-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "cam-pantilt-1"}
                     value={simState.cameraMode}
-                    valueColor={simState.cameraMode === "scan" ? "text-primary" : simState.cameraMode === "blocked" ? "text-red-400" : "text-muted-foreground"}
+                    valueColor={simState.cameraMode === "scan" ? "text-emerald-700 dark:text-emerald-400" : simState.cameraMode === "blocked" ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}
                     sub="pan-tilt mode" />
                 </div>
               </CardContent>
@@ -722,10 +722,10 @@ function MetricsStrip({ metrics }: MetricsProps) {
   const items = [
     { label: "Commands", value: metrics.totalCommands, color: "text-foreground" },
     { label: "Approved", value: metrics.approvedCount, color: "text-emerald-700 dark:text-emerald-400" },
-    { label: "Blocked", value: metrics.blockedCount, color: "text-red-400" },
-    { label: "Review", value: metrics.reviewCount, color: "text-amber-400" },
-    { label: "Fallbacks", value: metrics.fallbackCount, color: "text-violet-400" },
-    { label: "Logical T", value: `T=${metrics.currentLogicalTime}`, color: "text-sky-400" },
+    { label: "Blocked", value: metrics.blockedCount, color: "text-red-600 dark:text-red-400" },
+    { label: "Review", value: metrics.reviewCount, color: "text-amber-600 dark:text-amber-400" },
+    { label: "Fallbacks", value: metrics.fallbackCount, color: "text-violet-600 dark:text-violet-400" },
+    { label: "Logical T", value: `T=${metrics.currentLogicalTime}`, color: "text-sky-600 dark:text-sky-400" },
   ];
 
   return (
@@ -761,7 +761,7 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
       </DialogTrigger>
       <DialogContent className="bg-card border-border/60 text-foreground max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-mono text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+          <DialogTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
             <Settings className="h-4 w-4" /> Settings
           </DialogTitle>
         </DialogHeader>
@@ -863,9 +863,9 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
       >
         <div className="mt-0.5 shrink-0">
           {evt.result === "success" && <CheckCircle className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />}
-          {evt.result === "blocked" && <XCircle className="h-3.5 w-3.5 text-red-400" />}
-          {evt.result === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />}
-          {evt.result === "info" && <Info className="h-3.5 w-3.5 text-sky-400" />}
+          {evt.result === "blocked" && <XCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />}
+          {evt.result === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />}
+          {evt.result === "info" && <Info className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
