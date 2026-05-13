@@ -5,8 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import AuthGate from "@/pages/auth-gate";
-import { useEffect } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
+import { ThemeProvider } from "@/lib/theme";
 
 const queryClient = new QueryClient();
 
@@ -19,16 +19,12 @@ function Router() {
   );
 }
 
-function App() {
+function AppInner() {
   const { isAuthenticated, isLoading, login } = useAuth();
-
-  useEffect(() => {
-    document.documentElement.classList.add("dark");
-  }, []);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#090c10] flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <span className="h-6 w-6 rounded-full border-2 border-emerald-500/30 border-t-emerald-400 animate-spin" />
       </div>
     );
@@ -47,6 +43,14 @@ function App() {
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <AppInner />
+    </ThemeProvider>
   );
 }
 

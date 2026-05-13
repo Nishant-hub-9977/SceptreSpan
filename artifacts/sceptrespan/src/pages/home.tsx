@@ -42,8 +42,11 @@ import {
   Server,
   LogOut,
   User,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
+import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -123,6 +126,7 @@ function parserBadgeClass(mode: string) {
 
 export default function Home() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [commandText, setCommandText] = useState("");
   const [latestRun, setLatestRun] = useState<RunData | null>(null);
   const [localEvents, setLocalEvents] = useState<AuditEvent[]>([]);
@@ -253,7 +257,7 @@ export default function Home() {
                 <div className="flex items-center justify-center h-9 w-9 rounded border border-primary/30 bg-primary/10">
                   <Activity className="h-5 w-5 text-primary" />
                 </div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white font-mono">
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground font-mono">
                   SceptreSpan
                 </h1>
                 <Badge className="hidden sm:flex bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-mono text-[10px] uppercase tracking-widest">
@@ -271,11 +275,11 @@ export default function Home() {
             {/* User capsule + Settings */}
             <div className="flex items-center gap-2 shrink-0">
               {user && (
-                <div className="flex items-center gap-2 border border-white/10 rounded-lg px-2.5 py-1.5 bg-white/[0.03]">
-                  <div className="h-5 w-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-400 uppercase">
+                <div className="flex items-center gap-2 border border-border/50 rounded-lg px-2.5 py-1.5 bg-secondary/30">
+                  <div className="h-5 w-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-500 dark:text-emerald-400 uppercase">
                     {(user.firstName?.[0] || user.email?.[0] || "O")}
                   </div>
-                  <span className="text-xs font-mono text-white/55 hidden sm:block max-w-[120px] truncate">
+                  <span className="text-xs font-mono text-muted-foreground hidden sm:block max-w-[120px] truncate">
                     {user.firstName
                       ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
                       : user.email?.split("@")[0] ?? "Operator"}
@@ -283,12 +287,19 @@ export default function Home() {
                   <button
                     onClick={logout}
                     title="Log out"
-                    className="text-white/25 hover:text-red-400 transition-colors ml-0.5"
+                    className="text-muted-foreground/50 hover:text-red-400 transition-colors ml-0.5"
                   >
                     <LogOut className="h-3 w-3" />
                   </button>
                 </div>
               )}
+              <button
+                onClick={toggleTheme}
+                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                className="h-8 w-8 flex items-center justify-center rounded border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shrink-0"
+              >
+                {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              </button>
               <SettingsModal
                 parserPref={parserPref}
                 onParserPrefChange={setParserPref}
@@ -484,7 +495,7 @@ export default function Home() {
                     )}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-0 flex-1 overflow-auto bg-[#090c10] rounded-b-lg">
+                <CardContent className="p-0 flex-1 overflow-auto bg-background rounded-b-lg">
                   {isPending ? (
                     <div className="p-4 space-y-2 animate-pulse">
                       {[75, 50, 90, 60, 80].map((w, i) => (
@@ -882,7 +893,7 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
             transition={{ duration: 0.18 }}
             className="overflow-hidden"
           >
-            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/60 bg-black/20">
+            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/60 bg-secondary/30">
               {JSON.stringify(evt.details, null, 2)}
             </pre>
           </motion.div>
