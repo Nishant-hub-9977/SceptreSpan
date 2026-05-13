@@ -82,7 +82,7 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
       </header>
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
+      <main className="hero-grain flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
 
         {/* Tag */}
         <motion.div
