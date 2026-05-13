@@ -2,8 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
 import { db } from "@workspace/db";
 import { auditShareTokensTable } from "@workspace/db/schema";
-import { eq, gt } from "drizzle-orm";
-import { getAuditEvents, getOrCreateSession } from "../lib/sessionStore";
+import { eq } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -18,21 +17,32 @@ router.post("/audit/share", async (req: Request, res: Response) => {
 
   const userId = req.user.id;
 
+  if (userId.startsWith("guest-")) {
+    res.status(403).json({
+      ok: false,
+      error: {
+        code: "GUEST_NOT_ALLOWED",
+        message: "Guest sessions cannot create shareable links. Sign in to use this feature.",
+      },
+    });
+    return;
+  }
+
+  const { events } = req.body as { events?: unknown[] };
+
+  if (!Array.isArray(events) || events.length === 0) {
+    res.status(400).json({
+      ok: false,
+      error: { code: "NO_EVENTS", message: "No audit events to share" },
+    });
+    return;
+  }
+
   try {
-    const { sessionId } = getOrCreateSession(userId);
-    const events = getAuditEvents(sessionId);
-
-    if (events.length === 0) {
-      res.status(400).json({
-        ok: false,
-        error: { code: "NO_EVENTS", message: "No audit events to share" },
-      });
-      return;
-    }
-
     const token = randomBytes(32).toString("hex");
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const sessionId = `share-${userId}-${Date.now()}`;
 
     await db.insert(auditShareTokensTable).values({
       token,
@@ -51,7 +61,7 @@ router.post("/audit/share", async (req: Request, res: Response) => {
         eventCount: events.length,
       },
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({
       ok: false,
       error: { code: "INTERNAL_ERROR", message: "Failed to create share token" },
@@ -60,7 +70,7 @@ router.post("/audit/share", async (req: Request, res: Response) => {
 });
 
 router.get("/audit/share/:token", async (req: Request, res: Response) => {
-  const { token } = req.params;
+  const token = req.params.token as string;
 
   if (!token || token.length !== 64) {
     res.status(400).json({
@@ -103,7 +113,7 @@ router.get("/audit/share/:token", async (req: Request, res: Response) => {
         expiresAt: row.expiresAt.toISOString(),
       },
     });
-  } catch (err) {
+  } catch {
     res.status(500).json({
       ok: false,
       error: { code: "INTERNAL_ERROR", message: "Failed to retrieve share token" },

@@ -252,6 +252,8 @@ export default function Home() {
     setTimeout(() => setCopiedSim(false), 1800);
   };
 
+  const isGuest = user?.id?.startsWith("guest-") ?? false;
+
   const handleShareAudit = async () => {
     setShareLoading(true);
     setShareError(null);
@@ -259,7 +261,12 @@ export default function Home() {
     setShareExpiry(null);
     setShareDialogOpen(true);
     try {
-      const res = await fetch("/api/audit/share", { method: "POST", credentials: "include" });
+      const res = await fetch("/api/audit/share", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ events: localEvents }),
+      });
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setShareError(json?.error?.message ?? "Failed to create share link.");
@@ -738,15 +745,17 @@ export default function Home() {
                   <Button variant="outline" size="sm" onClick={exportAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
                     <Download className="h-3 w-3" /> Export
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleShareAudit}
-                    className="h-7 text-[10px] font-mono border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/10 gap-1"
-                    disabled={localEvents.length === 0}
-                  >
-                    <Share2 className="h-3 w-3" /> Share
-                  </Button>
+                  {!isGuest && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleShareAudit}
+                      className="h-7 text-[10px] font-mono border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/10 gap-1"
+                      disabled={localEvents.length === 0}
+                    >
+                      <Share2 className="h-3 w-3" /> Share
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
               <CardContent className="p-0 max-h-[400px] overflow-y-auto">
