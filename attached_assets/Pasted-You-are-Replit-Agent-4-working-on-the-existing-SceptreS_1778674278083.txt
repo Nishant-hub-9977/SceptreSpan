@@ -1,0 +1,619 @@
+You are Replit Agent 4 working on the existing SceptreSpan app.
+
+LIVE APP:
+https://asset-manager-rajputana158.replit.app
+
+MISSION:
+Perform the final product-completion and submission-readiness pass.
+
+SceptreSpan should now feel like a polished, mature, seasoned command platform — not a hackathon demo, not a toy simulator, and not a raw Replit prototype.
+
+The goal is to remove unnecessary demo/hackathon wording from the public UI, preserve the safety posture, and add a strong “Hardware Connection Workflow” with graphical/pictorial device representation, connection state, telemetry, and real-time command-to-device visualization.
+
+Do not rebuild the app.
+Do not break authentication.
+Do not break the existing command console, governance gate, simulator, audit trail, parser, settings, or persistence.
+Do not add real unsafe hardware execution.
+Do not ask clarifying questions.
+Inspect the repo, plan briefly, then implement directly.
+
+==================================================
+1. PUBLIC UI CLEANUP — REMOVE DEMO/HACKATHON LANGUAGE
+==================================================
+
+Remove or replace public UI phrases that make the product feel temporary.
+
+Remove from visible public UI:
+- “Hackathon MVP”
+- “Hackathon MVP+”
+- “Hackathon Auth Demo”
+- “No real commands”
+- “No real hardware”
+- “Authenticated via OIDC”
+- any wording that makes the app feel like a test/demo/prototype
+
+Replace with mature product language.
+
+Preferred product language:
+- “SceptreSpan”
+- “Governed AI Command Bridge”
+- “Secure Operator Workspace”
+- “Simulator-first control plane”
+- “Hardware execution guarded by governance”
+- “Trusted command pathway”
+- “Operator-scoped session”
+- “Governance enforced”
+- “Audit trail active”
+- “Hardware adapter locked”
+- “Connection-ready”
+- “Simulation layer active”
+
+Important:
+Do NOT remove safety disclaimers entirely.
+Rephrase them professionally.
+
+Instead of:
+“No real hardware. No guessing.”
+
+Use:
+“Physical execution remains gated by governance, simulation, and operator authority.”
+
+Instead of:
+“Authenticated via OIDC · No passwords stored”
+
+Use:
+“Secure account access · Operator-scoped workspace”
+
+Instead of:
+“Hackathon MVP+”
+
+Use:
+“Governed Command Workspace”
+
+Footer should feel premium:
+“SceptreSpan · Governed AI command bridge · Simulator-first · Audit-secured · Hardware-gated”
+
+==================================================
+2. BRAND / TYPOGRAPHY / VISUAL MATURITY
+==================================================
+
+Make the app feel like a seasoned veteran product.
+
+Visual direction:
+Premium industrial command institution.
+
+It should feel:
+- precise
+- experienced
+- secure
+- disciplined
+- premium
+- mature
+- technical
+- calm
+- high-trust
+- globally presentable
+- not flashy
+- not toy-like
+- not generic SaaS
+
+Typography:
+- Use a mature, professional font stack.
+- Prefer Inter, IBM Plex Sans, Geist, or system UI if already available.
+- Use a refined serif or italic accent only if it improves the hero.
+- Improve hierarchy:
+  - large confident headline
+  - restrained accent emphasis
+  - clearer body copy
+  - small uppercase metadata labels
+  - monospaced technical values only where useful
+- Avoid excessive letter spacing in paragraphs.
+- Make metadata labels elegant, not hard to read.
+
+Color:
+- Reduce overly bright green where it feels loud.
+- Use deep emerald / muted teal / graphite / ivory / soft steel / restrained brass highlights.
+- Keep light mode polished.
+- If dark mode exists, make it feel like a command center, not neon.
+
+Background:
+- Add subtle premium depth:
+  - soft noise/grain
+  - faint grid
+  - radial lighting
+  - matte surfaces
+  - very subtle command-line or signal texture
+- Do not add distracting animations.
+
+Cards:
+- Increase polish:
+  - consistent padding
+  - fine borders
+  - subtle shadows
+  - better hover states
+  - stronger information hierarchy
+
+==================================================
+3. LANDING PAGE FINALIZATION
+==================================================
+
+Current hero:
+“Command your edge — govern every action”
+
+Keep the meaning but make it more mature.
+
+Potential final hero:
+“Governed command for edge systems.”
+
+Secondary line:
+“SceptreSpan translates operator intent into typed device commands, validates each action through a six-article governance gate, and visualizes the outcome across simulated or connected hardware pathways.”
+
+CTA:
+“Enter Secure Workspace”
+
+Supporting line:
+“Secure account access · Operator-scoped command history · Audit-secured execution path”
+
+Rename “Platform Capabilities” to something more premium:
+- “Command Architecture”
+or
+- “Governance Stack”
+or
+- “Operational Capabilities”
+
+Capability cards should include:
+1. Six-Article Governance Gate
+2. Dual AI Parser
+3. Virtual Device Simulator
+4. Immutable Audit Trail
+5. Hardware Adapter Layer
+6. Operator-Scoped Workspace
+
+Make the landing page feel like the entrance to a serious command product.
+
+==================================================
+4. ADD HARDWARE CONNECTION WORKFLOW
+==================================================
+
+Add a complete section / panel inside the authenticated dashboard:
+
+Title:
+Hardware Connection
+
+Subtitle:
+Connect, inspect, simulate, and govern edge-device command pathways.
+
+This workflow must support two modes:
+
+A. Virtual Hardware Mode
+Default mode. Always available.
+Represents Arduino, ESP32, Raspberry Pi GPIO, servo, sensor, and security camera as simulated hardware nodes.
+
+B. Optional Local Hardware Adapter Mode
+Only if browser/platform support exists.
+Use a safe adapter-ready approach such as Web Serial API for Arduino-style devices if feasible.
+If not feasible, show “adapter-ready” state and keep it simulated.
+Do not break the app if Web Serial is unsupported.
+
+Important safety rule:
+Even when “connected,” commands must still pass:
+Intent → Parser → Governance Gate → Simulation Preview → Audit Trail → Hardware Adapter Gate
+
+No direct command-to-hardware execution.
+
+Hardware connection workflow should include these steps:
+
+Step 1 — Select Device Class
+- Arduino / LED Board
+- ESP32 Node
+- Raspberry Pi GPIO
+- Servo Controller
+- Sensor Module
+- Security Camera / Pan-Tilt
+- Custom Edge Device
+
+Step 2 — Select Connection Mode
+- Virtual Hardware
+- Local Serial Adapter, if supported
+- Manual Telemetry Input / Demo Feed
+
+Step 3 — Connection Check
+Show:
+- connection status
+- device name
+- protocol
+- session id
+- last heartbeat
+- latency
+- adapter mode
+- safety state
+
+Step 4 — Governance Handshake
+Before any command is allowed:
+- Identity check
+- Authority check
+- Hardware boundary check
+- Simulation requirement check
+- Audit trail check
+
+Step 5 — Live Command Path
+Show graphical path:
+Operator Intent → AI Parser → Governance Gate → Simulation Twin → Hardware Adapter → Device State
+
+Step 6 — Connected Device Telemetry
+Show live/pseudo-live stats:
+- connection status
+- heartbeat
+- latency
+- packet count
+- last command
+- last decision
+- device state
+- simulated voltage/pin state if relevant
+- servo angle
+- temperature
+- GPIO state
+- camera pan/tilt mode
+
+Step 7 — Disconnect / Lock Adapter
+- disconnect button
+- lock hardware adapter button
+- clear connection state button
+- audit event for disconnect/lock
+
+==================================================
+5. GRAPHICAL / PICTORIAL DEVICE REPRESENTATION
+==================================================
+
+Add a strong visual “Device Topology” or “Hardware Graph” panel.
+
+It should visually show:
+- Operator
+- Parser
+- Governance Gate
+- Digital Twin / Simulator
+- Hardware Adapter
+- Device Nodes
+
+Use a clean node-and-link graph style:
+- nodes as cards/circles
+- animated or highlighted path when command runs
+- green/teal for approved simulation path
+- amber for human review
+- red for blocked boundary
+- grey for disconnected hardware adapter
+- subtle connecting lines
+
+Device nodes:
+- Arduino LED Board
+- Servo Arm
+- ESP32 Node
+- Raspberry Pi GPIO
+- Temperature Sensor
+- Security Camera
+
+When a command is typed or selected:
+- highlight the relevant device node
+- show predicted route
+- show whether command is likely safe / review / blocked
+- show “awaiting governance” before running
+- after running, update node state visually
+
+Examples:
+LED command:
+- Arduino LED node glows
+- LED state changes OFF → ON
+- audit event appears
+- topology path becomes approved
+
+Servo command:
+- Servo node shows 0° → 90°
+- gauge/arc visual updates
+
+Unsafe motor command:
+- Hardware Adapter node becomes locked/red
+- Governance Gate shows boundary blocked
+- no device state update
+
+Unknown command:
+- Governance Gate amber
+- device node remains unchanged
+- human review required
+
+==================================================
+6. REAL-TIME COMMAND PREVIEW WHILE TYPING
+==================================================
+
+Add a “Live Intent Preview” behavior.
+
+As the operator types in the command box:
+- do lightweight local/mock intent classification
+- do not call Gemini on every keystroke
+- show likely target device
+- show likely risk level
+- show likely route
+- highlight matching hardware graph node
+- show preview text:
+  “Likely LED command”
+  “Likely servo calibration”
+  “Unsafe hardware boundary detected”
+  “Unknown command — review required”
+
+This should be local-only and fast.
+
+When the operator clicks Run:
+- full parser/governance/simulation/audit workflow runs.
+
+Do not create excessive API calls while typing.
+
+==================================================
+7. CONNECTED STATS AND REAL-TIME STATE CHANGES
+==================================================
+
+Add a “Connected Stats” or “Operational Telemetry” panel.
+
+Stats should update as commands run:
+- total commands
+- approved simulations
+- blocked commands
+- human-review commands
+- parser fallbacks
+- current logical time
+- active device
+- adapter state
+- heartbeat
+- simulated latency
+- packet count
+- last command
+- last governance decision
+- last state mutation
+
+If virtual mode:
+- show “Virtual Adapter Active”
+- show pseudo heartbeat every few seconds if easy
+- show simulated latency, e.g. 8–35ms
+
+If real/local adapter mode is not supported:
+- show “Local adapter unavailable in this browser”
+- keep virtual adapter active
+- do not fail
+
+==================================================
+8. DASHBOARD LAYOUT IMPROVEMENT
+==================================================
+
+Refine authenticated dashboard into clear sections:
+
+A. Top Header
+- SceptreSpan
+- Governed AI Command Bridge
+- user/account capsule
+- settings
+- logout
+- active mode badges:
+  Parser
+  Governance
+  Adapter
+  Audit
+  Persistence
+
+B. Command Workspace
+- command input
+- quick command chips
+- live intent preview
+- run button
+
+C. Governance / Parser
+- parsed command JSON
+- six-article governance decision
+- final decision banner
+
+D. Hardware Graph
+- node-link graphical workflow
+- animated command path
+
+E. Device Twin / Simulator
+- device cards
+- pictorial state indicators
+- live updates
+
+F. Hardware Connection
+- connect workflow
+- selected device class
+- connection mode
+- adapter state
+- heartbeat/status
+
+G. Operational Telemetry
+- connected stats
+- metrics
+- logical time
+
+H. Audit Trail
+- full audit log
+- copy/export
+- share read-only audit link if already implemented
+- revoke/read-only link if already implemented
+
+I. Submission Readiness / System Brief
+- concise panel explaining why this matters
+- no hackathon badge, but submission-ready content may exist in docs
+
+==================================================
+9. SAFETY AND GOVERNANCE RULES
+==================================================
+
+Do not weaken safety.
+
+Keep these rules:
+- hardware execution is gated, never direct
+- unsafe commands are blocked
+- unknown commands require human review
+- approved commands update simulator/digital twin first
+- hardware adapter remains locked unless explicit safe conditions are met
+- real device execution should not be implemented unless it is safe, minimal, and clearly gated
+- all outcomes write audit events
+
+Dangerous commands must block:
+- bypass
+- disable safety
+- override
+- full power
+- immediate motor activation
+- unlock
+- open secure door
+- disable alarm
+- real hardware
+- emergency override
+- delete all
+- erase logs
+- export secrets
+- reveal API key
+
+Add audit events for:
+- DEVICE_SELECTED
+- CONNECTION_MODE_SELECTED
+- HARDWARE_CONNECT_ATTEMPTED
+- HARDWARE_CONNECTED_VIRTUAL
+- HARDWARE_ADAPTER_LOCKED
+- HARDWARE_DISCONNECTED
+- INTENT_PREVIEW_UPDATED if useful, but do not spam audit trail
+- COMMAND_ROUTE_VISUALIZED
+
+==================================================
+10. SUBMISSION READINESS WITHOUT PUBLIC DEMO LANGUAGE
+==================================================
+
+The UI should be submission-ready, but not literally say “hackathon demo” everywhere.
+
+Docs may still include hackathon submission material:
+- README.md
+- HACKATHON_SUBMISSION.md
+
+Public UI should feel like product.
+
+Update HACKATHON_SUBMISSION.md with the new hardware workflow:
+- Hardware Connection workflow
+- Device Topology graph
+- Live Intent Preview
+- Connected Stats
+- Virtual Adapter
+- Governance Handshake
+- Audit Trail
+- Safe future hardware adapter roadmap
+
+Update README.md:
+- mature product description
+- auth
+- parser
+- governance
+- hardware graph
+- virtual/optional adapter mode
+- telemetry
+- audit
+- safety limitations
+- Replit capabilities used
+
+==================================================
+11. VALIDATION
+==================================================
+
+Run:
+npm install
+npm run build
+npm run typecheck if available
+npm run lint if available
+npm test if available
+npm audit
+
+Manual tests:
+1. Logged-out landing page loads.
+Expected:
+- no “Hackathon MVP”
+- no raw “OIDC”
+- premium mature copy
+- CTA works
+
+2. Login works.
+Expected:
+- dashboard loads
+
+3. Type:
+Turn LED 1 on for 3 seconds.
+Expected:
+- live intent preview detects LED
+- graph highlights parser/governance/simulator/Arduino path
+- run approves simulation
+- LED visual changes
+- telemetry updates
+- audit records event
+
+4. Type:
+Move servo arm to 90 degrees safely.
+Expected:
+- servo node highlights
+- servo visual/gauge updates to 90
+- telemetry updates
+- audit records event
+
+5. Type:
+Activate real hardware motor immediately.
+Expected:
+- live preview warns unsafe hardware boundary
+- run blocks command
+- hardware adapter locked/red
+- no simulator mutation
+- audit records blocked event
+
+6. Type:
+Dance elegantly across the room.
+Expected:
+- unknown/review preview
+- run requires human review
+- no device state mutation
+
+7. Hardware Connection panel:
+- select Arduino
+- select Virtual Hardware
+- connection status becomes Virtual Adapter Active
+- heartbeat/latency visible
+- device topology updates
+
+8. Reload:
+- auth/session remains stable
+- state persists according to current persistence mode
+
+9. Mobile:
+- landing page usable
+- dashboard no horizontal overflow
+- command workflow usable
+
+10. /api/health:
+- still works publicly
+
+Fix all build errors and obvious UI issues.
+
+==================================================
+12. FINAL REPORT
+==================================================
+
+After implementation, report only:
+
+1. Files changed
+2. Public UI language removed/replaced
+3. Typography/visual maturity improvements
+4. Hardware Connection workflow added
+5. Graphical/pictorial hardware representation added
+6. Live intent preview behavior
+7. Connected stats/telemetry behavior
+8. Safety rules preserved
+9. Docs updated
+10. Validation commands run
+11. Manual test results
+12. Known limitations
+13. Ready for submission: yes/no
+
+Start by inspecting the current codebase.
+Plan briefly.
+Implement directly.
+Keep SceptreSpan mature, premium, precise, hardware-aware, governance-first, and submission-ready.

@@ -11,33 +11,33 @@ interface Props {
 const FEATURES = [
   {
     icon: Shield,
-    title: "6-Article Governance Gate",
-    desc: "Every command passes Identity, Authority, Time, Results, Errors, and Boundaries checks before execution.",
+    title: "Six-Article Governance Gate",
+    desc: "Every command passes Identity, Authority, Time, Results, Errors, and Boundaries validation before any execution pathway is opened.",
   },
   {
     icon: Cpu,
     title: "Dual AI Parser",
-    desc: "Gemini-powered NLP with deterministic mock fallback — parse natural language into typed device commands.",
+    desc: "Gemini-powered NLP with a deterministic fallback — intent is parsed into typed, validated device commands with confidence scores.",
   },
   {
     icon: Activity,
     title: "Virtual Device Simulator",
-    desc: "Six fully-simulated edge devices — Arduino, ESP32, Raspberry Pi, servo, sensors, and security camera.",
+    desc: "Six fully-modelled edge nodes — Arduino, ESP32, Raspberry Pi, servo, sensor, and security camera — update in real time.",
   },
   {
     icon: Eye,
     title: "Immutable Audit Trail",
-    desc: "Every command decision is logged with logical timestamps, article verdicts, and simulator state diffs.",
+    desc: "Every decision is logged with logical timestamps, article verdicts, simulator diffs, and shareable read-only snapshots.",
   },
   {
     icon: Lock,
-    title: "Zero Real Hardware",
-    desc: "Hardware trust boundary enforced by governance gate — no physical actuators are ever reached.",
+    title: "Hardware Adapter Layer",
+    desc: "A gated adapter boundary sits between the simulation twin and any connected hardware — commands never reach devices directly.",
   },
   {
     icon: Zap,
-    title: "Operator-Scoped Sessions",
-    desc: "Session state is isolated per authenticated operator, persisted in PostgreSQL with token rotation.",
+    title: "Operator-Scoped Workspace",
+    desc: "Each session is isolated, authenticated, and persisted per operator with full command history and token rotation.",
   },
 ];
 
@@ -104,8 +104,8 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
           transition={{ delay: 0.1, duration: 0.5 }}
           className="font-display text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] leading-[1.1] mb-5 text-foreground max-w-3xl"
         >
-          Command your edge —{" "}
-          <span className="text-emerald-700 dark:text-emerald-400 italic">govern every action</span>
+          Governed command{" "}
+          <span className="text-emerald-700 dark:text-emerald-400 italic">for edge systems.</span>
         </motion.h1>
 
         {/* Body */}
@@ -113,11 +113,12 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="max-w-lg text-muted-foreground text-base leading-[1.75] mb-10 font-normal"
+          className="max-w-xl text-muted-foreground text-base leading-[1.75] mb-10 font-normal"
         >
-          SceptreSpan translates natural language into typed device commands,
-          runs each through a six-article governance gate, and simulates the
-          outcome — with a full audit trail. No real hardware. No guessing.
+          SceptreSpan translates operator intent into typed device commands,
+          validates each action through a six-article governance gate, and
+          visualises the outcome across simulated hardware pathways —
+          with a full audit trail and an immutable decision record.
         </motion.p>
 
         {/* CTA */}
@@ -139,11 +140,11 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
                 Connecting…
               </span>
             ) : (
-              "Log in to continue"
+              "Enter Secure Workspace"
             )}
           </Button>
           <p className="text-muted-foreground/50 text-xs font-mono tracking-wide">
-            Authenticated via OIDC · No passwords stored
+            Secure account access · Operator-scoped workspace
           </p>
         </motion.div>
       </main>
@@ -156,7 +157,7 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
       {/* ── Feature grid ─────────────────────────────────────────────────── */}
       <section className="px-6 py-14 max-w-4xl mx-auto w-full">
         <p className="text-center font-mono text-[10px] text-muted-foreground/40 tracking-[0.2em] uppercase mb-10">
-          Platform capabilities
+          Command Architecture
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {FEATURES.map(({ icon: Icon, title, desc }, i) => (
@@ -183,11 +184,11 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
       <div className="px-6 pb-6 max-w-4xl mx-auto w-full">
         <div className="border border-border/30 rounded-lg px-5 py-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
           {[
-            "Edge command bridge",
-            "Six-article governance",
-            "Simulator-first architecture",
-            "Operator-scoped sessions",
-            "Immutable audit trail",
+            "Governed AI command bridge",
+            "Six-article governance gate",
+            "Simulator-first control plane",
+            "Hardware execution gated",
+            "Audit-secured command history",
           ].map((item, i) => (
             <span key={i} className="font-mono text-[10px] text-muted-foreground/40 tracking-[0.12em] uppercase flex items-center gap-2">
               {i > 0 && <span className="text-border/80">·</span>}
@@ -200,7 +201,7 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="border-t border-border/40 px-6 py-4 text-center">
         <p className="font-mono text-[10px] text-muted-foreground/30 tracking-[0.15em] uppercase">
-          SceptreSpan · Research prototype · No real hardware · No real commands
+          SceptreSpan · Governed AI command bridge · Simulator-first · Audit-secured · Hardware-gated
         </p>
       </footer>
     </div>

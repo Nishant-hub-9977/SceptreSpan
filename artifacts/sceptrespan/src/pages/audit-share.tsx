@@ -282,7 +282,7 @@ export default function AuditShare() {
 
         <footer className="border-t border-border/40 pt-4 text-center">
           <p className="text-[10px] font-mono text-muted-foreground/35 tracking-wide">
-            SceptreSpan · Read-only shared view · No controls available · Research prototype only
+            SceptreSpan · Read-only audit snapshot · Governed command record · Audit-secured
           </p>
         </footer>
       </div>

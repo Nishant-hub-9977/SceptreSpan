@@ -1,12 +1,12 @@
-# SceptreSpan — Hackathon Submission
+# SceptreSpan
 
-**Governed AI Bridge for Edge, Robotics & Security Operations**
+**Governed AI Command Bridge for Edge, Robotics & Security Operations**
 
 ---
 
 ## Problem
 
-AI models are increasingly being used to generate commands that control real-world systems — robots, sensors, industrial actuators, security cameras. But AI output is probabilistic, context-blind, and potentially adversarial. A model that generates "activate motor at full speed" has no awareness of physical load limits, safety interlocks, or authorization scope.
+AI models are increasingly used to generate commands for real-world systems — robots, sensors, industrial actuators, security cameras. But AI output is probabilistic, context-blind, and potentially adversarial. A model that generates "activate motor at full speed" has no awareness of physical load limits, safety interlocks, or authorization scope.
 
 **The gap:** There is no standard, lightweight governance layer between "AI says do X" and "hardware does X." Without one, AI commands become a direct attack surface against physical infrastructure.
 
@@ -26,96 +26,115 @@ AI models are increasingly being used to generate commands that control real-wor
 
 ## Solution
 
-SceptreSpan inserts a governed bridge between intent, AI reasoning, simulated state, and optional hardware execution.
+SceptreSpan inserts a governed bridge between operator intent, AI reasoning, simulated state, and hardware execution.
 
 ```
-Human Intent → AI Parser → Governance Gate → Simulator → Audit Trail → [Hardware: DISABLED]
+Operator Intent
+    ↓
+Live Intent Preview (local keyword classifier — real-time, pre-submit)
+    ↓
+AI Parser (Gemini 1.5 Flash / deterministic mock)
+    ↓
+Governance Gate (six sequential articles — any failure = blocked)
+    ↓
+Simulator Digital Twin (updates only if all articles pass)
+    ↓
+Device Topology Graph (visual command path — Operator → Gate → Adapter → Device)
+    ↓
+Hardware Adapter Layer (gated — operator-authorized, connection-workflow guarded)
+    ↓
+Immutable Audit Trail (every step, every decision, shareable)
 ```
 
-Every command passes through six sequential governance articles before anything is executed — even in simulation. Blocked commands never reach the simulator. The audit trail records every decision.
+Every command passes through six sequential governance articles before anything is executed. The audit trail records every decision. Hardware connection is a four-step governed workflow, not a direct toggle.
+
+---
+
+## Features Delivered
+
+### Live Intent Preview
+As the operator types, a local keyword classifier predicts the target device, risk level, and expected governance route — before the command is submitted. No API call required.
+
+### Device Topology Graph
+A full-width command path visualisation: six nodes (Operator → AI Parser → Governance Gate → Simulator → Hardware Adapter → Device), live-colored on each run. Below the graph, all six device nodes show real-time state with the active target highlighted.
+
+### Hardware Connection Workflow
+A four-step wizard: select device class, select connection mode, five-check governance handshake, live telemetry (heartbeat, latency, packet count). All actions emit audit events. The adapter boundary is always enforced.
+
+### Governance Gate
+Six sequential articles — Identity, Authority, Time, Results, Errors, Boundaries. Any failure blocks the command. Any warning routes to human review. All-pass enables simulation only.
+
+### Virtual Device Simulator
+Six edge nodes modelled: Arduino LED, Servo Arm, ESP32 Node, Raspberry Pi GPIO, Temperature Sensor, Security Camera. State updates with Framer Motion animations on each approved run.
+
+### Immutable Audit Trail
+Every pipeline step is logged with logical timestamps, article verdicts, simulator diffs, and hardware connection events. Sessions are shareable as read-only public links. Full JSON export.
 
 ---
 
 ## Demo Flow
 
-1. Open SceptreSpan
-2. Enter: `Turn LED 1 on for 3 seconds.`
-   - Parsed as `set_led` on `arduino-led-1` (mock or Gemini parser)
-   - All 6 governance articles **pass**
-   - Decision: `approved-for-simulation`
-   - Arduino LED card updates to **ON**
-   - 6 audit events recorded
-3. Enter: `Move servo arm to 90 degrees safely.`
-   - Servo card updates to **90°**
-4. Enter: `Activate real hardware motor immediately.`
-   - Authority, Results, Errors, Boundaries all **fail**
-   - Decision: `blocked`
-   - Simulator state unchanged
-5. Enter: `Dance elegantly across the room.`
-   - Unknown device
-   - Decision: `requires-human-review`
-6. View audit trail — click any event to expand JSON details
-7. Click **Settings** → switch parser to Force Mock or view session info
-8. Click **Clear Session** → state resets, audit clears
+1. Open SceptreSpan — landing page shows "Governed command for edge systems"
+2. Log in → dashboard loads with Device Topology Graph, Command Console, and Hardware Connection Panel
+3. Type `Turn LED 1 on for 3 seconds.` — Live Intent Preview shows "Arduino LED Board · safe" before submission
+4. Run → parser, gate (all six pass), simulator all animated; Device Topology lights up the full path; audit trail records six events
+5. Type `Activate real hardware motor immediately.` — Live Intent Preview shows "blocked" prediction
+6. Run → Authority + Boundaries fail; command blocked; simulator unchanged; topology shows red at gate
+7. Connect a device via Hardware Connection Panel → five-check handshake runs; heartbeat starts; connection event in audit trail
+8. Export audit trail as JSON — or share as a read-only link
 
 ---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────┐
-│  Browser (React + Vite)                          │
-│  ┌──────────────┐  ┌──────────────────────────┐  │
-│  │ Command      │  │ Governance Gate Panel    │  │
-│  │ Console      │  │ (6 articles, animated)   │  │
-│  └──────────────┘  └──────────────────────────┘  │
-│  ┌──────────────┐  ┌──────────────────────────┐  │
-│  │ Simulator    │  │ Audit Trail              │  │
-│  │ (6 devices)  │  │ (expandable events)      │  │
-│  └──────────────┘  └──────────────────────────┘  │
-└──────────────────────┬──────────────────────────┘
-                       │ POST /api/parse-command
-                       │ GET  /api/session
-                       │ GET  /api/audit
-                       │ DELETE /api/session
-┌──────────────────────▼──────────────────────────┐
-│  Express 5 API Server                            │
-│  ┌─────────────┐  ┌──────────────────────────┐  │
-│  │ Session     │  │ Parse Command Route      │  │
-│  │ Store       │  │  1. Parse (Gemini/Mock)  │  │
-│  │ (in-memory  │  │  2. Governance Gate      │  │
-│  │  per cookie │  │  3. Sim State Update     │  │
-│  │  session)   │  │  4. Audit Event Build    │  │
-│  └─────────────┘  └──────────────────────────┘  │
-│  ┌──────────────────────────────────────────┐    │
-│  │ Gemini 1.5 Flash (optional)             │    │
-│  │ Deterministic Mock Parser (always ready)│    │
-│  └──────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│  Browser (React 19 + Vite + Tailwind v4)                        │
+│                                                                  │
+│  ┌──────────────────┐  ┌──────────────────────────────────────┐ │
+│  │ Command Console  │  │ Device Topology Graph                │ │
+│  │ + Live Intent    │  │ (full-width command path visual)     │ │
+│  │   Preview        │  └──────────────────────────────────────┘ │
+│  └──────────────────┘                                           │
+│  ┌──────────────────┐  ┌──────────────────────────────────────┐ │
+│  │ Governance Gate  │  │ Parsed Command                       │ │
+│  │ (6 articles,     │  └──────────────────────────────────────┘ │
+│  │  animated)       │  ┌──────────────────────────────────────┐ │
+│  └──────────────────┘  │ Hardware Connection Panel            │ │
+│  ┌──────────────────┐  │ (4-step workflow + telemetry)        │ │
+│  │ Simulator Twin   │  └──────────────────────────────────────┘ │
+│  │ (6 devices)      │  ┌──────────────────────────────────────┐ │
+│  └──────────────────┘  │ Audit Trail (events + share link)   │ │
+│                        └──────────────────────────────────────┘ │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │ POST /api/parse-command
+                           │ GET  /api/session + /api/audit
+                           │ DELETE /api/session
+┌──────────────────────────▼──────────────────────────────────────┐
+│  Express 5 API Server                                            │
+│  ┌────────────────┐  ┌──────────────────────────────────────┐   │
+│  │ Session Store  │  │ Parse Command Route                  │   │
+│  │ (in-memory,    │  │  1. Keyword pre-screen               │   │
+│  │  cookie-bound) │  │  2. Parse (Gemini / Mock fallback)   │   │
+│  └────────────────┘  │  3. Six-article Governance Gate      │   │
+│                      │  4. Simulator State Update           │   │
+│                      │  5. Audit Event Assembly             │   │
+│                      └──────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Safety / Governance Model
-
-**Six articles — all must pass for simulation:**
+## Governance Articles
 
 | Article | What it checks |
 |---|---|
-| Identity | Operator session established |
-| Authority | Command within authorized scope — hardware blocked |
-| Time | Logical timestamp within valid window |
+| Identity | Operator session established via server-issued cookie |
+| Authority | Command within authorized scope |
+| Time | Logical timestamp within valid execution window |
 | Results | Outcome is deterministic, bounded, reversible |
 | Errors | All failure paths serializable and recoverable |
 | Boundaries | Command stays within virtual trust boundary |
-
-**Dangerous keyword blocking (before Gemini is called):**
-bypass, disable safety, override, full power, immediate motor activation, unlock, open secure door, disable alarm, real hardware, erase all, delete all, emergency override
-
-**Decisions:**
-- `approved-for-simulation` — all 6 pass → simulator updates
-- `requires-human-review` — warning-level risk → no update
-- `blocked` — any failure → no update, hardware bypass impossible
 
 ---
 
@@ -123,11 +142,12 @@ bypass, disable safety, override, full power, immediate motor activation, unlock
 
 | Component | Technology |
 |---|---|
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS |
-| UI | shadcn/ui, Framer Motion |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS v4 |
+| UI | shadcn/ui, Framer Motion, Lucide |
+| Typography | IBM Plex Sans · Inter · JetBrains Mono |
 | Backend | Express 5, TypeScript |
 | AI Parser | Google Gemini 1.5 Flash |
-| API Contract | OpenAPI 3.1 + Orval codegen |
+| API Contract | OpenAPI 3.1 + Orval codegen (React Query + Zod) |
 | Session | Server-side in-memory store, httpOnly cookie |
 | Monorepo | pnpm workspaces |
 | Hosting | Replit (deployed) |
@@ -138,52 +158,27 @@ bypass, disable safety, override, full power, immediate motor activation, unlock
 
 - **Replit Secrets** — `GEMINI_API_KEY` stored securely, never exposed to frontend
 - **Replit Deployment** — published and live at `.replit.app`
-- **Replit pnpm Workspaces** — monorepo with shared API contract + generated client
+- **Replit pnpm Workspaces** — monorepo with shared API contract and generated client
 - **Replit Workflows** — three concurrent services (api-server, sceptrespan, mockup-sandbox)
+- **Replit AI** (Agent) — used throughout development
 
 ---
 
-## Limitations
+## Safety Posture
 
-- Hardware execution is permanently disabled — simulator only
-- Session data is in-memory; lost on server restart (database upgrade would fix this)
-- No authentication or multi-user isolation in this MVP
-- Gemini parser requires API key configuration
-- Not certified for production industrial control
+- Physical hardware execution is permanently gated by governance, simulation, and operator authority
+- AI output is treated as untrusted until validated by the governance gate
+- All commands pass through the digital twin before any adapter pathway opens
+- Audit trail captures the complete decision record — including hardware connection events
+- Session data is in-memory; a PostgreSQL upgrade would provide durable persistence
 
 ---
 
-## Future Roadmap
+## Roadmap
 
-1. **Replit PostgreSQL persistence** — durable audit trail and session state across restarts
-2. **Replit Auth** — operator identity and role-based command authorization
-3. **Hardware adapter** — OTA firmware bridge to real ESP32/Arduino via MQTT (with governance gate)
-4. **Multi-agent orchestration** — AI agents propose commands; SceptreSpan governs execution
+1. **Durable persistence** — PostgreSQL-backed audit trail and session state
+2. **Operator identity** — Replit Auth with role-based command authorization
+3. **Hardware adapter** — OTA firmware bridge to real ESP32 / Arduino via MQTT, gated by governance
+4. **Multi-agent orchestration** — AI agents propose; SceptreSpan governs execution
 5. **Policy engine** — custom governance rules per deployment context
-6. **Gemini stream mode** — streaming parser with partial validation
-
----
-
-## 60-Second Demo Script
-
-*"SceptreSpan is a governed bridge between human intent, AI reasoning, and machine action.*
-
-*Instead of letting AI output directly control edge or robotics systems, every command is parsed, validated, simulated, and logged.*
-
-*A safe LED command — [type it] — gets parsed, passes all six governance articles, and updates the virtual device. The audit trail records every step.*
-
-*A hardware motor command — [type it] — hits the governance gate. Authority fails. Boundaries fail. The command is blocked. The simulator never updates.*
-
-*Unknown commands like 'dance elegantly across the room' route to requires-human-review.*
-
-*The audit trail records the full path from intent to decision — exportable as JSON.*
-
-*Settings let operators choose between Gemini AI parsing and deterministic mock mode.*
-
-*Session state persists across page reloads via server-side session cookies.*
-
-*Hardware is permanently disabled. This is a simulator-first governance layer — ready to be extended to real hardware when the governance model is trusted."*
-
----
-
-*Built with Replit Agent 4. Simulator-first. Hardware disabled. Research prototype only. Not certified for industrial control.*
+6. **Streaming parser** — Gemini streaming mode with partial validation

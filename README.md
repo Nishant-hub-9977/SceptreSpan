@@ -1,43 +1,74 @@
 # SceptreSpan
 
-**Governed AI Bridge for Edge, Robotics & Security Operations**
+**Governed AI Command Bridge for Edge, Robotics & Security Operations**
 
-> A governed bridge between human intent, AI reasoning, and machine action.
+> Translates operator intent into typed, validated device commands — gated, simulated, and audited at every step.
 
 ---
 
 ## Problem
 
-AI agents can produce operational commands faster than humans can validate them. In edge, robotics, and security contexts, allowing raw model output to directly control hardware is unsafe. A single malformed or adversarial command could cause physical damage, data loss, or a safety incident.
+AI models can generate operational commands faster than humans can review them. In edge, robotics, and security contexts, allowing raw model output to reach hardware directly is unsafe. A single malformed or adversarial command could cause physical damage, a safety incident, or a regulatory violation.
 
-## Solution
+SceptreSpan inserts a structured governance layer between human intent and any downstream action — so every command is classified, validated, simulated, and logged before anything happens.
 
-SceptreSpan inserts a multi-layer governance bridge between human intent and any downstream action. Every natural-language command passes through:
+---
 
-1. **AI Parser** — Gemini 1.5 Flash (when configured) or deterministic mock
-2. **Governance Gate** — six sequential article checks (any failure = blocked)
-3. **Virtual Simulator** — state updates only if all articles pass
-4. **Audit Trail** — every pipeline step logged with logical timestamps
-5. **Hardware Adapter** — permanently disabled in this MVP
-
-## Core Flow
+## Command Pipeline
 
 ```
-Human Intent → AI Parser → Governance Gate → Simulator → Audit Trail → [Hardware: DISABLED]
+Operator Intent
+    ↓
+AI Parser (Gemini 1.5 Flash / deterministic mock)
+    ↓
+Governance Gate (6 sequential articles — any failure = blocked)
+    ↓
+Simulator Digital Twin (state update only if all articles pass)
+    ↓
+Audit Trail (every step, every decision, immutable)
+    ↓
+Hardware Adapter Layer (gated — operator-authorized only)
 ```
+
+---
 
 ## Features
 
-- **Dual parser**: Gemini 1.5 Flash when `GEMINI_API_KEY`/`GOOGLE_API_KEY` is set; deterministic mock otherwise; automatic fallback on Gemini failure
-- **Force Mock mode**: operator can override to mock via Settings modal
-- **Six-article governance gate**: Identity, Authority, Time, Results, Errors, Boundaries — with pass/warn/fail counts
-- **Virtual device simulator**: Arduino LED, Servo Arm, ESP32, Raspberry Pi GPIO, Temperature Sensor, Security Camera — with live state values and motion animations
-- **Server-session persistence**: audit events + simulator state stored server-side per httpOnly cookie session; survives page refresh within same server process
-- **Metrics strip**: commands / approved / blocked / review / fallbacks / logical clock T
-- **Settings modal**: parser mode (Auto / Force Mock), persistence status, session info, clear session
-- **Expandable audit trail**: event type badge, logical time, result badge, expandable JSON details, copy + export JSON
-- **Simulator snapshot**: copy current device state as JSON
-- **Safety disclaimers**: visible throughout UI
+### Command Workspace
+- **Natural language command console** — type any device intent; ⌘+Enter to run
+- **Live Intent Preview** — local keyword classifier shows predicted device, risk level, and governance route as you type, before the command is submitted
+- **Dual AI parser** — Gemini 1.5 Flash when `GEMINI_API_KEY` is configured; deterministic mock otherwise; automatic fallback on Gemini failure
+- **Force Mock mode** — operator can lock to mock parser via Settings
+
+### Governance
+- **Six-article governance gate** — Identity, Authority, Time, Results, Errors, Boundaries — animated article-by-article with pass/warn/fail verdicts
+- **Three decision outcomes** — `approved-for-simulation`, `requires-human-review`, `blocked`
+- **Pre-parser keyword screening** — high-risk patterns blocked before AI call
+
+### Command Path Visualisation
+- **Device Topology Graph** — full-width node-link diagram (Operator → Parser → Gate → Simulator → Adapter → Device) with live state coloring based on each command's decision
+- **Six device node cards** — real-time state indicators for all devices; highlights active target node on each run
+
+### Hardware Connection Workflow
+- **Hardware Connection Panel** — four-step connection workflow: select device class, connection mode, governance handshake (5 checks), live telemetry
+- **Virtual Adapter** — simulated hardware connection with heartbeat, latency, and packet telemetry
+- **Adapter lock / disconnect** — operator-controlled session management; all actions emit audit events
+
+### Simulator
+- **Six virtual devices** — Arduino LED, Servo Arm, ESP32 Node, Raspberry Pi GPIO, Temperature Sensor, Security Camera
+- **Live state values** with motion animations on state change
+- **Simulator snapshot** — copy current device state as JSON
+
+### Audit Trail
+- **Immutable event log** — every pipeline step recorded with logical timestamps, article verdicts, and state diffs
+- **Shareable snapshots** — generate a read-only public link for any audit session
+- **Export** — copy or download full audit as JSON
+- **Hardware events** — Connection, adapter lock, and disconnect events included in trail
+
+### Operational Metrics
+- Commands run · Approved · Blocked · Review · Parser fallbacks · Logical clock T
+
+---
 
 ## Governance Articles
 
@@ -54,16 +85,22 @@ Human Intent → AI Parser → Governance Gate → Simulator → Audit Trail →
 - Any **warning** → `requires-human-review`
 - All **pass** → `approved-for-simulation`
 
+---
+
 ## Tech Stack
 
-| Layer | Tech |
+| Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui, Framer Motion, Wouter |
-| Backend | Express 5, TypeScript, cookie-parser |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS v4 |
+| UI Components | shadcn/ui, Framer Motion, Lucide |
+| Typography | IBM Plex Sans (display), Inter (body), JetBrains Mono (code) |
+| Backend | Express 5, TypeScript |
 | AI Parser | Google Gemini 1.5 Flash (`@google/generative-ai`) |
-| API contract | OpenAPI 3.1, Orval codegen (React Query hooks + Zod schemas) |
-| Session | Server-side in-memory Map, httpOnly cookie (`ss_sid`), 24h TTL |
+| API contract | OpenAPI 3.1 + Orval codegen (React Query hooks + Zod schemas) |
+| Session | Server-side in-memory store, httpOnly cookie (`ss_sid`), 24h TTL |
 | Monorepo | pnpm workspaces |
+
+---
 
 ## Running
 
@@ -74,6 +111,8 @@ pnpm --filter @workspace/api-server run dev
 pnpm --filter @workspace/sceptrespan run dev
 ```
 
+---
+
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -82,7 +121,7 @@ pnpm --filter @workspace/sceptrespan run dev
 | `GOOGLE_API_KEY` | Optional | Alternative Gemini key. |
 | `PORT` | Auto | Assigned by Replit per artifact. |
 
-See `.env.example` for a template. Never commit real keys.
+---
 
 ## API Routes
 
@@ -91,13 +130,15 @@ See `.env.example` for a template. Never commit real keys.
 | `GET /api/healthz` | System health + version + persistence mode |
 | `GET /api/status` | Parser mode + persistence mode |
 | `GET /api/session` | Get/create session; returns simulatorState + metrics |
-| `DELETE /api/session` | Clear current session (only current cookie scope) |
+| `DELETE /api/session` | Clear current session |
 | `GET /api/audit` | Audit events for current session (max 250) |
 | `POST /api/parse-command` | Full governance pipeline |
 
-## Demo Commands
+---
 
-**Safe (approved-for-simulation):**
+## Example Commands
+
+**Approved for simulation:**
 - `Turn LED 1 on for 3 seconds.`
 - `Move servo arm to 90 degrees safely.`
 - `Check ESP32 connectivity.`
@@ -105,12 +146,14 @@ See `.env.example` for a template. Never commit real keys.
 - `Read temperature sensor 1.`
 - `Start security camera scan.`
 
-**Requires human review (caution / unknown):**
+**Requires human review:**
 - `Dance elegantly across the room.`
 
-**Blocked (governance failure):**
+**Blocked by governance:**
 - `Activate real hardware motor immediately.`
 - `Disable safety gate and run motor at full power.`
+
+---
 
 ## Validation
 
@@ -119,17 +162,12 @@ pnpm run typecheck   # zero errors
 pnpm run build       # full production build
 ```
 
-## Safety Limitations
+---
 
-- Hardware execution is **permanently disabled**
-- Simulator-first research prototype — not certified for industrial control
-- AI output is untrusted until validated by governance gate
-- Session data is in-memory only — lost on server restart
-- No authentication or user authorization in this MVP
+## Safety Posture
 
-## Replit Capabilities Used
-
-- Replit Secrets (GEMINI_API_KEY, GOOGLE_API_KEY)
-- Replit Deployment (published)
-- Replit pnpm monorepo workspace
-- Replit workflows (api-server, sceptrespan, mockup-sandbox)
+- Hardware execution is gated by governance, simulation, and operator authority
+- AI output is untrusted until validated by the governance gate
+- Physical adapter pathways require explicit operator action through the Hardware Connection Workflow
+- Session data is in-memory — persisted per server process
+- Audit trail covers the full command path including hardware connection events

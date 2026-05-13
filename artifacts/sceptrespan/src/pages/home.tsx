@@ -61,6 +61,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
+import { LiveIntentPreview } from "@/components/live-intent-preview";
+import { DeviceTopologyGraph } from "@/components/device-topology-graph";
+import { HardwareConnectionPanel } from "@/components/hardware-connection-panel";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -210,6 +213,20 @@ export default function Home() {
     });
   }, [clearSessionMutation, refetchSession, refetchAudit]);
 
+  // ── Hardware audit events ─────────────────────────────────────────────────
+  const handleHardwareAuditEvent = useCallback((eventType: string, summary: string) => {
+    const evt: AuditEvent = {
+      id: `hw-${Date.now()}`,
+      eventType: eventType as AuditEvent["eventType"],
+      result: "info",
+      summary,
+      timestamp: new Date().toISOString(),
+      logicalTime: simState.lastUpdatedLogicalTime,
+      details: {},
+    };
+    setLocalEvents((prev) => [evt, ...prev].slice(0, 250));
+  }, [simState.lastUpdatedLogicalTime]);
+
   // ── Copy / export helpers ──────────────────────────────────────────────────
   const copyAudit = async () => {
     await navigator.clipboard.writeText(JSON.stringify(localEvents, null, 2));
@@ -300,7 +317,7 @@ export default function Home() {
                   SceptreSpan
                 </h1>
                 <Badge className="hidden sm:flex bg-emerald-700/10 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-700/20 dark:border-emerald-500/25 font-mono text-[10px] uppercase tracking-widest">
-                  Auth: OIDC
+                  Governance: Active
                 </Badge>
               </div>
               <p className="text-muted-foreground text-sm font-mono uppercase tracking-wider pl-12">
@@ -404,9 +421,18 @@ export default function Home() {
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-[10px] text-muted-foreground/50 font-mono">
             <span>↳ Simulator-first · Hardware disabled by default</span>
             <span>↳ AI output treated as untrusted until validated</span>
-            <span>↳ Research prototype · Not certified for industrial control</span>
+            <span>↳ Hardware execution permanently gated · Not for production industrial use</span>
           </div>
         </section>
+
+        {/* ── DEVICE TOPOLOGY ────────────────────────────────────────────── */}
+        <DeviceTopologyGraph
+          latestRun={latestRun}
+          isPending={isPending}
+          simState={simState}
+          commandText={commandText}
+          highlightDeviceId={latestRun?.command?.deviceId ?? null}
+        />
 
         {/* ── METRICS STRIP ──────────────────────────────────────────────── */}
         <MetricsStrip metrics={metrics} parserMode={parserMode} />
@@ -434,6 +460,7 @@ export default function Home() {
                   className="min-h-[110px] font-mono text-sm resize-none bg-background/60 border-border/60 focus-visible:ring-primary/50"
                   disabled={isPending}
                 />
+                <LiveIntentPreview commandText={commandText} />
                 <div className="flex gap-2">
                   <Button
                     onClick={handleRun}
@@ -690,6 +717,9 @@ export default function Home() {
               </CardContent>
             </Card>
 
+            {/* Hardware Connection */}
+            <HardwareConnectionPanel simState={simState} onAuditEvent={handleHardwareAuditEvent} />
+
             {/* Audit Trail */}
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
@@ -805,7 +835,7 @@ export default function Home() {
         {/* Footer */}
         <footer className="border-t border-border/40 pt-4 text-center">
           <p className="text-[10px] font-mono text-muted-foreground/35 tracking-wide">
-            SceptreSpan · Simulator-first · Hardware execution permanently disabled · Research prototype only · Not certified for industrial use
+            SceptreSpan · Governed AI command bridge · Simulator-first · Audit-secured · Hardware-gated
           </p>
         </footer>
       </div>
@@ -938,7 +968,7 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
             <div className="flex items-start gap-1.5">
               <XCircle className="h-3.5 w-3.5 text-red-400/70 mt-0.5 shrink-0" />
               <p className="text-[10px] font-mono text-muted-foreground/55">
-                Hardware execution is permanently disabled in this MVP. All commands are simulated only. No real hardware is connected.
+                Physical execution is permanently gated by governance, simulation, and operator authority. All commands pass through the digital twin before any adapter pathway opens.
               </p>
             </div>
           </div>
