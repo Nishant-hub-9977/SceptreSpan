@@ -5,12 +5,13 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import AuthGate from "@/pages/auth-gate";
+import AuditShare from "@/pages/audit-share";
 import { useAuth } from "@workspace/replit-auth-web";
 import { ThemeProvider } from "@/lib/theme";
 
 const queryClient = new QueryClient();
 
-function Router() {
+function AuthenticatedRouter() {
   return (
     <Switch>
       <Route path="/" component={Home} />
@@ -30,15 +31,22 @@ function AppInner() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <AuthGate onLogin={login} />;
-  }
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <Switch>
+            <Route path="/audit/:token" component={AuditShare} />
+            {isAuthenticated ? (
+              <Route>
+                <AuthenticatedRouter />
+              </Route>
+            ) : (
+              <Route>
+                <AuthGate onLogin={login} />
+              </Route>
+            )}
+          </Switch>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

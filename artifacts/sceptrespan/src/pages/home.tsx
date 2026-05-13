@@ -44,6 +44,8 @@ import {
   User,
   Sun,
   Moon,
+  Share2,
+  Link,
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useTheme } from "@/lib/theme";
@@ -138,6 +140,12 @@ export default function Home() {
   const [copiedAudit, setCopiedAudit] = useState(false);
   const [copiedSim, setCopiedSim] = useState(false);
   const [expandedEvt, setExpandedEvt] = useState<string | null>(null);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
+  const [shareExpiry, setShareExpiry] = useState<string | null>(null);
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // ── API hooks ──────────────────────────────────────────────────────────────
@@ -225,6 +233,37 @@ export default function Home() {
     await navigator.clipboard.writeText(JSON.stringify({ simulatorState: simState, sessionMeta }, null, 2));
     setCopiedSim(true);
     setTimeout(() => setCopiedSim(false), 1800);
+  };
+
+  const handleShareAudit = async () => {
+    setShareLoading(true);
+    setShareError(null);
+    setShareLink(null);
+    setShareExpiry(null);
+    setShareDialogOpen(true);
+    try {
+      const res = await fetch("/api/audit/share", { method: "POST", credentials: "include" });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setShareError(json?.error?.message ?? "Failed to create share link.");
+      } else {
+        const token: string = json.data.token;
+        const base = window.location.origin + (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
+        setShareLink(`${base}/audit/${token}`);
+        setShareExpiry(new Date(json.data.expiresAt).toLocaleString());
+      }
+    } catch {
+      setShareError("Network error. Please try again.");
+    } finally {
+      setShareLoading(false);
+    }
+  };
+
+  const copyShareLink = async () => {
+    if (!shareLink) return;
+    await navigator.clipboard.writeText(shareLink);
+    setCopiedShareLink(true);
+    setTimeout(() => setCopiedShareLink(false), 2000);
   };
 
   // ── Derived state ──────────────────────────────────────────────────────────
@@ -669,6 +708,15 @@ export default function Home() {
                   <Button variant="outline" size="sm" onClick={exportAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
                     <Download className="h-3 w-3" /> Export
                   </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleShareAudit}
+                    className="h-7 text-[10px] font-mono border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/10 gap-1"
+                    disabled={localEvents.length === 0}
+                  >
+                    <Share2 className="h-3 w-3" /> Share
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent className="p-0 max-h-[400px] overflow-y-auto">
@@ -690,6 +738,67 @@ export default function Home() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Share Audit Dialog */}
+            <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+              <DialogContent className="bg-card border-border/60 text-foreground max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                    <Share2 className="h-4 w-4" /> Share Audit Trail
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-2">
+                  {shareLoading && (
+                    <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
+                      <span className="h-4 w-4 rounded-full border-2 border-primary/30 border-t-primary animate-spin shrink-0" />
+                      Generating secure share link…
+                    </div>
+                  )}
+                  {shareError && (
+                    <div className="flex items-start gap-2 text-xs font-mono text-red-400">
+                      <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                      {shareError}
+                    </div>
+                  )}
+                  {shareLink && (
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-2 text-xs font-mono text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                        Read-only link generated. Anyone with this link can view the audit trail.
+                      </div>
+                      <div className="rounded border border-border/50 bg-background/60 p-3 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Link className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+                          <span className="text-[10px] font-mono text-muted-foreground/70 break-all leading-relaxed flex-1">
+                            {shareLink}
+                          </span>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={copyShareLink}
+                          className="w-full h-7 text-[10px] font-mono border-border/60 gap-1.5"
+                        >
+                          <Copy className="h-3 w-3" />
+                          {copiedShareLink ? "Copied!" : "Copy Link"}
+                        </Button>
+                      </div>
+                      {shareExpiry && (
+                        <p className="text-[10px] font-mono text-muted-foreground/40 flex items-center gap-1.5">
+                          <Clock className="h-3 w-3" />
+                          Expires: {shareExpiry}
+                        </p>
+                      )}
+                      <div className="border-t border-border/30 pt-3">
+                        <p className="text-[10px] font-mono text-muted-foreground/40 leading-relaxed">
+                          This link captures a snapshot of the current audit trail. New events will not appear in the shared view. The link expires after 24 hours.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 

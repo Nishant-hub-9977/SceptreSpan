@@ -5,6 +5,7 @@ import parseCommandRouter from "./parseCommand";
 import statusRouter from "./status";
 import sessionRouter from "./session";
 import meRouter from "./me";
+import auditShareRouter from "./auditShare";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(meRouter);
 router.use(sessionRouter);
 router.use(parseCommandRouter);
 router.use(statusRouter);
+router.use(auditShareRouter);
 
 export default router;
