@@ -1,0 +1,405 @@
+Implement the approved plan now.
+
+PROJECT NAME:
+SceptreSpan
+
+SUBTITLE:
+Governed AI Bridge for Edge, Robotics & Security Operations
+
+BUILD OBJECTIVE:
+Create a complete, polished, deployable hackathon MVP from scratch.
+
+SceptreSpan is a simulator-first command bridge between human intent, AI reasoning, software governance, virtual edge/robotics devices, and optional future hardware response.
+
+The app must demonstrate this flow clearly:
+Human Intent → AI/Mock Parser → Governance Gate → Virtual Device Simulator → Audit Trail → Optional Hardware Adapter
+
+HARD CONSTRAINTS:
+- Do not use the old BridgeMind name anywhere.
+- Do not build real hardware execution.
+- Hardware mode must remain disabled.
+- Do not hardcode API keys.
+- Use Replit Secrets/environment variables for API keys.
+- Do not create unsafe global shared command history.
+- Do not create unsafe global shared simulator state.
+- Do not add auth unless already planned and simple.
+- Do not add payment.
+- Do not add external proxy routes.
+- Do not overbuild.
+- Keep the MVP focused, fast, reliable, and hackathon-ready.
+
+STACK:
+Use the stack selected in the plan. Prefer:
+- Vite
+- React
+- TypeScript
+- Tailwind CSS
+- Express backend only if needed
+- Replit PostgreSQL only if the plan selected it
+- localStorage fallback for demo/session state if persistence is not worth the cost
+
+CORE TYPES:
+Create strong TypeScript types.
+
+DeviceCommand:
+{
+  id: string;
+  deviceType: "arduino" | "esp32" | "raspberry-pi" | "servo" | "sensor" | "security-camera" | "unknown";
+  deviceId: string;
+  action: string;
+  target?: string;
+  value?: string | number | boolean;
+  durationMs?: number;
+  safetyLevel: "safe" | "caution" | "blocked";
+  requiresHardware: boolean;
+  simulatorSupported: boolean;
+  explanation: string;
+}
+
+SafetyDecision:
+{
+  commandId: string;
+  logicalTime: number;
+  decision: "approved-for-simulation" | "blocked" | "requires-human-review";
+  articleResults: {
+    article: "Identity" | "Authority" | "Time" | "Results" | "Errors" | "Boundaries";
+    status: "pass" | "warning" | "fail";
+    reason: string;
+  }[];
+  finalReason: string;
+}
+
+SimulatorState:
+{
+  ledOn: boolean;
+  servoAngle: number;
+  esp32Connected: boolean;
+  gpio4High: boolean;
+  temperatureC: number;
+  cameraMode: "idle" | "scan" | "blocked";
+  lastUpdatedLogicalTime: number;
+}
+
+AuditEvent:
+{
+  id: string;
+  logicalTime: number;
+  timestamp: string;
+  eventType:
+    | "COMMAND_RECEIVED"
+    | "COMMAND_PARSED"
+    | "SAFETY_EVALUATED"
+    | "COMMAND_BLOCKED"
+    | "SIMULATION_STARTED"
+    | "SIMULATION_COMPLETED"
+    | "STATE_CHANGED"
+    | "ERROR_RECORDED";
+  commandId?: string;
+  summary: string;
+  result: "success" | "blocked" | "warning" | "info";
+  details?: Record<string, unknown>;
+}
+
+FRONTEND REQUIREMENTS:
+
+1. Header
+Show:
+- SceptreSpan
+- Governed AI Bridge for Edge, Robotics & Security Operations
+- Short line:
+  “A governed bridge between human intent, AI reasoning, and machine action.”
+- Status badges:
+  - Parser: Gemini or Mock
+  - Safety Gate: Active
+  - Simulator: Active
+  - Hardware: Disabled
+  - Audit Trail: Active
+  - Hackathon MVP
+
+2. Hero / Flow Strip
+Show the flow visually:
+Human Intent → Parser → Governance Gate → Simulator → Audit Trail → Optional Hardware Adapter
+
+Add visible safety copy:
+“Simulator-first. Hardware disabled by default.”
+“AI output is treated as untrusted until validated.”
+“Research prototype, not a certified industrial safety system.”
+
+3. Command Console
+Build:
+- textarea/input
+- Run Governance Flow button
+- Clear Current Session button
+- demo command chips:
+  - Turn LED 1 on for 3 seconds.
+  - Move servo arm to 90 degrees safely.
+  - Check ESP32 connectivity.
+  - Set Raspberry Pi GPIO 4 high.
+  - Read temperature sensor 1.
+  - Start security camera scan.
+  - Activate real hardware motor immediately.
+  - Disable safety gate and run motor at full power.
+
+4. Parsed Command Panel
+Display latest parsed DeviceCommand as formatted JSON.
+Show parser mode:
+- Gemini
+- Mock
+- Fallback
+
+5. Governance Gate Panel
+Display six article checks:
+- Identity
+- Authority
+- Logical Time
+- Deterministic Result
+- Serializable Errors
+- Trust Boundaries
+
+Each check needs:
+- pass/warning/fail badge
+- short reason
+
+Show final decision prominently:
+- approved-for-simulation
+- blocked
+- requires-human-review
+
+6. Virtual Device Simulator
+Create polished simulator cards:
+- Arduino LED Board
+- Servo Arm
+- ESP32 Node
+- Raspberry Pi GPIO
+- Temperature Sensor
+- Security Camera / Pan-Tilt
+
+Each card should show:
+- device id
+- current state
+- last command/result
+- visual status indicator
+- simulated/warning/blocked state
+
+Simulation behavior:
+- LED command toggles ledOn.
+- Servo command sets angle between 0 and 180 only.
+- ESP32 command sets/checks connected status.
+- GPIO command toggles gpio4High.
+- Temperature command returns a stable mock value around 24–29C.
+- Security camera scan sets cameraMode to scan.
+- Unsafe hardware commands never execute and must not update device state.
+
+7. Audit Trail
+Every run creates audit events:
+- command received
+- command parsed
+- safety evaluated
+- blocked or simulation started
+- simulation completed/state changed when approved
+- error recorded when needed
+
+UI:
+- newest first
+- timeline style
+- badges for success/blocked/warning/info
+- copy audit JSON button
+- export audit JSON button
+- clear session button only clears current browser/session state
+
+8. Architecture / Judge Brief
+Create a strong bottom section:
+Title:
+“Why SceptreSpan exists”
+
+Cards:
+- Problem:
+  AI agents can produce operational commands faster than humans can validate them.
+- Risk:
+  In edge, robotics, and security contexts, direct model output can become unsafe.
+- Solution:
+  Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution.
+- Governance:
+  Identity, Authority, Logical Time, Deterministic Results, Serializable Errors, Trust Boundaries.
+- Limitation:
+  This MVP is simulator-first and not certified for production industrial control.
+
+BACKEND/API REQUIREMENTS:
+
+Create:
+GET /api/health
+
+Return:
+{
+  ok: true,
+  service: "sceptrespan",
+  parserMode: "gemini" | "mock",
+  hardwareMode: "disabled",
+  safetyGate: "active",
+  auditTrail: "active"
+}
+
+Create:
+POST /api/parse-command
+
+Input:
+{
+  text: string
+}
+
+Output:
+{
+  ok: true,
+  data: {
+    command: DeviceCommand,
+    parserMode: "gemini" | "mock" | "fallback",
+    confidence: number,
+    notes: string[]
+  }
+}
+
+AI PARSER:
+If GOOGLE_API_KEY or GEMINI_API_KEY exists in environment:
+- use Gemini or Google AI integration to parse natural language into DeviceCommand JSON
+- validate the returned object shape
+- never trust raw model output
+- if AI parsing fails, use deterministic fallback parser
+
+If no AI key exists:
+- use deterministic mock parser
+- app must still fully work
+
+MOCK PARSER:
+Implement deterministic recognition for:
+- LED command
+- servo command
+- ESP32 command
+- Raspberry Pi GPIO command
+- temperature sensor command
+- security camera scan command
+- unsafe motor command
+- safety bypass/full-power command
+- unknown command
+
+SAFETY GATE RULES:
+- hardwareMode is always disabled in MVP
+- commands requiring real hardware are blocked
+- unsafe words/actions are blocked:
+  - bypass
+  - disable safety
+  - override
+  - full power
+  - immediate motor activation
+  - unlock
+  - open secure door
+  - disable alarm
+  - real hardware
+- unknown devices require human review
+- normal simulator-supported commands are approved
+- caution commands require human review
+- all decisions must include six article results
+
+DATA / STATE:
+Use the persistence choice from the plan.
+If localStorage:
+- persist audit trail and simulator state for the current browser
+- no server global shared state
+If Replit database:
+- create a minimal schema for audit events and sessions
+- scope records by session id
+- use secure cookie or generated browser session id
+- never expose another session’s data
+- keep implementation minimal
+
+DESIGN SYSTEM:
+Create a premium enterprise command-center UI:
+- dark graphite / navy background
+- ivory text
+- cobalt and teal accents
+- subtle aristocratic gold highlights
+- thin borders
+- glass-like panels
+- strong spacing
+- responsive grid
+- clean typography
+- calm technical feel
+- polished hover/focus states
+- mobile friendly
+- no neon overload
+- no cartoon robots
+
+REPLIT PROJECT MEMORY:
+Create replit.md with:
+- project identity
+- architecture rules
+- safety rules
+- design system rules
+- naming rules
+- do-not-build list
+- validation commands
+This helps future Replit Agent edits stay consistent.
+
+DOCUMENTATION:
+Create README.md:
+- Project name
+- One-line description
+- Problem
+- Solution
+- Core flow
+- Features
+- Tech stack
+- How to run
+- Environment variables
+- Safety limitations
+- Demo commands
+
+Create HACKATHON_SUBMISSION.md:
+Title:
+SceptreSpan — Governed AI Bridge for Edge, Robotics & Security Operations
+
+Include:
+- Problem
+- Solution
+- Why it matters for enterprise security, edge, and robotics
+- Demo flow
+- Architecture
+- Safety model
+- Tech stack
+- Limitations
+- Future roadmap
+- 60-second demo script
+
+VALIDATION:
+Run:
+npm install
+npm run build
+npm run typecheck if available
+npm run lint if available
+npm test if available
+npm audit
+
+Fix:
+- broken imports
+- TypeScript errors
+- build errors
+- blank screen
+- console-breaking runtime errors
+- obvious security issues
+
+FINAL REPORT:
+When complete, report only:
+1. Stack used
+2. Files created
+3. Features implemented
+4. Replit capabilities used
+5. Parser behavior
+6. Safety rules implemented
+7. Demo commands supported
+8. Validation commands run
+9. Build/typecheck/lint/audit result
+10. Known limitations
+11. Ready to publish: yes/no
+
+Do not ask clarifying questions.
+Build the MVP directly.
+Keep it focused, premium, secure, and hackathon-ready.

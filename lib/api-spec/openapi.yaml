@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 0.2.0
+  description: SceptreSpan API specification
 servers:
   - url: /api
     description: Base API path
@@ -18,7 +18,7 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
+      description: Returns server health and system status
       responses:
         "200":
           description: Healthy
@@ -26,12 +26,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /status:
+    get:
+      operationId: getStatus
+      tags: [health]
+      summary: Get parser and system status
+      responses:
+        "200":
+          description: System status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
   /parse-command:
     post:
       operationId: parseCommand
       tags: [commands]
       summary: Parse and govern a natural-language command
-      description: Parses a natural-language command through the governance pipeline and returns structured output
+      description: Parses a natural-language command through the full governance pipeline
       requestBody:
         required: true
         content:
@@ -44,107 +56,222 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CommandResult"
+                $ref: "#/components/schemas/CommandResponse"
 components:
   schemas:
     HealthStatus:
       type: object
-      properties:
-        status:
-          type: string
       required:
-        - status
-    CommandInput:
-      type: object
-      required:
-        - command
-      properties:
-        command:
-          type: string
-          description: The natural-language command to parse and govern
-    GovernanceCheck:
-      type: object
-      required:
-        - name
-        - status
-        - reason
-      properties:
-        name:
-          type: string
-        status:
-          type: string
-          enum: [pass, fail, warn]
-        reason:
-          type: string
-    DeviceUpdate:
-      type: object
-      required:
-        - deviceId
-        - deviceName
-        - action
-        - status
-      properties:
-        deviceId:
-          type: string
-        deviceName:
-          type: string
-        action:
-          type: string
-        status:
-          type: string
-          enum: [simulated, blocked, idle]
-        detail:
-          type: ["string", "null"]
-    ParsedCommand:
-      type: object
-      required:
-        - intent
-        - target
-        - parameters
-        - safetyLevel
-      properties:
-        intent:
-          type: string
-        target:
-          type: string
-        parameters:
-          type: object
-          additionalProperties: true
-        safetyLevel:
-          type: string
-          enum: [safe, caution, dangerous]
-        rawInput:
-          type: string
-    CommandResult:
-      type: object
-      required:
-        - parsed
-        - governance
-        - deviceUpdates
-        - blocked
+        - ok
+        - service
         - parserMode
-        - auditId
-        - timestamp
+        - hardwareMode
+        - safetyGate
+        - auditTrail
       properties:
-        parsed:
-          $ref: "#/components/schemas/ParsedCommand"
-        governance:
-          type: array
-          items:
-            $ref: "#/components/schemas/GovernanceCheck"
-        deviceUpdates:
-          type: array
-          items:
-            $ref: "#/components/schemas/DeviceUpdate"
-        blocked:
+        ok:
           type: boolean
-          description: True if the governance gate blocked the command
-        blockReason:
-          type: ["string", "null"]
+        service:
+          type: string
         parserMode:
           type: string
           enum: [gemini, mock]
-        auditId:
+        hardwareMode:
           type: string
+          enum: [disabled]
+        safetyGate:
+          type: string
+          enum: [active]
+        auditTrail:
+          type: string
+          enum: [active]
+    SystemStatus:
+      type: object
+      required:
+        - parserMode
+      properties:
+        parserMode:
+          type: string
+          enum: [gemini, mock]
+    CommandInput:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          description: Natural-language command text
+    DeviceCommand:
+      type: object
+      required:
+        - id
+        - deviceType
+        - deviceId
+        - action
+        - safetyLevel
+        - requiresHardware
+        - simulatorSupported
+        - explanation
+      properties:
+        id:
+          type: string
+        deviceType:
+          type: string
+          enum: [arduino, esp32, raspberry-pi, servo, sensor, security-camera, unknown]
+        deviceId:
+          type: string
+        action:
+          type: string
+        target:
+          type: ["string", "null"]
+        value:
+          type: ["string", "null"]
+        durationMs:
+          type: ["integer", "null"]
+        safetyLevel:
+          type: string
+          enum: [safe, caution, blocked]
+        requiresHardware:
+          type: boolean
+        simulatorSupported:
+          type: boolean
+        explanation:
+          type: string
+    ArticleResult:
+      type: object
+      required:
+        - article
+        - status
+        - reason
+      properties:
+        article:
+          type: string
+          enum: [Identity, Authority, Time, Results, Errors, Boundaries]
+        status:
+          type: string
+          enum: [pass, warning, fail]
+        reason:
+          type: string
+    SafetyDecision:
+      type: object
+      required:
+        - commandId
+        - logicalTime
+        - decision
+        - articleResults
+        - finalReason
+      properties:
+        commandId:
+          type: string
+        logicalTime:
+          type: integer
+        decision:
+          type: string
+          enum: [approved-for-simulation, blocked, requires-human-review]
+        articleResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArticleResult"
+        finalReason:
+          type: string
+    SimulatorState:
+      type: object
+      required:
+        - ledOn
+        - servoAngle
+        - esp32Connected
+        - gpio4High
+        - temperatureC
+        - cameraMode
+        - lastUpdatedLogicalTime
+      properties:
+        ledOn:
+          type: boolean
+        servoAngle:
+          type: integer
+        esp32Connected:
+          type: boolean
+        gpio4High:
+          type: boolean
+        temperatureC:
+          type: number
+        cameraMode:
+          type: string
+          enum: [idle, scan, blocked]
+        lastUpdatedLogicalTime:
+          type: integer
+    AuditEvent:
+      type: object
+      required:
+        - id
+        - logicalTime
+        - timestamp
+        - eventType
+        - summary
+        - result
+      properties:
+        id:
+          type: string
+        logicalTime:
+          type: integer
         timestamp:
           type: string
+        eventType:
+          type: string
+          enum:
+            - COMMAND_RECEIVED
+            - COMMAND_PARSED
+            - SAFETY_EVALUATED
+            - COMMAND_BLOCKED
+            - SIMULATION_STARTED
+            - SIMULATION_COMPLETED
+            - STATE_CHANGED
+            - ERROR_RECORDED
+        commandId:
+          type: ["string", "null"]
+        summary:
+          type: string
+        result:
+          type: string
+          enum: [success, blocked, warning, info]
+        details:
+          type: object
+          additionalProperties: true
+    CommandResponse:
+      type: object
+      required:
+        - ok
+        - data
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          required:
+            - command
+            - safetyDecision
+            - parserMode
+            - confidence
+            - notes
+            - simulatorState
+            - auditEvents
+          properties:
+            command:
+              $ref: "#/components/schemas/DeviceCommand"
+            safetyDecision:
+              $ref: "#/components/schemas/SafetyDecision"
+            parserMode:
+              type: string
+              enum: [gemini, mock, fallback]
+            confidence:
+              type: number
+            notes:
+              type: array
+              items:
+                type: string
+            simulatorState:
+              $ref: "#/components/schemas/SimulatorState"
+            auditEvents:
+              type: array
+              items:
+                $ref: "#/components/schemas/AuditEvent"
