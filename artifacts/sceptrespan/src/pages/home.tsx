@@ -117,9 +117,9 @@ function articleIcon(status: "pass" | "warning" | "fail") {
 }
 
 function parserBadgeClass(mode: string) {
-  if (mode === "gemini") return "bg-violet-500/15 text-violet-300 border-violet-500/20";
-  if (mode === "fallback") return "bg-amber-500/15 text-amber-300 border-amber-500/20";
-  return "bg-sky-500/15 text-sky-300 border-sky-500/20";
+  if (mode === "gemini") return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20";
+  if (mode === "fallback") return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20";
+  return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20";
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -503,7 +503,7 @@ export default function Home() {
                       ))}
                     </div>
                   ) : command ? (
-                    <pre className="p-4 text-[11px] font-mono text-slate-300 leading-relaxed overflow-auto">
+                    <pre className="p-4 text-[11px] font-mono text-foreground/80 leading-relaxed overflow-auto">
                       {JSON.stringify(command, null, 2)}
                     </pre>
                   ) : (
@@ -538,9 +538,9 @@ export default function Home() {
                 <CardContent className="p-0 flex-1 flex flex-col relative z-10">
                   {decision && (
                     <div className={`px-4 py-2 flex items-center gap-2 text-xs font-mono font-bold tracking-wider ${
-                      isBlocked ? "bg-red-500/20 text-red-300"
-                        : isReview ? "bg-amber-500/15 text-amber-300"
-                        : "bg-emerald-500/15 text-emerald-300"
+                      isBlocked ? "bg-red-500/20 text-red-700 dark:text-red-300"
+                        : isReview ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                     }`}>
                       {isBlocked && <ShieldAlert className="h-4 w-4 shrink-0" />}
                       {isReview && <AlertTriangle className="h-4 w-4 shrink-0" />}
@@ -621,11 +621,11 @@ export default function Home() {
                   <SimCard icon={<CircleDot className="h-4 w-4" />} name="Arduino LED Board" deviceId="arduino-led-1"
                     active={simState.ledOn} isTargeted={command?.deviceId === "arduino-led-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "arduino-led-1"}
-                    value={simState.ledOn ? "ON" : "OFF"} valueColor={simState.ledOn ? "text-amber-300" : "text-muted-foreground"} sub="LED1 state" />
+                    value={simState.ledOn ? "ON" : "OFF"} valueColor={simState.ledOn ? "text-amber-600 dark:text-amber-300" : "text-muted-foreground"} sub="LED1 state" />
                   <SimCard icon={<ChevronRight className="h-4 w-4" />} name="Servo Arm" deviceId="servo-arm-1"
                     active={simState.servoAngle > 0} isTargeted={command?.deviceId === "servo-arm-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "servo-arm-1"}
-                    value={`${simState.servoAngle}°`} valueColor="text-sky-300" sub="angle (0–180°)" />
+                    value={`${simState.servoAngle}°`} valueColor="text-sky-600 dark:text-sky-300" sub="angle (0–180°)" />
                   <SimCard icon={<Wifi className="h-4 w-4" />} name="ESP32 Node" deviceId="esp32-node-1"
                     active={simState.esp32Connected} isTargeted={command?.deviceId === "esp32-node-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "esp32-node-1"}
@@ -639,7 +639,7 @@ export default function Home() {
                   <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
                     active isTargeted={command?.deviceType === "sensor"}
                     isApproved={isApproved} isBlocked={false}
-                    value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-orange-300" sub="ambient" />
+                    value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-orange-600 dark:text-orange-300" sub="ambient" />
                   <SimCard icon={<Camera className="h-4 w-4" />} name="Security Cam" deviceId="cam-pantilt-1"
                     active={simState.cameraMode !== "idle"} isTargeted={command?.deviceId === "cam-pantilt-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "cam-pantilt-1"}
@@ -794,7 +794,7 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
             <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Persistence</p>
             <div className="flex items-center gap-2">
               <Server className="h-4 w-4 text-sky-400" />
-              <span className="text-xs font-mono text-sky-300">{persistenceMode}</span>
+              <span className="text-xs font-mono text-sky-600 dark:text-sky-300">{persistenceMode}</span>
             </div>
             <p className="text-[10px] font-mono text-muted-foreground/55">
               Session state and audit events are stored server-side per browser session cookie. Data is lost when the server restarts. A database upgrade would enable durable persistence.
@@ -833,7 +833,7 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
             </div>
           </div>
 
-          <Button variant="outline" size="sm" onClick={onClearSession} className="w-full border-red-500/20 text-red-400/70 hover:text-red-300 hover:bg-red-500/10 gap-1.5 font-mono text-xs">
+          <Button variant="outline" size="sm" onClick={onClearSession} className="w-full border-red-500/20 text-red-500/70 hover:text-red-500 hover:bg-red-500/10 gap-1.5 font-mono text-xs">
             <Trash2 className="h-3.5 w-3.5" /> Clear Current Session
           </Button>
         </div>
