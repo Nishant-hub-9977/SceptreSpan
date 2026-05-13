@@ -252,8 +252,6 @@ export default function Home() {
     setTimeout(() => setCopiedSim(false), 1800);
   };
 
-  const isGuest = user?.id?.startsWith("guest-") ?? false;
-
   const handleShareAudit = async () => {
     setShareLoading(true);
     setShareError(null);
@@ -428,7 +426,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-[10px] text-muted-foreground/50 font-mono">
             <span>↳ Simulator-first · Hardware disabled by default</span>
             <span>↳ AI output treated as untrusted until validated</span>
-            <span>↳ Hardware execution permanently gated · Not for production industrial use</span>
+            <span>↳ Hardware execution permanently gated · Adapter boundary enforced per session</span>
           </div>
         </section>
 
@@ -539,7 +537,7 @@ export default function Home() {
                   { label: "Risk", color: "text-amber-400", text: "In edge, robotics, and security contexts, direct model output can become unsafe." },
                   { label: "Solution", color: "text-emerald-700 dark:text-emerald-400", text: "Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution." },
                   { label: "Governance", color: "text-primary", text: "Identity, Authority, Logical Time, Deterministic Results, Serializable Errors, Trust Boundaries." },
-                  { label: "Limitation", color: "text-muted-foreground/60", text: "This MVP is simulator-first and not certified for production industrial control." },
+                  { label: "Design Principle", color: "text-muted-foreground/60", text: "Simulator-first by design — all commands execute against the virtual twin before any hardware adapter is engaged." },
                 ].map((item) => (
                   <div key={item.label} className="text-xs">
                     <span className={`font-mono font-bold ${item.color}`}>{item.label}: </span>
@@ -745,17 +743,15 @@ export default function Home() {
                   <Button variant="outline" size="sm" onClick={exportAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
                     <Download className="h-3 w-3" /> Export
                   </Button>
-                  {!isGuest && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleShareAudit}
-                      className="h-7 text-[10px] font-mono border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/10 gap-1"
-                      disabled={localEvents.length === 0}
-                    >
-                      <Share2 className="h-3 w-3" /> Share
-                    </Button>
-                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleShareAudit}
+                    className="h-7 text-[10px] font-mono border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/10 gap-1"
+                    disabled={localEvents.length === 0}
+                  >
+                    <Share2 className="h-3 w-3" /> Share
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent className="p-0 max-h-[400px] overflow-y-auto">

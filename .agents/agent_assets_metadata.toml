@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "cEQRzidiX7U7K7omdfyqw"
+uri = "file://.local/outputs/SceptreSpan-Pitch-Deck.pdf"
+type = "pdf"
+title = "SceptreSpan Pitch Deck (PDF)"
