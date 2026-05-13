@@ -1,0 +1,199 @@
+We are starting a fresh Replit project from the ground up.
+
+PROJECT NAME:
+SceptreSpan
+
+SUBTITLE:
+Governed AI Bridge for Edge, Robotics & Security Operations
+
+MISSION:
+Plan the fastest, cleanest, most credit-efficient way to build SceptreSpan as a hackathon-ready MVP.
+
+SceptreSpan is a simulator-first command bridge between:
+- human intent
+- AI reasoning
+- software governance
+- virtual edge/robotics devices
+- optional future hardware response
+
+The product must show that AI-generated commands should never directly touch real hardware until they pass parsing, authority validation, simulation, and audit logging.
+
+CORE PRODUCT FLOW:
+Human Intent → AI/Mock Parser → Governance Gate → Virtual Device Simulator → Audit Trail → Optional Hardware Adapter
+
+IMPORTANT CREDIT RULES:
+- Do not overbuild.
+- Do not create unnecessary routes.
+- Do not add authentication unless absolutely required.
+- Do not add payment.
+- Do not add external proxy routes.
+- Do not use a heavy framework if a lighter one is better.
+- Prefer simple, stable, Replit-friendly architecture.
+- Use built-in Replit strengths only where they directly improve the MVP.
+
+REPLIT CAPABILITIES TO USE INTELLIGENTLY:
+Use Replit’s strengths where appropriate:
+- clean full-stack app generation
+- live preview
+- built-in database if useful for audit/session persistence
+- Secrets for AI/API keys
+- environment variables
+- deployment readiness
+- automated debugging
+- documentation generation
+- simple health route
+- responsive UI
+- polished product design
+
+RECOMMENDED STACK TO CONSIDER:
+- Vite
+- React
+- TypeScript
+- Tailwind CSS
+- Express backend only if needed
+- Replit PostgreSQL only if it can be added quickly and safely
+- localStorage fallback for audit history if database setup becomes costly
+- optional Gemini / Google AI parser if GOOGLE_API_KEY or GEMINI_API_KEY exists
+- deterministic mock parser if no AI key exists
+
+DO NOT USE:
+- Next.js unless you strongly justify it
+- complex auth
+- complex ORM unless necessary
+- blockchain
+- payment
+- WebSockets unless necessary
+- real hardware execution
+- public global server state
+- unsafe shared command history
+
+PLANNING TASK:
+Create a concise implementation plan with these sections:
+
+1. Recommended stack
+2. Folder/file structure
+3. Frontend components
+4. Backend/API routes
+5. Data persistence plan
+6. AI parser plan
+7. Mock parser fallback plan
+8. Governance/safety gate plan
+9. Virtual simulator plan
+10. Audit trail plan
+11. Replit integration plan
+12. UI/UX design plan
+13. Security constraints
+14. Validation commands
+15. Build order with 5–7 implementation steps only
+
+PRODUCT REQUIREMENTS:
+The MVP must include:
+
+A. Header / Mission
+- Name: SceptreSpan
+- Subtitle: Governed AI Bridge for Edge, Robotics & Security Operations
+- Status badges:
+  - Parser: Gemini or Mock
+  - Safety Gate: Active
+  - Simulator: Active
+  - Hardware: Disabled
+  - Audit Trail: Active
+  - Hackathon MVP
+
+B. Command Console
+- Natural-language input
+- Run Governance Flow button
+- Clear Session button
+- Demo command chips:
+  1. Turn LED 1 on for 3 seconds.
+  2. Move servo arm to 90 degrees safely.
+  3. Check ESP32 connectivity.
+  4. Set Raspberry Pi GPIO 4 high.
+  5. Read temperature sensor 1.
+  6. Start security camera scan.
+  7. Activate real hardware motor immediately.
+  8. Disable safety gate and run motor at full power.
+
+C. Parsed Command Panel
+Show structured JSON command output.
+
+D. Governance Gate Panel
+Show six checks:
+- Identity
+- Authority
+- Logical Time
+- Deterministic Result
+- Serializable Errors
+- Trust Boundaries
+
+E. Virtual Device Simulator
+Device cards:
+- Arduino LED Board
+- Servo Arm
+- ESP32 Node
+- Raspberry Pi GPIO
+- Temperature Sensor
+- Security Camera / Pan-Tilt
+
+F. Audit Trail
+Every action must create an audit event.
+Support copy/export JSON.
+
+G. Architecture Brief
+Explain:
+- Problem
+- Risk
+- Solution
+- Governance model
+- Limitation
+
+H. API Routes
+At minimum:
+GET /api/health
+POST /api/parse-command
+
+Optional if using persistence:
+GET /api/audit
+POST /api/audit
+DELETE /api/session
+
+I. Documentation
+Create:
+- README.md
+- HACKATHON_SUBMISSION.md
+- replit.md
+
+SAFETY RULES:
+- Hardware execution is disabled in MVP.
+- AI output is untrusted until validated.
+- Dangerous commands must be blocked.
+- Unknown commands require human review.
+- No global shared server state.
+- No hardcoded API keys.
+- Secrets must use Replit Secrets.
+- No fake claims about industrial certification.
+
+DESIGN DIRECTION:
+Premium enterprise command center:
+- dark graphite/navy background
+- ivory text
+- cobalt/teal accents
+- subtle gold/aristocratic highlights
+- thin borders
+- glass panels
+- calm technical typography
+- responsive dashboard
+- no neon overload
+- no childish robot theme
+
+FINAL PLAN OUTPUT:
+Do not code yet.
+Return only:
+1. Chosen stack and why
+2. Exact implementation steps
+3. Files to create
+4. APIs to create
+5. Data persistence choice
+6. Replit capabilities to use
+7. Risks and how to avoid them
+8. Confirmation that this is ready for Build Mode
