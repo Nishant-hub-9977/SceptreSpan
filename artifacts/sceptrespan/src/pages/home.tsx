@@ -104,14 +104,14 @@ const PREF_KEY = "ss_parser_pref";
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function auditResultColor(result: AuditEvent["result"]) {
-  if (result === "success") return "text-emerald-400";
-  if (result === "blocked") return "text-red-400";
-  if (result === "warning") return "text-amber-400";
-  return "text-sky-400";
+  if (result === "success") return "text-emerald-700 dark:text-emerald-400";
+  if (result === "blocked") return "text-red-600 dark:text-red-400";
+  if (result === "warning") return "text-amber-700 dark:text-amber-400";
+  return "text-sky-600 dark:text-sky-400";
 }
 
 function articleIcon(status: "pass" | "warning" | "fail") {
-  if (status === "pass") return <CheckCircle className="h-4 w-4 text-emerald-400 shrink-0" />;
+  if (status === "pass") return <CheckCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />;
   if (status === "fail") return <XCircle className="h-4 w-4 text-red-400 shrink-0" />;
   return <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />;
 }
@@ -381,7 +381,7 @@ export default function Home() {
             {/* Command Console */}
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4">
-                <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Terminal className="h-3.5 w-3.5" /> Command Console
                 </CardTitle>
               </CardHeader>
@@ -456,7 +456,7 @@ export default function Home() {
             {/* Architecture Brief */}
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 py-3 px-4">
-                <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Eye className="h-3.5 w-3.5" /> Why SceptreSpan Exists
                 </CardTitle>
               </CardHeader>
@@ -486,7 +486,7 @@ export default function Home() {
               {/* Parsed Command */}
               <Card className="border-border bg-card flex flex-col min-h-[340px]">
                 <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4">
-                  <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <Cpu className="h-3.5 w-3.5" /> Parsed Command
                     {latestRun && (
                       <Badge className={`ml-auto font-mono text-[9px] px-1.5 border ${parserBadgeClass(parserMode)}`}>
@@ -517,18 +517,18 @@ export default function Home() {
 
               {/* Governance Gate */}
               <Card className={`flex flex-col min-h-[340px] relative overflow-hidden border bg-card ${
-                isBlocked ? "border-red-500/30" : isReview ? "border-amber-500/30" : isApproved ? "border-emerald-500/20" : "border-border"
+                isBlocked ? "border-red-500/30" : isReview ? "border-amber-500/30" : isApproved ? "border-emerald-700/20 dark:border-emerald-500/20" : "border-border"
               }`}>
                 {isBlocked && <div className="absolute inset-0 bg-red-500/5 pointer-events-none z-0 rounded-lg" />}
                 {isReview && <div className="absolute inset-0 bg-amber-500/4 pointer-events-none z-0 rounded-lg" />}
-                {isApproved && <div className="absolute inset-0 bg-emerald-500/4 pointer-events-none z-0 rounded-lg" />}
+                {isApproved && <div className="absolute inset-0 bg-emerald-700/3 dark:bg-emerald-500/4 pointer-events-none z-0 rounded-lg" />}
 
                 <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4 relative z-10">
-                  <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <Shield className="h-3.5 w-3.5" /> Governance Gate
                     {decision && (
                       <span className="ml-auto flex gap-1.5 text-[9px] font-mono">
-                        <span className="text-emerald-400">{decision.passCount}✓</span>
+                        <span className="text-emerald-700 dark:text-emerald-400">{decision.passCount}✓</span>
                         {decision.warnCount > 0 && <span className="text-amber-400">{decision.warnCount}⚠</span>}
                         {decision.failCount > 0 && <span className="text-red-400">{decision.failCount}✗</span>}
                       </span>
@@ -599,11 +599,11 @@ export default function Home() {
             {/* Virtual Device Simulator */}
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
-                <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Zap className="h-3.5 w-3.5" /> Virtual Device Simulator
                 </CardTitle>
                 <div className="ml-auto flex items-center gap-2">
-                  <span className="text-[9px] border border-emerald-500/20 text-emerald-400/60 px-1.5 py-0.5 rounded font-mono">
+                  <span className="text-[9px] border border-emerald-700/20 dark:border-emerald-500/20 text-emerald-700/50 dark:text-emerald-400/60 px-1.5 py-0.5 rounded font-mono">
                     sim-only · T={simState.lastUpdatedLogicalTime}
                   </span>
                   <Button
@@ -631,12 +631,12 @@ export default function Home() {
                     active={simState.esp32Connected} isTargeted={command?.deviceId === "esp32-node-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "esp32-node-1"}
                     value={simState.esp32Connected ? "Connected" : "Offline"}
-                    valueColor={simState.esp32Connected ? "text-emerald-400" : "text-red-400"} sub="network status" />
+                    valueColor={simState.esp32Connected ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"} sub="network status" />
                   <SimCard icon={<Radio className="h-4 w-4" />} name="RPi GPIO" deviceId="rpi-1"
                     active={simState.gpio4High} isTargeted={command?.deviceId === "rpi-1"}
                     isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "rpi-1"}
                     value={simState.gpio4High ? "HIGH" : "LOW"}
-                    valueColor={simState.gpio4High ? "text-emerald-400" : "text-muted-foreground"} sub="GPIO4 pin" />
+                    valueColor={simState.gpio4High ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} sub="GPIO4 pin" />
                   <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
                     active isTargeted={command?.deviceType === "sensor"}
                     isApproved={isApproved} isBlocked={false}
@@ -654,7 +654,7 @@ export default function Home() {
             {/* Audit Trail */}
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
-                <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Database className="h-3.5 w-3.5" /> Audit Trail
                   {localEvents.length > 0 && (
                     <span className="text-[10px] bg-secondary px-1.5 py-0.5 rounded font-mono text-muted-foreground">
@@ -721,7 +721,7 @@ interface MetricsProps {
 function MetricsStrip({ metrics }: MetricsProps) {
   const items = [
     { label: "Commands", value: metrics.totalCommands, color: "text-foreground" },
-    { label: "Approved", value: metrics.approvedCount, color: "text-emerald-400" },
+    { label: "Approved", value: metrics.approvedCount, color: "text-emerald-700 dark:text-emerald-400" },
     { label: "Blocked", value: metrics.blockedCount, color: "text-red-400" },
     { label: "Review", value: metrics.reviewCount, color: "text-amber-400" },
     { label: "Fallbacks", value: metrics.fallbackCount, color: "text-violet-400" },
@@ -862,7 +862,7 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
         onClick={hasDetails ? onToggle : undefined}
       >
         <div className="mt-0.5 shrink-0">
-          {evt.result === "success" && <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />}
+          {evt.result === "success" && <CheckCircle className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />}
           {evt.result === "blocked" && <XCircle className="h-3.5 w-3.5 text-red-400" />}
           {evt.result === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />}
           {evt.result === "info" && <Info className="h-3.5 w-3.5 text-sky-400" />}
@@ -940,7 +940,7 @@ function SimCard({ icon, name, deviceId, active, isTargeted, isApproved, isBlock
       <div className="flex items-center justify-between">
         <span className={active && !wasBlocked ? "text-primary/70" : "text-muted-foreground/35"}>{icon}</span>
         <div className={`h-1.5 w-1.5 rounded-full ${
-          wasBlocked ? "bg-red-500" : didUpdate ? "bg-primary animate-pulse" : active ? "bg-emerald-500" : "bg-muted-foreground/25"
+          wasBlocked ? "bg-red-500" : didUpdate ? "bg-primary animate-pulse" : active ? "bg-emerald-700 dark:bg-emerald-500" : "bg-muted-foreground/25"
         }`} />
       </div>
       <div>
