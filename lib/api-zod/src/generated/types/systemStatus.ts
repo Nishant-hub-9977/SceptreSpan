@@ -3,10 +3,12 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { SystemStatusParserMode } from "./systemStatusParserMode";
+import type { SystemStatusPersistenceMode } from "./systemStatusPersistenceMode";
 
 export interface SystemStatus {
   parserMode: SystemStatusParserMode;
+  persistenceMode: SystemStatusPersistenceMode;
 }

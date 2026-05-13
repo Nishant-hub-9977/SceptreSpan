@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 
 export type HealthStatusParserMode =
@@ -12,4 +12,6 @@ export type HealthStatusParserMode =
 export const HealthStatusParserMode = {
   gemini: "gemini",
   mock: "mock",
+  fallback: "fallback",
+  unconfigured: "unconfigured",
 } as const;

@@ -3,12 +3,13 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { AuditEvent } from "./auditEvent";
 import type { CommandResponseDataParserMode } from "./commandResponseDataParserMode";
 import type { DeviceCommand } from "./deviceCommand";
 import type { SafetyDecision } from "./safetyDecision";
+import type { SessionInfo } from "./sessionInfo";
 import type { SimulatorState } from "./simulatorState";
 
 export type CommandResponseData = {
@@ -19,4 +20,5 @@ export type CommandResponseData = {
   notes: string[];
   simulatorState: SimulatorState;
   auditEvents: AuditEvent[];
+  sessionInfo: SessionInfo;
 };

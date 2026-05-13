@@ -3,18 +3,24 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { HealthStatusAuditTrail } from "./healthStatusAuditTrail";
 import type { HealthStatusHardwareMode } from "./healthStatusHardwareMode";
 import type { HealthStatusParserMode } from "./healthStatusParserMode";
+import type { HealthStatusPersistenceMode } from "./healthStatusPersistenceMode";
 import type { HealthStatusSafetyGate } from "./healthStatusSafetyGate";
+import type { HealthStatusSimulator } from "./healthStatusSimulator";
 
 export interface HealthStatus {
   ok: boolean;
   service: string;
+  version: string;
   parserMode: HealthStatusParserMode;
+  persistenceMode: HealthStatusPersistenceMode;
   hardwareMode: HealthStatusHardwareMode;
   safetyGate: HealthStatusSafetyGate;
+  simulator: HealthStatusSimulator;
   auditTrail: HealthStatusAuditTrail;
+  timestamp: string;
 }

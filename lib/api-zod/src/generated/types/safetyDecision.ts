@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { ArticleResult } from "./articleResult";
 import type { SafetyDecisionDecision } from "./safetyDecisionDecision";
@@ -14,4 +14,7 @@ export interface SafetyDecision {
   decision: SafetyDecisionDecision;
   articleResults: ArticleResult[];
   finalReason: string;
+  passCount: number;
+  warnCount: number;
+  failCount: number;
 }

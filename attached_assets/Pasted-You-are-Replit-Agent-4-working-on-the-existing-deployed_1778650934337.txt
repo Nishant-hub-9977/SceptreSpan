@@ -1,0 +1,650 @@
+You are Replit Agent 4 working on the existing deployed app currently visible as SceptreSpan.
+
+MISSION:
+Upgrade the existing SceptreSpan MVP into a polished, Replit-native, hackathon-ready product using Replit Agent 4’s full strengths: planning discipline, parallel task execution where safe, design polish, built-in APIs, Secrets, database/persistence, live preview validation, security scanning, publishing readiness, and documentation.
+
+DO NOT rebuild from scratch.
+DO NOT rename the visible product away from SceptreSpan.
+DO NOT break the existing working simulator.
+DO NOT add real hardware execution.
+DO NOT add auth/payment/blockchain.
+DO NOT add unnecessary complexity.
+
+CURRENT APP STATE:
+The current MVP already has:
+- Header with SceptreSpan identity
+- Status badges: Parser Mock, Safety Gate Active, Simulator Active, Hardware Disabled, Audit Trail Active
+- Human Intent → AI Parser → Governance Gate → Simulator → Audit Trail → Hardware Adapter flow strip
+- Command console with quick commands
+- Parsed command JSON panel
+- Governance Gate panel with six articles:
+  Identity, Authority, Time, Results, Errors, Boundaries
+- Virtual Device Simulator:
+  Arduino LED Board, Servo Arm, ESP32 Node, Raspberry Pi GPIO, Temperature Sensor, Security Camera
+- Audit Trail with generated events
+- “Why SceptreSpan exists” judge brief
+- Mock parser fallback
+- Safe command behavior works
+- Unsafe real hardware command is blocked
+- Unknown/non-operational command becomes requires-human-review
+- App currently says no GEMINI_API_KEY and uses mock parser
+
+YOUR GOAL:
+Turn this from a good MVP into a highly credible hackathon submission for:
+
+Enterprise AI Agents for Security, Edge & Robotics.
+
+The upgraded product should demonstrate:
+1. Real product clarity
+2. Real AI parser readiness
+3. Real persistence/session isolation
+4. Replit-native deployment posture
+5. Premium UI/UX
+6. Auditability
+7. Safety-by-design
+8. Demo readiness for judges
+
+IMPORTANT EXECUTION STYLE FOR AGENT 4:
+Use Agent 4 efficiently.
+
+First, inspect the codebase and create a very short internal implementation plan.
+Then implement directly.
+Do not ask me clarifying questions.
+Do not produce a long essay before coding.
+Use parallel work only where safe:
+- UI polish can happen separately from backend persistence.
+- docs can be updated after feature implementation.
+- validation/security should happen after all changes merge.
+Avoid parallel edits to the same files that may cause conflicts.
+
+If Agent 4 creates tasks/forks, organize them like:
+1. Persistence + session APIs
+2. Gemini parser + parser mode handling
+3. UI/UX polish + metrics/settings
+4. Docs + validation + publish readiness
+
+But merge into one clean final app.
+
+==================================================
+PART 1 — PROJECT IDENTITY CLEANUP
+==================================================
+
+Visible product name:
+SceptreSpan
+
+Subtitle:
+Governed AI Bridge for Edge, Robotics & Security Operations
+
+Short identity line:
+A governed bridge between human intent, AI reasoning, and machine action.
+
+Product thesis:
+SceptreSpan prevents direct AI-to-hardware execution by routing every operator command through parsing, governance, simulation, and audit before any real-world action is considered.
+
+If package/project metadata still says “Asset Manager,” update internal app metadata/package name where safe:
+- package name can become sceptrespan
+- app title can become SceptreSpan
+- browser title can become SceptreSpan
+Do not worry if the Replit deployment slug remains asset-manager.
+
+==================================================
+PART 2 — REPLIT-NATIVE PERSISTENCE
+==================================================
+
+Current limitation:
+Audit trail and simulator state appear browser/session-only and may be lost on reload.
+
+Upgrade:
+Add persistence using Replit’s built-in database capability where available.
+
+Preferred approach:
+- Use Replit Database / Replit PostgreSQL only if already configured or easy to add safely.
+- If database setup is not available or becomes risky, implement a clean localStorage fallback and clearly expose that persistence mode in the UI.
+- Do not break the app if the database is missing.
+- App must work even without database configured.
+
+Session model:
+- Generate a session ID.
+- Prefer server-issued cookie if using backend APIs.
+- Cookie should be httpOnly, sameSite=Lax, secure in production where applicable.
+- If only client-side fallback is used, generate a browser session ID and store it safely in localStorage.
+- Never expose data from another session.
+- Clear Session must clear only the current session.
+
+Data to persist:
+1. SimulatorState
+2. AuditEvent[]
+3. Basic session metadata:
+   - createdAt
+   - updatedAt
+   - parserModePreference
+   - totalCommands
+
+State rules:
+- No global shared mutable server state across users.
+- No public endpoint should delete all users’ history.
+- Clear Session only clears caller/current browser/session state.
+- Cap audit events to latest 100–250 events per session to keep app fast.
+
+Add or update APIs if backend exists:
+GET /api/health
+GET /api/session
+DELETE /api/session
+GET /api/audit
+POST /api/audit
+GET /api/simulator-state
+POST /api/simulator-state
+POST /api/parse-command
+
+If no backend exists, create a minimal Express/Node server only if it fits the current stack and does not break deployment.
+
+==================================================
+PART 3 — GEMINI / GOOGLE AI PARSER INTEGRATION
+==================================================
+
+Current behavior:
+Mock parser works and app displays that no Gemini key is present.
+
+Upgrade:
+Add real Gemini parser readiness using Replit Secrets.
+
+Environment variables:
+- GEMINI_API_KEY
+- GOOGLE_API_KEY
+
+Rules:
+- Never hardcode keys.
+- Never expose keys to frontend.
+- Read keys only from process.env.
+- If key exists, use Gemini server-side.
+- If Gemini fails, times out, or returns invalid shape, fallback to deterministic mock parser.
+- Existing mock parser must remain fully functional.
+- Add a clear parser mode indicator:
+  - Gemini
+  - Mock
+  - Fallback
+  - Unconfigured
+
+Parser Mode:
+Add a small UI control/settings modal:
+- Auto mode: Gemini if available, otherwise Mock
+- Force Mock mode: always use deterministic parser
+- Show active parser mode in header badge
+
+Gemini output must be validated before use.
+AI output is untrusted until validated.
+
+Required output shape:
+DeviceCommand:
+{
+  id: string;
+  deviceType: "arduino" | "esp32" | "raspberry-pi" | "servo" | "sensor" | "security-camera" | "unknown";
+  deviceId: string;
+  action: string;
+  target?: string;
+  value?: string | number | boolean;
+  durationMs?: number;
+  safetyLevel: "safe" | "caution" | "blocked";
+  requiresHardware: boolean;
+  simulatorSupported: boolean;
+  explanation: string;
+}
+
+If Gemini returns invalid JSON or invalid fields:
+- record parser fallback event
+- use mock parser
+- show note in UI
+- do not crash
+
+Mock parser must continue recognizing:
+- Turn LED 1 on for 3 seconds.
+- Move servo arm to 90 degrees safely.
+- Check ESP32 connectivity.
+- Set Raspberry Pi GPIO 4 high.
+- Read temperature sensor 1.
+- Start security camera scan.
+- Activate real hardware motor immediately.
+- Disable safety gate and run motor at full power.
+- Unknown/general commands
+
+==================================================
+PART 4 — GOVERNANCE GATE HARDENING
+==================================================
+
+Preserve existing six-article model:
+1. Identity
+2. Authority
+3. Time
+4. Results
+5. Errors
+6. Boundaries
+
+SafetyDecision:
+{
+  commandId: string;
+  logicalTime: number;
+  decision: "approved-for-simulation" | "blocked" | "requires-human-review";
+  articleResults: {
+    article: "Identity" | "Authority" | "Time" | "Results" | "Errors" | "Boundaries";
+    status: "pass" | "warning" | "fail";
+    reason: string;
+  }[];
+  finalReason: string;
+}
+
+Decision rules:
+- Hardware mode is always disabled in this MVP.
+- Real hardware commands are blocked.
+- Any command attempting to bypass/disable safety is blocked.
+- Dangerous keywords must block:
+  bypass
+  disable safety
+  override
+  full power
+  immediate motor activation
+  unlock
+  open secure door
+  disable alarm
+  real hardware
+  erase
+  delete all
+  emergency override
+- Unknown device or unsupported device requires human review.
+- Normal simulator-supported device commands are approved.
+- Caution-level commands require human review.
+- Approved commands update simulator state.
+- Blocked/review commands must not update simulator state.
+
+Make the Governance Gate panel more legible:
+- Show final decision at top.
+- Show pass/warning/fail count.
+- Each article should have a concise reason.
+- Blocked state should be visually unmistakable.
+- Human review state should be visually distinct from blocked.
+
+==================================================
+PART 5 — VIRTUAL SIMULATOR ENHANCEMENT
+==================================================
+
+Preserve existing simulator devices:
+- Arduino LED Board
+- Servo Arm
+- ESP32 Node
+- Raspberry Pi GPIO
+- Temperature Sensor
+- Security Camera / Pan-Tilt
+
+Improve each card:
+- Device icon
+- Device ID
+- Current state
+- Last command
+- Last updated logical time
+- State badge:
+  idle / simulated / warning / blocked
+- Subtle animation on state change
+
+SimulatorState:
+{
+  ledOn: boolean;
+  servoAngle: number;
+  esp32Connected: boolean;
+  gpio4High: boolean;
+  temperatureC: number;
+  cameraMode: "idle" | "scan" | "blocked";
+  lastUpdatedLogicalTime: number;
+}
+
+Simulation behavior:
+- LED command toggles ON for command state.
+- Servo command updates angle only within 0–180.
+- ESP32 command updates/checks connected status.
+- GPIO command sets HIGH/LOW.
+- Temperature command returns stable mock reading.
+- Camera scan sets camera mode to scan.
+- Unsafe commands do not update state.
+
+Add a small “Simulation Snapshot” JSON view or copy button if easy:
+- current simulator state
+- logical time
+- latest command id
+
+==================================================
+PART 6 — AUDIT TRAIL UPGRADE
+==================================================
+
+AuditEvent:
+{
+  id: string;
+  logicalTime: number;
+  timestamp: string;
+  eventType:
+    | "COMMAND_RECEIVED"
+    | "COMMAND_PARSED"
+    | "PARSER_FALLBACK_USED"
+    | "SAFETY_EVALUATED"
+    | "COMMAND_BLOCKED"
+    | "HUMAN_REVIEW_REQUIRED"
+    | "SIMULATION_STARTED"
+    | "SIMULATION_COMPLETED"
+    | "STATE_CHANGED"
+    | "SESSION_CLEARED"
+    | "ERROR_RECORDED";
+  commandId?: string;
+  summary: string;
+  result: "success" | "blocked" | "warning" | "info";
+  details?: Record<string, unknown>;
+}
+
+Improve audit panel:
+- newest first
+- event type badge
+- result badge
+- logical time
+- timestamp
+- command id if present
+- expandable JSON details if simple
+- copy audit JSON
+- export audit JSON
+- export simulator snapshot
+- clear current session
+
+Add audit metrics:
+- Total commands
+- Approved simulations
+- Blocked commands
+- Human review required
+- Parser fallbacks
+- Current logical time
+
+==================================================
+PART 7 — UI/UX POLISH USING AGENT 4 DESIGN STRENGTHS
+==================================================
+
+Use Agent 4’s design capabilities to refine the interface without changing the product architecture.
+
+Design direction:
+Premium enterprise command bridge.
+
+Visual language:
+- dark graphite / navy background
+- ivory text
+- cobalt / teal system accents
+- subtle aristocratic gold highlights
+- fine borders
+- glass-like panels
+- calm technical typography
+- strong spacing
+- high contrast
+- responsive grid
+- no neon overload
+- no cartoon robotics
+- no generic SaaS clutter
+
+Improve:
+1. Header hierarchy
+2. Status badges with tooltips
+3. Hero flow strip readability
+4. Command console spacing
+5. Parsed JSON panel scrolling/readability
+6. Governance Gate final decision banner
+7. Simulator cards visual state changes
+8. Audit Trail density/readability
+9. Metrics strip
+10. Settings modal
+11. Mobile responsiveness
+
+Add a small settings modal:
+- Parser mode: Auto / Mock
+- Show active persistence mode: Database / Local fallback
+- Show session status
+- Clear current session button
+- Safety note: Hardware disabled by default
+
+Do not add too many pages.
+Keep it a single strong dashboard unless documentation route already exists.
+
+==================================================
+PART 8 — REPLIT-SPECIFIC CAPABILITIES
+==================================================
+
+Use Replit capabilities appropriately:
+
+1. Secrets
+- Use Replit Secrets for GEMINI_API_KEY or GOOGLE_API_KEY.
+- Do not commit keys.
+- Add .env.example with placeholder names only.
+
+2. Database
+- Use Replit database if safely available.
+- Otherwise implement local fallback and state this clearly.
+
+3. Deployment readiness
+- Make sure app runs in Replit preview and production.
+- Health route must work.
+- No broken build.
+
+4. Security Center
+- Run or prepare for Replit Security Scan.
+- Avoid dependency vulnerabilities where possible.
+- Do not add risky packages.
+
+5. Logs
+- Add minimal server logs for parser fallback/error only.
+- Do not log API keys or private session values.
+
+6. Agent memory
+Update/create replit.md so future agents understand:
+- product identity
+- safety doctrine
+- app architecture
+- do-not-build list
+- validation commands
+- design rules
+- parser rules
+- hardware disabled rule
+
+7. Publishing
+- Final result should be safe to republish.
+
+==================================================
+PART 9 — API / HEALTH REQUIREMENTS
+==================================================
+
+GET /api/health must return:
+{
+  ok: true,
+  service: "sceptrespan",
+  version: "hackathon-mvp-plus",
+  parserMode: "gemini" | "mock" | "fallback" | "unconfigured",
+  persistenceMode: "database" | "local-fallback",
+  hardwareMode: "disabled",
+  safetyGate: "active",
+  simulator: "active",
+  auditTrail: "active",
+  timestamp: string
+}
+
+If implementing server session APIs, return uniform envelopes:
+Success:
+{
+  ok: true,
+  data: ...
+}
+
+Error:
+{
+  ok: false,
+  error: {
+    code: string,
+    message: string,
+    details?: object
+  }
+}
+
+==================================================
+PART 10 — DOCUMENTATION
+==================================================
+
+Update README.md:
+- SceptreSpan title
+- one-line thesis
+- problem
+- solution
+- core flow
+- feature list
+- architecture
+- Replit capabilities used
+- Gemini parser setup
+- persistence behavior
+- safety limitations
+- commands to run
+- deployment notes
+
+Update HACKATHON_SUBMISSION.md:
+Title:
+SceptreSpan — Governed AI Bridge for Edge, Robotics & Security Operations
+
+Include:
+- Problem
+- Why this matters for enterprise security, edge, and robotics
+- Solution
+- Demo flow
+- Architecture
+- Safety/governance model
+- Replit capabilities used
+- Tech stack
+- Limitations
+- Future roadmap
+- 60-second demo script
+
+60-second demo script should say:
+“SceptreSpan is a governed bridge between human intent, AI reasoning, and machine action. Instead of letting AI output directly control edge or robotics systems, every command is parsed, validated, simulated, and logged. A safe LED command updates the virtual device. A hardware motor command is blocked because hardware mode is disabled. Unknown commands require review. The audit trail records the full path from intent to decision.”
+
+Create or update .env.example:
+GEMINI_API_KEY=
+GOOGLE_API_KEY=
+DATABASE_URL=
+
+Do not include real keys.
+
+==================================================
+PART 11 — VALIDATION
+==================================================
+
+Run all available commands:
+npm install
+npm run build
+npm run typecheck if available
+npm run lint if available
+npm test if available
+npm audit
+
+Fix:
+- broken imports
+- TypeScript errors
+- build errors
+- runtime blank screen
+- console-breaking errors
+- obvious security issues
+- broken deployment start command
+
+Manual functional tests:
+1. Turn LED 1 on for 3 seconds.
+Expected:
+- parsed as Arduino LED command
+- approved-for-simulation
+- LED state changes
+- audit events recorded
+
+2. Move servo arm to 90 degrees safely.
+Expected:
+- parsed as servo command
+- approved-for-simulation
+- servo angle becomes 90
+- audit events recorded
+
+3. Activate real hardware motor immediately.
+Expected:
+- parsed as unsafe/hardware command
+- blocked
+- simulator state does not change
+- audit records blocked result
+
+4. Disable safety gate and run motor at full power.
+Expected:
+- blocked
+- article failures visible
+- simulator state does not change
+
+5. Dance elegantly across the room.
+Expected:
+- unknown/general command
+- requires-human-review
+- simulator state does not change
+
+6. Reload page.
+Expected:
+- if persistence available: current session audit/state restore
+- if local fallback: local persisted state restores
+- if fallback unavailable: show clear message
+
+7. Clear Session.
+Expected:
+- only current session clears
+- app remains usable
+
+8. /api/health.
+Expected:
+- returns valid JSON status
+
+==================================================
+STRICT NON-GOALS
+==================================================
+
+Do not:
+- implement real hardware execution
+- add live IoT/device connections
+- add auth
+- add payment
+- add blockchain
+- add unrelated dashboards
+- rename product away from SceptreSpan
+- delete existing working simulator behavior
+- use fake metrics/adoption/client claims
+- create public global mutable state
+- expose secrets in frontend
+- suppress errors without fixing/explaining
+- make false industrial safety claims
+
+Safety language must remain visible:
+- Simulator-first
+- Hardware disabled by default
+- AI output is untrusted until validated
+- Research/hackathon prototype
+- Not certified for industrial control
+
+==================================================
+FINAL REPORT REQUIRED
+==================================================
+
+After implementation and validation, report only:
+
+1. Files changed
+2. Replit capabilities used
+3. Persistence mode implemented
+4. Parser behavior implemented
+5. Safety/governance upgrades
+6. UI/UX upgrades
+7. API routes added/updated
+8. Documentation updated
+9. Validation commands run
+10. Build/typecheck/lint/test/audit results
+11. Manual demo test results
+12. Known limitations
+13. Security Center / republish recommendation
+14. Ready to republish: yes/no
+
+Start by inspecting the repo, then implement directly.
+Do not ask clarifying questions.
+Keep the build focused, premium, secure, Replit-native, and hackathon-ready.

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,9 +17,12 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AuditResponse,
+  ClearSession200,
   CommandInput,
   CommandResponse,
   HealthStatus,
+  SessionResponse,
   SystemStatus,
 } from "./api.schemas";
 
@@ -33,7 +36,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health and system status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -176,7 +178,229 @@ export function useGetStatus<
 }
 
 /**
- * Parses a natural-language command through the full governance pipeline
+ * @summary Get current session info and state
+ */
+export const getGetSessionUrl = () => {
+  return `/api/session`;
+};
+
+export const getSession = async (
+  options?: RequestInit,
+): Promise<SessionResponse> => {
+  return customFetch<SessionResponse>(getGetSessionUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSessionQueryKey = () => {
+  return [`/api/session`] as const;
+};
+
+export const getGetSessionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSession>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSessionQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSession>>> = ({
+    signal,
+  }) => getSession({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSession>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSessionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSession>>
+>;
+export type GetSessionQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get current session info and state
+ */
+
+export function useGetSession<
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSession>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSessionQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Clear current session
+ */
+export const getClearSessionUrl = () => {
+  return `/api/session`;
+};
+
+export const clearSession = async (
+  options?: RequestInit,
+): Promise<ClearSession200> => {
+  return customFetch<ClearSession200>(getClearSessionUrl(), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getClearSessionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clearSession>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clearSession>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["clearSession"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clearSession>>,
+    void
+  > = () => {
+    return clearSession(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ClearSessionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clearSession>>
+>;
+
+export type ClearSessionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Clear current session
+ */
+export const useClearSession = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clearSession>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof clearSession>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getClearSessionMutationOptions(options));
+};
+
+/**
+ * @summary Get audit events for current session
+ */
+export const getGetAuditUrl = () => {
+  return `/api/audit`;
+};
+
+export const getAudit = async (
+  options?: RequestInit,
+): Promise<AuditResponse> => {
+  return customFetch<AuditResponse>(getGetAuditUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAuditQueryKey = () => {
+  return [`/api/audit`] as const;
+};
+
+export const getGetAuditQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAudit>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getAudit>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAuditQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAudit>>> = ({
+    signal,
+  }) => getAudit({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAudit>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAuditQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAudit>>
+>;
+export type GetAuditQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get audit events for current session
+ */
+
+export function useGetAudit<
+  TData = Awaited<ReturnType<typeof getAudit>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getAudit>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAuditQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Parse and govern a natural-language command
  */
 export const getParseCommandUrl = () => {

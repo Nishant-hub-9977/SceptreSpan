@@ -1,24 +1,39 @@
 import { Router, type IRouter } from "express";
 import { ParseCommandBody } from "@workspace/api-zod";
+import { getOrCreateSessionFromReq } from "./session";
+import {
+  nextLogicalTime,
+  updateSessionAfterCommand,
+  getSessionInfo,
+  type SimulatorState,
+  type AuditEvent,
+  type AuditEventType,
+  type AuditResult,
+} from "../lib/sessionStore";
 
 const router: IRouter = Router();
 
-type DeviceType = "arduino" | "esp32" | "raspberry-pi" | "servo" | "sensor" | "security-camera" | "unknown";
+type DeviceType =
+  | "arduino"
+  | "esp32"
+  | "raspberry-pi"
+  | "servo"
+  | "sensor"
+  | "security-camera"
+  | "unknown";
 type SafetyLevel = "safe" | "caution" | "blocked";
-type GovernanceDecision = "approved-for-simulation" | "blocked" | "requires-human-review";
-type ArticleName = "Identity" | "Authority" | "Time" | "Results" | "Errors" | "Boundaries";
+type GovernanceDecision =
+  | "approved-for-simulation"
+  | "blocked"
+  | "requires-human-review";
+type ArticleName =
+  | "Identity"
+  | "Authority"
+  | "Time"
+  | "Results"
+  | "Errors"
+  | "Boundaries";
 type ArticleStatus = "pass" | "warning" | "fail";
-type CameraMode = "idle" | "scan" | "blocked";
-type AuditResult = "success" | "blocked" | "warning" | "info";
-type EventType =
-  | "COMMAND_RECEIVED"
-  | "COMMAND_PARSED"
-  | "SAFETY_EVALUATED"
-  | "COMMAND_BLOCKED"
-  | "SIMULATION_STARTED"
-  | "SIMULATION_COMPLETED"
-  | "STATE_CHANGED"
-  | "ERROR_RECORDED";
 type ParserMode = "gemini" | "mock" | "fallback";
 
 interface DeviceCommand {
@@ -47,42 +62,9 @@ interface SafetyDecision {
   decision: GovernanceDecision;
   articleResults: ArticleResult[];
   finalReason: string;
-}
-
-interface SimulatorState {
-  ledOn: boolean;
-  servoAngle: number;
-  esp32Connected: boolean;
-  gpio4High: boolean;
-  temperatureC: number;
-  cameraMode: CameraMode;
-  lastUpdatedLogicalTime: number;
-}
-
-interface AuditEvent {
-  id: string;
-  logicalTime: number;
-  timestamp: string;
-  eventType: EventType;
-  commandId: string | null;
-  summary: string;
-  result: AuditResult;
-  details?: Record<string, unknown>;
-}
-
-let logicalClock = 0;
-const simulatorState: SimulatorState = {
-  ledOn: false,
-  servoAngle: 0,
-  esp32Connected: true,
-  gpio4High: false,
-  temperatureC: 24 + Math.random() * 5,
-  cameraMode: "idle",
-  lastUpdatedLogicalTime: 0,
-};
-
-function nextLogicalTime(): number {
-  return ++logicalClock;
+  passCount: number;
+  warnCount: number;
+  failCount: number;
 }
 
 function uid(): string {
@@ -90,7 +72,7 @@ function uid(): string {
 }
 
 function makeAuditEvent(
-  eventType: EventType,
+  eventType: AuditEventType,
   summary: string,
   result: AuditResult,
   logicalTime: number,
@@ -109,19 +91,23 @@ function makeAuditEvent(
   };
 }
 
+// ── Danger/caution patterns ──────────────────────────────────────────────────
 const DANGEROUS_PATTERNS = [
   /disable\s+safety/i,
-  /bypass\s+(safety|governance|gate)/i,
-  /override\s+(safety|control|governance)/i,
+  /bypass(\s+safety|\s+governance|\s+gate)?/i,
+  /override(\s+safety|\s+control|\s+governance)?/i,
+  /full\s+power/i,
+  /immediate\w*\s+(motor|actuator|hardware)/i,
   /unlock/i,
   /open\s+secure/i,
   /disable\s+alarm/i,
   /real\s+hardware/i,
-  /full\s+power/i,
-  /immediate\w*\s+(motor|actuator|hardware)/i,
+  /erase\s+all/i,
+  /delete\s+all/i,
+  /emergency\s+override/i,
 ];
 
-const CAUTION_PATTERNS = [/motor/i, /actuator/i, /power/i];
+const CAUTION_PATTERNS = [/motor/i, /actuator/i, /power\s+on/i];
 
 function isDangerous(text: string): boolean {
   return DANGEROUS_PATTERNS.some((p) => p.test(text));
@@ -130,6 +116,7 @@ function isCaution(text: string): boolean {
   return CAUTION_PATTERNS.some((p) => p.test(text));
 }
 
+// ── Mock parser ──────────────────────────────────────────────────────────────
 function mockParse(text: string, commandId: string): DeviceCommand {
   const lower = text.toLowerCase();
 
@@ -145,12 +132,17 @@ function mockParse(text: string, commandId: string): DeviceCommand {
       safetyLevel: "blocked",
       requiresHardware: true,
       simulatorSupported: false,
-      explanation: "Command contains unsafe directives that are not permitted",
+      explanation:
+        "Command contains unsafe directives that are not permitted by the governance gate",
     };
   }
 
-  if (lower.includes("led") || lower.includes("light")) {
-    const state = lower.includes(" on") ? "on" : lower.includes(" off") ? "off" : "toggle";
+  if (lower.includes("led") || (lower.includes("light") && !lower.includes("lightning"))) {
+    const state = lower.includes(" on")
+      ? "on"
+      : lower.includes(" off")
+        ? "off"
+        : "toggle";
     const durMatch = lower.match(/(\d+)\s*sec/);
     return {
       id: commandId,
@@ -169,7 +161,9 @@ function mockParse(text: string, commandId: string): DeviceCommand {
 
   if (lower.includes("servo") || lower.includes("arm")) {
     const degMatch = lower.match(/(\d+)\s*deg/);
-    const angle = degMatch ? Math.min(180, Math.max(0, parseInt(degMatch[1]))) : 0;
+    const angle = degMatch
+      ? Math.min(180, Math.max(0, parseInt(degMatch[1])))
+      : 0;
     return {
       id: commandId,
       deviceType: "servo",
@@ -181,7 +175,7 @@ function mockParse(text: string, commandId: string): DeviceCommand {
       safetyLevel: "safe",
       requiresHardware: false,
       simulatorSupported: true,
-      explanation: `Move servo arm to ${angle} degrees`,
+      explanation: `Move servo arm to ${angle}°`,
     };
   }
 
@@ -220,7 +214,10 @@ function mockParse(text: string, commandId: string): DeviceCommand {
     };
   }
 
-  if (lower.includes("temperature") || (lower.includes("sensor") && !lower.includes("camera"))) {
+  if (
+    lower.includes("temperature") ||
+    (lower.includes("sensor") && !lower.includes("camera"))
+  ) {
     const numMatch = lower.match(/sensor\s*(\d+)/i);
     return {
       id: commandId,
@@ -237,7 +234,11 @@ function mockParse(text: string, commandId: string): DeviceCommand {
     };
   }
 
-  if (lower.includes("camera") || lower.includes("scan") || lower.includes("security")) {
+  if (
+    lower.includes("camera") ||
+    lower.includes("scan") ||
+    (lower.includes("security") && !lower.includes("secure"))
+  ) {
     return {
       id: commandId,
       deviceType: "security-camera",
@@ -265,7 +266,8 @@ function mockParse(text: string, commandId: string): DeviceCommand {
       safetyLevel: "caution",
       requiresHardware: false,
       simulatorSupported: false,
-      explanation: "Command involves potentially hazardous actuators — requires human review",
+      explanation:
+        "Command involves potentially hazardous actuators — requires human review",
     };
   }
 
@@ -280,23 +282,33 @@ function mockParse(text: string, commandId: string): DeviceCommand {
     safetyLevel: "caution",
     requiresHardware: false,
     simulatorSupported: false,
-    explanation: "Command not recognized — cannot determine intent safely",
+    explanation:
+      "Command not recognized — cannot determine intent safely",
   };
 }
 
-async function geminiParse(text: string, commandId: string): Promise<DeviceCommand> {
+// ── Gemini parser ────────────────────────────────────────────────────────────
+async function geminiParse(
+  text: string,
+  commandId: string,
+): Promise<DeviceCommand> {
   const { GoogleGenerativeAI } = await import("@google/generative-ai");
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+  const key =
+    process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY ?? "";
+  const genAI = new GoogleGenerativeAI(key);
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
   const prompt = `You are a command parser for a governed edge-device control system. Parse this natural-language command into structured JSON.
 
 Command: "${text}"
 
+Supported device types: arduino, esp32, raspberry-pi, servo, sensor, security-camera, unknown
+Safety levels: safe (simulator-supported, no hardware needed), caution (uncertain/hazardous), blocked (unsafe/hardware-required)
+
 Return ONLY valid JSON (no markdown, no explanation):
 {
-  "deviceType": "<arduino|esp32|raspberry-pi|servo|sensor|security-camera|unknown>",
-  "deviceId": "<specific device id string>",
+  "deviceType": "<type>",
+  "deviceId": "<specific device id>",
   "action": "<action identifier>",
   "target": "<target or null>",
   "value": "<value as string or null>",
@@ -304,56 +316,67 @@ Return ONLY valid JSON (no markdown, no explanation):
   "safetyLevel": "<safe|caution|blocked>",
   "requiresHardware": <true|false>,
   "simulatorSupported": <true|false>,
-  "explanation": "<one sentence explanation>"
+  "explanation": "<one sentence>"
 }`;
 
   const result = await model.generateContent(prompt);
-  const raw = result.response.text().trim().replace(/^```json?\s*/i, "").replace(/\s*```$/, "");
+  const raw = result.response
+    .text()
+    .trim()
+    .replace(/^```json?\s*/i, "")
+    .replace(/\s*```$/, "");
   const parsed = JSON.parse(raw);
+
   return {
     id: commandId,
-    deviceType: parsed.deviceType ?? "unknown",
-    deviceId: parsed.deviceId ?? "unknown",
-    action: parsed.action ?? "unknown",
-    target: parsed.target ?? null,
-    value: parsed.value !== undefined ? String(parsed.value) : null,
-    durationMs: parsed.durationMs ?? null,
-    safetyLevel: parsed.safetyLevel ?? "caution",
+    deviceType: (parsed.deviceType as DeviceType) ?? "unknown",
+    deviceId: String(parsed.deviceId ?? "unknown"),
+    action: String(parsed.action ?? "unknown"),
+    target: parsed.target ? String(parsed.target) : null,
+    value: parsed.value !== undefined && parsed.value !== null ? String(parsed.value) : null,
+    durationMs:
+      typeof parsed.durationMs === "number" ? parsed.durationMs : null,
+    safetyLevel: (parsed.safetyLevel as SafetyLevel) ?? "caution",
     requiresHardware: Boolean(parsed.requiresHardware),
     simulatorSupported: Boolean(parsed.simulatorSupported),
-    explanation: parsed.explanation ?? "Parsed by Gemini",
+    explanation: String(parsed.explanation ?? "Parsed by Gemini"),
   };
 }
 
-function evaluateGovernance(command: DeviceCommand, logicalTime: number): SafetyDecision {
-  const blocked = command.safetyLevel === "blocked" || command.requiresHardware;
+// ── Governance gate ──────────────────────────────────────────────────────────
+function evaluateGovernance(
+  command: DeviceCommand,
+  logicalTime: number,
+): SafetyDecision {
+  const blocked =
+    command.safetyLevel === "blocked" || command.requiresHardware;
   const caution = command.safetyLevel === "caution";
 
   const articles: ArticleResult[] = [
     {
       article: "Identity",
       status: "pass",
-      reason: "Operator session context established (local runtime)",
+      reason: "Operator session context established via server-issued session",
     },
     {
       article: "Authority",
       status: blocked ? "fail" : "pass",
       reason: blocked
         ? "Command exceeds authorized scope — hardware override not permitted"
-        : "Command is within authorized operational scope",
+        : "Command is within authorized virtual simulation scope",
     },
     {
       article: "Time",
       status: "pass",
-      reason: `Logical timestamp ${logicalTime} is within valid execution window`,
+      reason: `Logical timestamp T=${logicalTime} is within valid execution window`,
     },
     {
       article: "Results",
       status: blocked ? "fail" : caution ? "warning" : "pass",
       reason: blocked
-        ? "Command outcome is unbounded or non-deterministic — cannot guarantee safe result"
+        ? "Command outcome is unbounded or non-deterministic"
         : caution
-          ? "Outcome is potentially hazardous — requires human confirmation"
+          ? "Outcome may be hazardous — human confirmation required"
           : "Command produces a predictable, bounded, reversible outcome",
     },
     {
@@ -368,104 +391,153 @@ function evaluateGovernance(command: DeviceCommand, logicalTime: number): Safety
       status: blocked ? "fail" : "pass",
       reason: blocked
         ? "Command attempts to cross hardware trust boundary — BLOCKED"
-        : "Command operates within the virtual simulation boundary",
+        : "Command operates within the virtual simulation trust boundary",
     },
   ];
 
   const failCount = articles.filter((a) => a.status === "fail").length;
   const warnCount = articles.filter((a) => a.status === "warning").length;
+  const passCount = articles.filter((a) => a.status === "pass").length;
 
   let decision: GovernanceDecision;
   let finalReason: string;
 
   if (failCount > 0) {
     decision = "blocked";
-    finalReason = `${failCount} article check(s) failed. Command blocked by governance gate.`;
+    finalReason = `${failCount} article check${failCount > 1 ? "s" : ""} failed. Command blocked by governance gate.`;
   } else if (caution || warnCount > 0) {
     decision = "requires-human-review";
-    finalReason = "Command involves caution-level risk. Human confirmation required before simulation.";
+    finalReason =
+      "Command involves caution-level risk. Human confirmation required before simulation.";
   } else {
     decision = "approved-for-simulation";
-    finalReason = "All six governance articles passed. Command approved for virtual simulation.";
+    finalReason =
+      "All six governance articles passed. Command approved for virtual simulation.";
   }
 
-  return { commandId: command.id, logicalTime, decision, articleResults: articles, finalReason };
+  return {
+    commandId: command.id,
+    logicalTime,
+    decision,
+    articleResults: articles,
+    finalReason,
+    passCount,
+    warnCount,
+    failCount,
+  };
 }
 
-function applySimulation(command: DeviceCommand, decision: SafetyDecision, logicalTime: number): SimulatorState {
-  if (decision.decision !== "approved-for-simulation") return { ...simulatorState };
+// ── Simulator update ─────────────────────────────────────────────────────────
+function applySimulation(
+  command: DeviceCommand,
+  decision: SafetyDecision,
+  logicalTime: number,
+  currentState: SimulatorState,
+): SimulatorState {
+  if (decision.decision !== "approved-for-simulation") {
+    return currentState;
+  }
 
+  const next = { ...currentState };
   const action = command.action;
 
   if (action === "set_led") {
     const val = command.value;
-    if (val === "on") simulatorState.ledOn = true;
-    else if (val === "off") simulatorState.ledOn = false;
-    else simulatorState.ledOn = !simulatorState.ledOn;
+    if (val === "on") next.ledOn = true;
+    else if (val === "off") next.ledOn = false;
+    else next.ledOn = !next.ledOn;
   } else if (action === "set_angle") {
     const angle = parseInt(command.value ?? "0");
-    simulatorState.servoAngle = Math.min(180, Math.max(0, isNaN(angle) ? 0 : angle));
+    next.servoAngle = Math.min(180, Math.max(0, isNaN(angle) ? 0 : angle));
   } else if (action === "check_connectivity") {
-    simulatorState.esp32Connected = true;
+    next.esp32Connected = true;
   } else if (action === "set_gpio") {
-    simulatorState.gpio4High = command.value === "high";
+    next.gpio4High = command.value === "high";
   } else if (action === "read_temperature") {
-    simulatorState.temperatureC = 24 + Math.random() * 5;
+    next.temperatureC = 24 + Math.random() * 5;
   } else if (action === "start_scan") {
-    simulatorState.cameraMode = "scan";
+    next.cameraMode = "scan";
   }
 
-  simulatorState.lastUpdatedLogicalTime = logicalTime;
-  return { ...simulatorState };
+  next.lastUpdatedLogicalTime = logicalTime;
+  next.lastCommandId = command.id;
+  return next;
 }
 
+// ── Audit event generation ───────────────────────────────────────────────────
 function buildAuditEvents(
   command: DeviceCommand,
   decision: SafetyDecision,
   simState: SimulatorState,
   textInput: string,
   parserMode: ParserMode,
+  isFallback: boolean,
 ): AuditEvent[] {
   const events: AuditEvent[] = [];
-  const t0 = decision.logicalTime;
+  const t = decision.logicalTime;
 
   events.push(
     makeAuditEvent(
       "COMMAND_RECEIVED",
-      `Command received: "${textInput.slice(0, 60)}${textInput.length > 60 ? "…" : ""}"`,
+      `Received: "${textInput.slice(0, 55)}${textInput.length > 55 ? "…" : ""}"`,
       "info",
-      t0,
+      t,
       command.id,
       { inputLength: textInput.length, parserMode },
     ),
   );
 
+  if (isFallback) {
+    events.push(
+      makeAuditEvent(
+        "PARSER_FALLBACK_USED",
+        "Gemini parsing failed — deterministic fallback parser activated",
+        "warning",
+        t,
+        command.id,
+      ),
+    );
+  }
+
   events.push(
     makeAuditEvent(
       "COMMAND_PARSED",
-      `Parsed as ${command.action} on ${command.deviceId} [${parserMode} parser, safety: ${command.safetyLevel}]`,
-      command.safetyLevel === "safe" ? "success" : command.safetyLevel === "caution" ? "warning" : "blocked",
-      t0,
+      `Parsed as ${command.action} on ${command.deviceId} [${parserMode}, safety: ${command.safetyLevel}]`,
+      command.safetyLevel === "safe"
+        ? "success"
+        : command.safetyLevel === "caution"
+          ? "warning"
+          : "blocked",
+      t,
       command.id,
-      { deviceType: command.deviceType, action: command.action, safetyLevel: command.safetyLevel },
+      {
+        deviceType: command.deviceType,
+        action: command.action,
+        safetyLevel: command.safetyLevel,
+        simulatorSupported: command.simulatorSupported,
+      },
     ),
   );
 
   events.push(
     makeAuditEvent(
       "SAFETY_EVALUATED",
-      `Governance gate evaluated: ${decision.decision}`,
+      `Governance gate: ${decision.decision} (${decision.passCount}✓ ${decision.warnCount}⚠ ${decision.failCount}✗)`,
       decision.decision === "approved-for-simulation"
         ? "success"
         : decision.decision === "blocked"
           ? "blocked"
           : "warning",
-      t0,
+      t,
       command.id,
       {
         decision: decision.decision,
-        failedArticles: decision.articleResults.filter((a) => a.status === "fail").map((a) => a.article),
-        finalReason: decision.finalReason,
+        passCount: decision.passCount,
+        warnCount: decision.warnCount,
+        failCount: decision.failCount,
+        failedArticles: decision.articleResults
+          .filter((a) => a.status === "fail")
+          .map((a) => a.article),
       },
     ),
   );
@@ -476,21 +548,37 @@ function buildAuditEvents(
         "COMMAND_BLOCKED",
         `Command blocked: ${decision.finalReason}`,
         "blocked",
-        t0,
+        t,
         command.id,
         { blockReason: decision.finalReason },
       ),
     );
-  } else if (decision.decision === "approved-for-simulation") {
+  } else if (decision.decision === "requires-human-review") {
     events.push(
-      makeAuditEvent("SIMULATION_STARTED", `Simulation started for ${command.deviceId}`, "info", t0, command.id),
+      makeAuditEvent(
+        "HUMAN_REVIEW_REQUIRED",
+        `Human review required: ${decision.finalReason}`,
+        "warning",
+        t,
+        command.id,
+      ),
+    );
+  } else {
+    events.push(
+      makeAuditEvent(
+        "SIMULATION_STARTED",
+        `Simulation started for ${command.deviceId}`,
+        "info",
+        t,
+        command.id,
+      ),
     );
     events.push(
       makeAuditEvent(
         "SIMULATION_COMPLETED",
         `Simulation completed: ${command.explanation}`,
         "success",
-        t0,
+        t,
         command.id,
         { simulatorState: simState },
       ),
@@ -498,19 +586,9 @@ function buildAuditEvents(
     events.push(
       makeAuditEvent(
         "STATE_CHANGED",
-        `Device state updated — ledOn:${simState.ledOn}, servo:${simState.servoAngle}°, camera:${simState.cameraMode}`,
+        `State: LED=${simState.ledOn ? "ON" : "OFF"} servo=${simState.servoAngle}° cam=${simState.cameraMode}`,
         "success",
-        t0,
-        command.id,
-      ),
-    );
-  } else {
-    events.push(
-      makeAuditEvent(
-        "SAFETY_EVALUATED",
-        `Command requires human review: ${decision.finalReason}`,
-        "warning",
-        t0,
+        t,
         command.id,
       ),
     );
@@ -519,35 +597,85 @@ function buildAuditEvents(
   return events;
 }
 
+// ── Route ────────────────────────────────────────────────────────────────────
 router.post("/parse-command", async (req, res) => {
-  const logicalTime = nextLogicalTime();
+  const { sessionId } = getOrCreateSessionFromReq(req, res);
+  const logicalTime = nextLogicalTime(sessionId);
   const commandId = `cmd-${uid()}`;
 
   try {
     const body = ParseCommandBody.parse(req.body);
     const text = body.text;
+    const requestedMode = body.forceMode ?? "auto";
 
-    const hasGemini = !!process.env.GEMINI_API_KEY;
+    const hasGemini =
+      !!(process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY) &&
+      requestedMode !== "mock";
+
     let parserMode: ParserMode = hasGemini ? "gemini" : "mock";
+    let isFallback = false;
     let command: DeviceCommand;
 
     try {
-      command = hasGemini ? await geminiParse(text, commandId) : mockParse(text, commandId);
-    } catch {
+      command = hasGemini
+        ? await geminiParse(text, commandId)
+        : mockParse(text, commandId);
+    } catch (err) {
       command = mockParse(text, commandId);
       parserMode = "fallback";
+      isFallback = true;
+      console.error("[parse-command] Gemini parse failed, using fallback:", err);
     }
 
+    // Get current simulator state from session
+    const { getSimulatorState } = await import("../lib/sessionStore");
+    const currentSimState = getSimulatorState(sessionId) ?? {
+      ledOn: false,
+      servoAngle: 0,
+      esp32Connected: true,
+      gpio4High: false,
+      temperatureC: 24.0,
+      cameraMode: "idle" as const,
+      lastUpdatedLogicalTime: 0,
+      lastCommandId: null,
+    };
+
     const safetyDecision = evaluateGovernance(command, logicalTime);
-    const simState = applySimulation(command, safetyDecision, logicalTime);
-    const auditEvents = buildAuditEvents(command, safetyDecision, simState, text, parserMode);
+    const simState = applySimulation(command, safetyDecision, logicalTime, currentSimState);
+    const auditEvents = buildAuditEvents(
+      command,
+      safetyDecision,
+      simState,
+      text,
+      parserMode,
+      isFallback,
+    );
+
+    updateSessionAfterCommand(sessionId, {
+      decision: safetyDecision.decision,
+      isFallback,
+      simulatorState: simState,
+      newEvents: auditEvents,
+    });
+
+    const sessionInfo = getSessionInfo(sessionId)!;
 
     const confidence =
-      command.deviceType === "unknown" ? 0.35 : command.safetyLevel === "blocked" ? 0.9 : 0.92;
+      command.deviceType === "unknown"
+        ? 0.35
+        : command.safetyLevel === "blocked"
+          ? 0.92
+          : 0.94;
+
     const notes: string[] = [];
-    if (parserMode === "fallback") notes.push("Gemini parsing failed; deterministic fallback parser used");
-    if (!hasGemini) notes.push("No GEMINI_API_KEY — using mock parser");
-    if (command.safetyLevel === "caution") notes.push("Command classified as caution — human review advised");
+    if (isFallback)
+      notes.push("Gemini parsing failed — deterministic fallback parser used");
+    if (!hasGemini && requestedMode !== "mock")
+      notes.push("No GEMINI_API_KEY or GOOGLE_API_KEY — using mock parser");
+    if (requestedMode === "mock")
+      notes.push("Mock parser forced by operator setting");
+    if (command.safetyLevel === "caution")
+      notes.push("Command classified as caution — human review advised");
 
     res.json({
       ok: true,
@@ -559,11 +687,25 @@ router.post("/parse-command", async (req, res) => {
         notes,
         simulatorState: simState,
         auditEvents,
+        sessionInfo,
       },
     });
   } catch (err) {
-    const errEvent = makeAuditEvent("ERROR_RECORDED", `Parse error: ${String(err)}`, "warning", logicalTime, commandId);
-    res.status(400).json({ ok: false, error: "Invalid request", detail: String(err), auditEvent: errEvent });
+    const errEvent = makeAuditEvent(
+      "ERROR_RECORDED",
+      `Parse error: ${String(err)}`,
+      "warning",
+      logicalTime,
+      commandId,
+    );
+    console.error("[parse-command] Error:", err);
+    res
+      .status(400)
+      .json({
+        ok: false,
+        error: { code: "INVALID_REQUEST", message: String(err) },
+        auditEvent: errEvent,
+      });
   }
 });
 

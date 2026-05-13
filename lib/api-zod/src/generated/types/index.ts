@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 
 export * from "./articleResult";
@@ -13,7 +13,10 @@ export * from "./auditEvent";
 export * from "./auditEventDetails";
 export * from "./auditEventEventType";
 export * from "./auditEventResult";
+export * from "./auditResponse";
+export * from "./clearSession200";
 export * from "./commandInput";
+export * from "./commandInputForceMode";
 export * from "./commandResponse";
 export * from "./commandResponseData";
 export * from "./commandResponseDataParserMode";
@@ -24,10 +27,18 @@ export * from "./healthStatus";
 export * from "./healthStatusAuditTrail";
 export * from "./healthStatusHardwareMode";
 export * from "./healthStatusParserMode";
+export * from "./healthStatusPersistenceMode";
 export * from "./healthStatusSafetyGate";
+export * from "./healthStatusSimulator";
 export * from "./safetyDecision";
 export * from "./safetyDecisionDecision";
+export * from "./sessionInfo";
+export * from "./sessionInfoParserModePreference";
+export * from "./sessionInfoPersistenceMode";
+export * from "./sessionResponse";
+export * from "./sessionResponseData";
 export * from "./simulatorState";
 export * from "./simulatorStateCameraMode";
 export * from "./systemStatus";
 export * from "./systemStatusParserMode";
+export * from "./systemStatusPersistenceMode";

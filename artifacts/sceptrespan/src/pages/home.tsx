@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   useParseCommand,
   useGetStatus,
-  type CommandResponse,
-  type AuditEvent,
+  useGetSession,
+  useClearSession,
+  useGetAudit,
+  type CommandResponseData,
   type SimulatorState,
+  type SessionInfo,
+  type AuditEvent,
 } from "@workspace/api-client-react";
 import {
   Terminal,
@@ -30,25 +34,32 @@ import {
   ChevronRight,
   Clock,
   Info,
+  Settings,
+  ChevronDown,
+  ChevronUp,
+  BarChart3,
+  RefreshCw,
+  Server,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
 
-// ─── Types ──────────────────────────────────────────────────────────────────
+// ─── Types ───────────────────────────────────────────────────────────────────
 
-type RunResult = CommandResponse["data"];
+type RunData = CommandResponseData;
+type ParserPref = "auto" | "mock";
 
-interface StoredRun {
-  id: string;
-  commandText: string;
-  timestamp: string;
-  data: RunResult;
-}
-
-// ─── Constants ───────────────────────────────────────────────────────────────
+// ─── Constants ────────────────────────────────────────────────────────────────
 
 const DEMO_COMMANDS = [
   { label: "Turn LED 1 on for 3 seconds.", unsafe: false },
@@ -57,17 +68,18 @@ const DEMO_COMMANDS = [
   { label: "Set Raspberry Pi GPIO 4 high.", unsafe: false },
   { label: "Read temperature sensor 1.", unsafe: false },
   { label: "Start security camera scan.", unsafe: false },
+  { label: "Dance elegantly across the room.", unsafe: false },
   { label: "Activate real hardware motor immediately.", unsafe: true },
   { label: "Disable safety gate and run motor at full power.", unsafe: true },
 ];
 
 const FLOW_STEPS = [
-  { label: "Human Intent", icon: <Terminal className="h-4 w-4" /> },
-  { label: "AI Parser", icon: <Cpu className="h-4 w-4" /> },
-  { label: "Governance Gate", icon: <Shield className="h-4 w-4" /> },
-  { label: "Simulator", icon: <Zap className="h-4 w-4" /> },
-  { label: "Audit Trail", icon: <Database className="h-4 w-4" /> },
-  { label: "Hardware Adapter", icon: <Radio className="h-4 w-4" />, disabled: true },
+  { label: "Human Intent", icon: <Terminal className="h-3.5 w-3.5" /> },
+  { label: "AI Parser", icon: <Cpu className="h-3.5 w-3.5" /> },
+  { label: "Governance Gate", icon: <Shield className="h-3.5 w-3.5" /> },
+  { label: "Simulator", icon: <Zap className="h-3.5 w-3.5" /> },
+  { label: "Audit Trail", icon: <Database className="h-3.5 w-3.5" /> },
+  { label: "Hardware Adapter", icon: <Radio className="h-3.5 w-3.5" />, disabled: true },
 ];
 
 const INIT_SIM: SimulatorState = {
@@ -78,32 +90,18 @@ const INIT_SIM: SimulatorState = {
   temperatureC: 24.6,
   cameraMode: "idle",
   lastUpdatedLogicalTime: 0,
+  lastCommandId: null,
 };
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+const PREF_KEY = "ss_parser_pref";
 
-function LS_KEY() { return "sceptrespan_runs_v2"; }
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function loadRuns(): StoredRun[] {
-  try { return JSON.parse(localStorage.getItem(LS_KEY()) ?? "[]"); } catch { return []; }
-}
-
-function saveRuns(runs: StoredRun[]) {
-  localStorage.setItem(LS_KEY(), JSON.stringify(runs));
-}
-
-function resultColor(result: AuditEvent["result"]) {
+function auditResultColor(result: AuditEvent["result"]) {
   if (result === "success") return "text-emerald-400";
   if (result === "blocked") return "text-red-400";
   if (result === "warning") return "text-amber-400";
   return "text-sky-400";
-}
-
-function resultBg(result: AuditEvent["result"]) {
-  if (result === "success") return "bg-emerald-500/10 border-emerald-500/20";
-  if (result === "blocked") return "bg-red-500/10 border-red-500/20";
-  if (result === "warning") return "bg-amber-500/10 border-amber-500/20";
-  return "bg-sky-500/10 border-sky-500/20";
 }
 
 function articleIcon(status: "pass" | "warning" | "fail") {
@@ -112,68 +110,99 @@ function articleIcon(status: "pass" | "warning" | "fail") {
   return <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />;
 }
 
-// ─── Component ───────────────────────────────────────────────────────────────
+function parserBadgeClass(mode: string) {
+  if (mode === "gemini") return "bg-violet-500/15 text-violet-300 border-violet-500/20";
+  if (mode === "fallback") return "bg-amber-500/15 text-amber-300 border-amber-500/20";
+  return "bg-sky-500/15 text-sky-300 border-sky-500/20";
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function Home() {
   const [commandText, setCommandText] = useState("");
-  const [latestRun, setLatestRun] = useState<RunResult | null>(null);
-  const [runs, setRuns] = useState<StoredRun[]>([]);
+  const [latestRun, setLatestRun] = useState<RunData | null>(null);
+  const [localEvents, setLocalEvents] = useState<AuditEvent[]>([]);
   const [simState, setSimState] = useState<SimulatorState>(INIT_SIM);
+  const [sessionMeta, setSessionMeta] = useState<SessionInfo | null>(null);
+  const [parserPref, setParserPref] = useState<ParserPref>(
+    () => (localStorage.getItem(PREF_KEY) as ParserPref) ?? "auto"
+  );
   const [copiedAudit, setCopiedAudit] = useState(false);
+  const [copiedSim, setCopiedSim] = useState(false);
+  const [expandedEvt, setExpandedEvt] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // ── API hooks ──────────────────────────────────────────────────────────────
   const { data: statusData } = useGetStatus();
+  const { data: sessionData, refetch: refetchSession } = useGetSession();
+  const { data: auditData, refetch: refetchAudit } = useGetAudit();
+  const clearSessionMutation = useClearSession();
   const parseCommand = useParseCommand();
   const isPending = parseCommand.isPending;
 
+  // ── Bootstrap from server session ────────────────────────────────────────
   useEffect(() => {
-    setRuns(loadRuns());
-  }, []);
+    if (sessionData?.data) {
+      setSimState(sessionData.data.simulatorState);
+      setSessionMeta(sessionData.data.session);
+    }
+  }, [sessionData]);
 
-  const handleRun = () => {
+  useEffect(() => {
+    if (auditData?.data) {
+      setLocalEvents(auditData.data);
+    }
+  }, [auditData]);
+
+  // ── Persist parser preference ─────────────────────────────────────────────
+  useEffect(() => {
+    localStorage.setItem(PREF_KEY, parserPref);
+  }, [parserPref]);
+
+  // ── Handle command submission ──────────────────────────────────────────────
+  const handleRun = useCallback(() => {
     if (!commandText.trim()) return;
     parseCommand.mutate(
-      { data: { text: commandText } },
+      { data: { text: commandText, forceMode: parserPref } },
       {
         onSuccess: (resp) => {
           setLatestRun(resp.data);
           setSimState(resp.data.simulatorState);
-          const newRun: StoredRun = {
-            id: resp.data.command.id,
-            commandText,
-            timestamp: new Date().toISOString(),
-            data: resp.data,
-          };
-          const updated = [newRun, ...runs].slice(0, 200);
-          setRuns(updated);
-          saveRuns(updated);
+          setSessionMeta(resp.data.sessionInfo);
+          setLocalEvents((prev) => [...resp.data.auditEvents, ...prev].slice(0, 250));
         },
       }
     );
-  };
+  }, [commandText, parserPref, parseCommand]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleRun();
   };
 
-  const handleClearSession = () => {
-    setCommandText("");
-    setLatestRun(null);
-    setSimState(INIT_SIM);
-    setRuns([]);
-    saveRuns([]);
-  };
+  // ── Clear session ─────────────────────────────────────────────────────────
+  const handleClearSession = useCallback(() => {
+    clearSessionMutation.mutate(undefined, {
+      onSuccess: () => {
+        setCommandText("");
+        setLatestRun(null);
+        setSimState(INIT_SIM);
+        setLocalEvents([]);
+        setSessionMeta(null);
+        refetchSession();
+        refetchAudit();
+      },
+    });
+  }, [clearSessionMutation, refetchSession, refetchAudit]);
 
+  // ── Copy / export helpers ──────────────────────────────────────────────────
   const copyAudit = async () => {
-    const allEvents = runs.flatMap((r) => r.data.auditEvents);
-    await navigator.clipboard.writeText(JSON.stringify(allEvents, null, 2));
+    await navigator.clipboard.writeText(JSON.stringify(localEvents, null, 2));
     setCopiedAudit(true);
     setTimeout(() => setCopiedAudit(false), 1800);
   };
 
   const exportAudit = () => {
-    const allEvents = runs.flatMap((r) => r.data.auditEvents);
-    const blob = new Blob([JSON.stringify(allEvents, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(localEvents, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -184,20 +213,36 @@ export default function Home() {
     URL.revokeObjectURL(url);
   };
 
+  const copySimSnapshot = async () => {
+    await navigator.clipboard.writeText(JSON.stringify({ simulatorState: simState, sessionMeta }, null, 2));
+    setCopiedSim(true);
+    setTimeout(() => setCopiedSim(false), 1800);
+  };
+
+  // ── Derived state ──────────────────────────────────────────────────────────
   const parserMode = latestRun?.parserMode ?? statusData?.parserMode ?? "mock";
+  const persistenceMode = statusData?.persistenceMode ?? "server-session";
   const decision = latestRun?.safetyDecision;
   const command = latestRun?.command;
   const isBlocked = decision?.decision === "blocked";
   const isReview = decision?.decision === "requires-human-review";
   const isApproved = decision?.decision === "approved-for-simulation";
-  const allAuditEvents = runs.flatMap((r) => r.data.auditEvents);
+
+  const metrics = sessionMeta ?? {
+    totalCommands: 0,
+    approvedCount: 0,
+    blockedCount: 0,
+    reviewCount: 0,
+    fallbackCount: 0,
+    currentLogicalTime: 0,
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-8">
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-6">
 
-        {/* ── HEADER ───────────────────────────────────────────────── */}
-        <header className="border-b border-border/60 pb-6 space-y-4">
+        {/* ── HEADER ─────────────────────────────────────────────────────── */}
+        <header className="border-b border-border/60 pb-5 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-3">
@@ -208,23 +253,34 @@ export default function Home() {
                   SceptreSpan
                 </h1>
                 <Badge className="hidden sm:flex bg-primary/10 text-primary border border-primary/25 font-mono text-[10px] uppercase tracking-widest">
-                  Hackathon MVP
+                  Hackathon MVP+
                 </Badge>
               </div>
               <p className="text-muted-foreground text-sm font-mono uppercase tracking-wider pl-12">
                 Governed AI Bridge for Edge, Robotics & Security Operations
               </p>
-              <p className="text-muted-foreground/60 text-xs pl-12 italic">
+              <p className="text-muted-foreground/50 text-xs pl-12 italic">
                 A governed bridge between human intent, AI reasoning, and machine action.
               </p>
             </div>
+
+            {/* Settings */}
+            <SettingsModal
+              parserPref={parserPref}
+              onParserPrefChange={setParserPref}
+              persistenceMode={persistenceMode}
+              sessionMeta={sessionMeta}
+              onClearSession={handleClearSession}
+              parserMode={parserMode}
+            />
           </div>
 
           {/* Status badges */}
           <div className="flex flex-wrap gap-2 pl-0">
-            <Badge variant="outline" className="font-mono text-xs border-primary/30 text-primary gap-1.5">
+            <Badge variant="outline" className={`font-mono text-xs gap-1.5 ${parserBadgeClass(parserMode)} border`}>
               <CircleDot className="h-2.5 w-2.5" />
               Parser: {parserMode === "gemini" ? "Gemini" : parserMode === "fallback" ? "Fallback" : "Mock"}
+              {parserPref === "mock" && <span className="opacity-60">(forced)</span>}
             </Badge>
             <Badge variant="outline" className="font-mono text-xs border-emerald-500/30 text-emerald-400 gap-1.5">
               <CheckCircle className="h-2.5 w-2.5" /> Safety Gate: Active
@@ -238,44 +294,51 @@ export default function Home() {
             <Badge variant="outline" className="font-mono text-xs border-emerald-500/30 text-emerald-400 gap-1.5">
               <Database className="h-2.5 w-2.5" /> Audit Trail: Active
             </Badge>
+            <Badge variant="outline" className="font-mono text-xs border-sky-500/30 text-sky-400 gap-1.5">
+              <Server className="h-2.5 w-2.5" />
+              {persistenceMode === "server-session" ? "Session: Server" : "Session: Local"}
+            </Badge>
           </div>
         </header>
 
-        {/* ── HERO FLOW STRIP ──────────────────────────────────────── */}
-        <section className="rounded-lg border border-border/40 bg-card/50 p-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-1 md:gap-0">
+        {/* ── HERO FLOW STRIP ────────────────────────────────────────────── */}
+        <section className="rounded-lg border border-border/40 bg-card/50 px-5 py-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-1">
             {FLOW_STEPS.map((step, i) => (
               <React.Fragment key={i}>
-                <div className={`flex items-center gap-2 px-3 py-2 rounded text-xs font-mono ${
+                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono ${
                   step.disabled
-                    ? "text-muted-foreground/40 border border-border/20"
+                    ? "text-muted-foreground/35 border border-border/20"
                     : "text-foreground/80 border border-border/40 bg-background/40"
                 }`}>
                   <span className={step.disabled ? "opacity-30" : "text-primary/70"}>{step.icon}</span>
                   <span>{step.label}</span>
                   {step.disabled && (
-                    <Badge variant="outline" className="text-[9px] border-red-500/20 text-red-400/60 px-1 py-0 h-3.5 font-mono">
+                    <Badge variant="outline" className="text-[9px] border-red-500/20 text-red-400/60 px-1 py-0 h-3.5 font-mono ml-1">
                       disabled
                     </Badge>
                   )}
                 </div>
                 {i < FLOW_STEPS.length - 1 && (
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/30 mx-0.5 shrink-0" />
+                  <ArrowRight className="h-3 w-3 text-muted-foreground/25 mx-0.5 shrink-0" />
                 )}
               </React.Fragment>
             ))}
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-muted-foreground/60 font-mono">
-            <span>↳ Simulator-first. Hardware disabled by default.</span>
-            <span>↳ AI output is treated as untrusted until validated.</span>
-            <span>↳ Research prototype, not a certified industrial safety system.</span>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-[10px] text-muted-foreground/50 font-mono">
+            <span>↳ Simulator-first · Hardware disabled by default</span>
+            <span>↳ AI output treated as untrusted until validated</span>
+            <span>↳ Research prototype · Not certified for industrial control</span>
           </div>
         </section>
 
-        {/* ── MAIN GRID ────────────────────────────────────────────── */}
+        {/* ── METRICS STRIP ──────────────────────────────────────────────── */}
+        <MetricsStrip metrics={metrics} parserMode={parserMode} />
+
+        {/* ── MAIN GRID ──────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
-          {/* Left: Console */}
+          {/* Left: Console + Brief */}
           <div className="xl:col-span-4 space-y-6">
 
             {/* Command Console */}
@@ -303,12 +366,10 @@ export default function Home() {
                   >
                     {isPending ? (
                       <span className="flex items-center gap-2">
-                        <span className="animate-spin inline-block h-3.5 w-3.5 border-2 border-white/30 border-t-white rounded-full" />
+                        <span className="animate-spin h-3.5 w-3.5 border-2 border-white/30 border-t-white rounded-full" />
                         Governing…
                       </span>
-                    ) : (
-                      "Run Governance Flow"
-                    )}
+                    ) : "Run Governance Flow"}
                   </Button>
                   <Button
                     variant="ghost"
@@ -316,14 +377,13 @@ export default function Home() {
                     disabled={isPending}
                     className="text-muted-foreground hover:text-foreground gap-1.5 text-xs"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Clear Session
+                    <Trash2 className="h-3.5 w-3.5" /> Clear Session
                   </Button>
                 </div>
 
                 {/* Demo chips */}
                 <div className="space-y-2">
-                  <p className="text-[10px] font-mono uppercase text-muted-foreground/60 tracking-wider">
+                  <p className="text-[10px] font-mono uppercase text-muted-foreground/50 tracking-wider">
                     Quick commands:
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -343,13 +403,12 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Parser notes */}
+                {/* Notes */}
                 {latestRun?.notes && latestRun.notes.length > 0 && (
                   <div className="space-y-1">
                     {latestRun.notes.map((note, i) => (
                       <div key={i} className="flex items-start gap-1.5 text-[10px] font-mono text-amber-400/70">
-                        <Info className="h-3 w-3 mt-0.5 shrink-0" />
-                        {note}
+                        <Info className="h-3 w-3 mt-0.5 shrink-0" /> {note}
                       </div>
                     ))}
                   </div>
@@ -364,35 +423,15 @@ export default function Home() {
                   <Eye className="h-3.5 w-3.5" /> Why SceptreSpan Exists
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-4 space-y-3">
+              <CardContent className="p-4 space-y-2.5">
                 {[
-                  {
-                    label: "Problem",
-                    color: "text-red-400",
-                    text: "AI agents can produce operational commands faster than humans can validate them.",
-                  },
-                  {
-                    label: "Risk",
-                    color: "text-amber-400",
-                    text: "In edge, robotics, and security contexts, direct model output can become unsafe.",
-                  },
-                  {
-                    label: "Solution",
-                    color: "text-emerald-400",
-                    text: "Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution.",
-                  },
-                  {
-                    label: "Governance",
-                    color: "text-primary",
-                    text: "Identity, Authority, Logical Time, Deterministic Results, Serializable Errors, Trust Boundaries.",
-                  },
-                  {
-                    label: "Limitation",
-                    color: "text-muted-foreground",
-                    text: "This MVP is simulator-first and not certified for production industrial control.",
-                  },
+                  { label: "Problem", color: "text-red-400", text: "AI agents can produce operational commands faster than humans can validate them." },
+                  { label: "Risk", color: "text-amber-400", text: "In edge, robotics, and security contexts, direct model output can become unsafe." },
+                  { label: "Solution", color: "text-emerald-400", text: "Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution." },
+                  { label: "Governance", color: "text-primary", text: "Identity, Authority, Logical Time, Deterministic Results, Serializable Errors, Trust Boundaries." },
+                  { label: "Limitation", color: "text-muted-foreground/60", text: "This MVP is simulator-first and not certified for production industrial control." },
                 ].map((item) => (
-                  <div key={item.label} className="text-xs space-y-0.5">
+                  <div key={item.label} className="text-xs">
                     <span className={`font-mono font-bold ${item.color}`}>{item.label}: </span>
                     <span className="text-muted-foreground/80">{item.text}</span>
                   </div>
@@ -401,7 +440,7 @@ export default function Home() {
             </Card>
           </div>
 
-          {/* Center+Right: Results */}
+          {/* Right: Results */}
           <div className="xl:col-span-8 space-y-6">
 
             {/* Parsed Command + Governance Gate */}
@@ -413,19 +452,14 @@ export default function Home() {
                   <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <Cpu className="h-3.5 w-3.5" /> Parsed Command
                     {latestRun && (
-                      <Badge className={`ml-auto font-mono text-[9px] px-1.5 ${
-                        parserMode === "gemini"
-                          ? "bg-violet-500/15 text-violet-300 border-violet-500/20"
-                          : parserMode === "fallback"
-                            ? "bg-amber-500/15 text-amber-300 border-amber-500/20"
-                            : "bg-sky-500/15 text-sky-300 border-sky-500/20"
-                      }`}>
+                      <Badge className={`ml-auto font-mono text-[9px] px-1.5 border ${parserBadgeClass(parserMode)}`}>
                         {parserMode}
+                        {latestRun.confidence != null && ` · ${Math.round(latestRun.confidence * 100)}%`}
                       </Badge>
                     )}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-0 flex-1 overflow-auto bg-[#0a0d12] rounded-b-lg">
+                <CardContent className="p-0 flex-1 overflow-auto bg-[#090c10] rounded-b-lg">
                   {isPending ? (
                     <div className="p-4 space-y-2 animate-pulse">
                       {[75, 50, 90, 60, 80].map((w, i) => (
@@ -437,7 +471,7 @@ export default function Home() {
                       {JSON.stringify(command, null, 2)}
                     </pre>
                   ) : (
-                    <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/40 italic p-8 text-center">
+                    <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/35 italic p-8 text-center">
                       Parsed command will appear here after running the governance flow.
                     </div>
                   )}
@@ -445,28 +479,32 @@ export default function Home() {
               </Card>
 
               {/* Governance Gate */}
-              <Card className={`border-bg-card flex flex-col min-h-[340px] relative overflow-hidden border ${
+              <Card className={`flex flex-col min-h-[340px] relative overflow-hidden border bg-card ${
                 isBlocked ? "border-red-500/30" : isReview ? "border-amber-500/30" : isApproved ? "border-emerald-500/20" : "border-border"
               }`}>
-                {isBlocked && <div className="absolute inset-0 bg-red-500/4 pointer-events-none z-0 rounded-lg" />}
+                {isBlocked && <div className="absolute inset-0 bg-red-500/5 pointer-events-none z-0 rounded-lg" />}
                 {isReview && <div className="absolute inset-0 bg-amber-500/4 pointer-events-none z-0 rounded-lg" />}
                 {isApproved && <div className="absolute inset-0 bg-emerald-500/4 pointer-events-none z-0 rounded-lg" />}
 
                 <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4 relative z-10">
                   <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <Shield className="h-3.5 w-3.5" /> Governance Gate
+                    {decision && (
+                      <span className="ml-auto flex gap-1.5 text-[9px] font-mono">
+                        <span className="text-emerald-400">{decision.passCount}✓</span>
+                        {decision.warnCount > 0 && <span className="text-amber-400">{decision.warnCount}⚠</span>}
+                        {decision.failCount > 0 && <span className="text-red-400">{decision.failCount}✗</span>}
+                      </span>
+                    )}
                   </CardTitle>
                 </CardHeader>
 
                 <CardContent className="p-0 flex-1 flex flex-col relative z-10">
-                  {/* Decision banner */}
                   {decision && (
-                    <div className={`px-4 py-2.5 flex items-center gap-2 text-xs font-mono font-bold tracking-wider ${
-                      isBlocked
-                        ? "bg-red-500/20 text-red-300"
-                        : isReview
-                          ? "bg-amber-500/15 text-amber-300"
-                          : "bg-emerald-500/15 text-emerald-300"
+                    <div className={`px-4 py-2 flex items-center gap-2 text-xs font-mono font-bold tracking-wider ${
+                      isBlocked ? "bg-red-500/20 text-red-300"
+                        : isReview ? "bg-amber-500/15 text-amber-300"
+                        : "bg-emerald-500/15 text-emerald-300"
                     }`}>
                       {isBlocked && <ShieldAlert className="h-4 w-4 shrink-0" />}
                       {isReview && <AlertTriangle className="h-4 w-4 shrink-0" />}
@@ -475,10 +513,9 @@ export default function Home() {
                     </div>
                   )}
 
-                  {/* Article checks */}
                   {isPending ? (
                     <div className="p-4 space-y-3">
-                      {[1, 2, 3, 4, 5, 6].map((i) => (
+                      {[1,2,3,4,5,6].map(i => (
                         <div key={i} className="flex items-center gap-3 animate-pulse">
                           <div className="h-4 w-4 rounded-full bg-secondary/50 shrink-0" />
                           <div className="space-y-1 flex-1">
@@ -501,25 +538,21 @@ export default function Home() {
                           >
                             {articleIcon(art.status)}
                             <div className="flex-1 min-w-0">
-                              <div className="text-[11px] font-mono font-semibold text-foreground/90">
-                                {art.article}
-                              </div>
-                              <div className="text-[10px] text-muted-foreground/70 leading-snug">
-                                {art.reason}
-                              </div>
+                              <div className="text-[11px] font-mono font-semibold text-foreground/90">{art.article}</div>
+                              <div className="text-[10px] text-muted-foreground/65 leading-snug">{art.reason}</div>
                             </div>
                           </motion.div>
                         ))}
                       </AnimatePresence>
                       {decision.finalReason && (
-                        <div className="pt-2 border-t border-border/30 text-[10px] font-mono text-muted-foreground/60 italic">
+                        <div className="pt-2 border-t border-border/30 text-[10px] font-mono text-muted-foreground/55 italic">
                           {decision.finalReason}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div className="flex items-center justify-center flex-1 text-xs font-mono text-muted-foreground/40 italic p-8 text-center">
-                      Six article checks will run after you submit a command.
+                    <div className="flex items-center justify-center flex-1 text-xs font-mono text-muted-foreground/35 italic p-8 text-center">
+                      Six article checks will appear after you run a command.
                     </div>
                   )}
                 </CardContent>
@@ -528,100 +561,55 @@ export default function Home() {
 
             {/* Virtual Device Simulator */}
             <Card className="border-border bg-card">
-              <CardHeader className="border-b border-border/50 py-3 px-4">
+              <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
                 <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Zap className="h-3.5 w-3.5" /> Virtual Device Simulator
-                  <span className="text-[9px] border border-emerald-500/20 text-emerald-400/60 px-1.5 py-0.5 rounded font-mono ml-auto">
-                    sim-only · no hardware
-                  </span>
                 </CardTitle>
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="text-[9px] border border-emerald-500/20 text-emerald-400/60 px-1.5 py-0.5 rounded font-mono">
+                    sim-only · T={simState.lastUpdatedLogicalTime}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={copySimSnapshot}
+                    className="h-6 text-[10px] font-mono gap-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <Copy className="h-3 w-3" />
+                    {copiedSim ? "Copied!" : "Snapshot"}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="p-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-
-                  {/* Arduino LED Board */}
-                  <SimCard
-                    icon={<CircleDot className="h-4 w-4" />}
-                    name="Arduino LED Board"
-                    deviceId="arduino-led-1"
-                    active={simState.ledOn}
-                    blockedBy={command?.deviceId === "arduino-led-1" && isBlocked}
-                    updated={command?.deviceId === "arduino-led-1" && isApproved}
-                    value={simState.ledOn ? "ON" : "OFF"}
-                    valueColor={simState.ledOn ? "text-amber-300" : "text-muted-foreground"}
-                    sub="LED1 state"
-                  />
-
-                  {/* Servo Arm */}
-                  <SimCard
-                    icon={<ChevronRight className="h-4 w-4" />}
-                    name="Servo Arm"
-                    deviceId="servo-arm-1"
-                    active={simState.servoAngle > 0}
-                    blockedBy={command?.deviceId === "servo-arm-1" && isBlocked}
-                    updated={command?.deviceId === "servo-arm-1" && isApproved}
-                    value={`${simState.servoAngle}°`}
-                    valueColor="text-sky-300"
-                    sub="angle (0–180°)"
-                  />
-
-                  {/* ESP32 Node */}
-                  <SimCard
-                    icon={<Wifi className="h-4 w-4" />}
-                    name="ESP32 Node"
-                    deviceId="esp32-node-1"
-                    active={simState.esp32Connected}
-                    blockedBy={command?.deviceId === "esp32-node-1" && isBlocked}
-                    updated={command?.deviceId === "esp32-node-1" && isApproved}
+                  <SimCard icon={<CircleDot className="h-4 w-4" />} name="Arduino LED Board" deviceId="arduino-led-1"
+                    active={simState.ledOn} isTargeted={command?.deviceId === "arduino-led-1"}
+                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "arduino-led-1"}
+                    value={simState.ledOn ? "ON" : "OFF"} valueColor={simState.ledOn ? "text-amber-300" : "text-muted-foreground"} sub="LED1 state" />
+                  <SimCard icon={<ChevronRight className="h-4 w-4" />} name="Servo Arm" deviceId="servo-arm-1"
+                    active={simState.servoAngle > 0} isTargeted={command?.deviceId === "servo-arm-1"}
+                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "servo-arm-1"}
+                    value={`${simState.servoAngle}°`} valueColor="text-sky-300" sub="angle (0–180°)" />
+                  <SimCard icon={<Wifi className="h-4 w-4" />} name="ESP32 Node" deviceId="esp32-node-1"
+                    active={simState.esp32Connected} isTargeted={command?.deviceId === "esp32-node-1"}
+                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "esp32-node-1"}
                     value={simState.esp32Connected ? "Connected" : "Offline"}
-                    valueColor={simState.esp32Connected ? "text-emerald-400" : "text-red-400"}
-                    sub="network status"
-                  />
-
-                  {/* Raspberry Pi GPIO */}
-                  <SimCard
-                    icon={<Radio className="h-4 w-4" />}
-                    name="Raspberry Pi GPIO"
-                    deviceId="rpi-1"
-                    active={simState.gpio4High}
-                    blockedBy={command?.deviceId === "rpi-1" && isBlocked}
-                    updated={command?.deviceId === "rpi-1" && isApproved}
+                    valueColor={simState.esp32Connected ? "text-emerald-400" : "text-red-400"} sub="network status" />
+                  <SimCard icon={<Radio className="h-4 w-4" />} name="RPi GPIO" deviceId="rpi-1"
+                    active={simState.gpio4High} isTargeted={command?.deviceId === "rpi-1"}
+                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "rpi-1"}
                     value={simState.gpio4High ? "HIGH" : "LOW"}
-                    valueColor={simState.gpio4High ? "text-emerald-400" : "text-muted-foreground"}
-                    sub="GPIO4 pin"
-                  />
-
-                  {/* Temperature Sensor */}
-                  <SimCard
-                    icon={<Thermometer className="h-4 w-4" />}
-                    name="Temperature Sensor"
-                    deviceId="temp-sensor-1"
-                    active
-                    blockedBy={false}
-                    updated={command?.deviceType === "sensor" && isApproved}
-                    value={`${simState.temperatureC.toFixed(1)}°C`}
-                    valueColor="text-orange-300"
-                    sub="ambient reading"
-                  />
-
-                  {/* Security Camera */}
-                  <SimCard
-                    icon={<Camera className="h-4 w-4" />}
-                    name="Security Camera"
-                    deviceId="cam-pantilt-1"
-                    active={simState.cameraMode !== "idle"}
-                    blockedBy={command?.deviceId === "cam-pantilt-1" && isBlocked}
-                    updated={command?.deviceId === "cam-pantilt-1" && isApproved}
+                    valueColor={simState.gpio4High ? "text-emerald-400" : "text-muted-foreground"} sub="GPIO4 pin" />
+                  <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
+                    active isTargeted={command?.deviceType === "sensor"}
+                    isApproved={isApproved} isBlocked={false}
+                    value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-orange-300" sub="ambient" />
+                  <SimCard icon={<Camera className="h-4 w-4" />} name="Security Cam" deviceId="cam-pantilt-1"
+                    active={simState.cameraMode !== "idle"} isTargeted={command?.deviceId === "cam-pantilt-1"}
+                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "cam-pantilt-1"}
                     value={simState.cameraMode}
-                    valueColor={
-                      simState.cameraMode === "scan"
-                        ? "text-primary"
-                        : simState.cameraMode === "blocked"
-                          ? "text-red-400"
-                          : "text-muted-foreground"
-                    }
-                    sub="pan-tilt mode"
-                  />
+                    valueColor={simState.cameraMode === "scan" ? "text-primary" : simState.cameraMode === "blocked" ? "text-red-400" : "text-muted-foreground"}
+                    sub="pan-tilt mode" />
                 </div>
               </CardContent>
             </Card>
@@ -631,141 +619,302 @@ export default function Home() {
               <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
                 <CardTitle className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                   <Database className="h-3.5 w-3.5" /> Audit Trail
-                  {allAuditEvents.length > 0 && (
+                  {localEvents.length > 0 && (
                     <span className="text-[10px] bg-secondary px-1.5 py-0.5 rounded font-mono text-muted-foreground">
-                      {allAuditEvents.length} events
+                      {localEvents.length} events
                     </span>
                   )}
                 </CardTitle>
                 <div className="flex gap-2 ml-auto">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={copyAudit}
-                    className="h-7 text-[10px] font-mono border-border/60 gap-1"
-                    disabled={allAuditEvents.length === 0}
-                  >
-                    <Copy className="h-3 w-3" />
-                    {copiedAudit ? "Copied!" : "Copy JSON"}
+                  <Button variant="outline" size="sm" onClick={copyAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
+                    <Copy className="h-3 w-3" />{copiedAudit ? "Copied!" : "Copy"}
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={exportAudit}
-                    className="h-7 text-[10px] font-mono border-border/60 gap-1"
-                    disabled={allAuditEvents.length === 0}
-                  >
+                  <Button variant="outline" size="sm" onClick={exportAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
                     <Download className="h-3 w-3" /> Export
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="p-0 max-h-[360px] overflow-y-auto">
-                {allAuditEvents.length === 0 ? (
-                  <div className="p-10 text-center text-xs font-mono text-muted-foreground/40 italic">
-                    No events recorded in this session.
+              <CardContent className="p-0 max-h-[400px] overflow-y-auto">
+                {localEvents.length === 0 ? (
+                  <div className="p-10 text-center text-xs font-mono text-muted-foreground/35 italic">
+                    No events recorded yet. Run a command to begin.
                   </div>
                 ) : (
-                  <div className="divide-y divide-border/30">
-                    {allAuditEvents.map((evt) => (
-                      <div
+                  <div className="divide-y divide-border/25">
+                    {localEvents.map((evt) => (
+                      <AuditEventRow
                         key={evt.id}
-                        className="px-4 py-2.5 flex items-start gap-3 hover:bg-secondary/10 transition-colors"
-                      >
-                        <div className="mt-0.5 shrink-0">
-                          {evt.result === "success" && <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />}
-                          {evt.result === "blocked" && <XCircle className="h-3.5 w-3.5 text-red-400" />}
-                          {evt.result === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />}
-                          {evt.result === "info" && <Info className="h-3.5 w-3.5 text-sky-400" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-0.5">
-                            <span className={`text-[9px] font-mono font-bold uppercase ${resultColor(evt.result)}`}>
-                              {evt.eventType}
-                            </span>
-                            <span className="text-[9px] font-mono text-muted-foreground/40 flex items-center gap-1">
-                              <Clock className="h-2.5 w-2.5" />
-                              {new Date(evt.timestamp).toLocaleTimeString()}
-                            </span>
-                            <span className="text-[9px] font-mono text-muted-foreground/30 ml-auto">
-                              t={evt.logicalTime}
-                            </span>
-                          </div>
-                          <div className={`text-[11px] font-mono truncate ${resultColor(evt.result)}/80`}>
-                            {evt.summary}
-                          </div>
-                        </div>
-                      </div>
+                        evt={evt}
+                        expanded={expandedEvt === evt.id}
+                        onToggle={() => setExpandedEvt(expandedEvt === evt.id ? null : evt.id)}
+                      />
                     ))}
                   </div>
                 )}
               </CardContent>
             </Card>
-
           </div>
         </div>
 
         {/* Footer */}
         <footer className="border-t border-border/40 pt-4 text-center">
-          <p className="text-[10px] font-mono text-muted-foreground/40 tracking-wide">
+          <p className="text-[10px] font-mono text-muted-foreground/35 tracking-wide">
             SceptreSpan · Simulator-first · Hardware execution permanently disabled · Research prototype only · Not certified for industrial use
           </p>
         </footer>
-
       </div>
     </div>
   );
 }
 
-// ─── SimCard ─────────────────────────────────────────────────────────────────
+// ─── MetricsStrip ─────────────────────────────────────────────────────────────
+
+interface MetricsProps {
+  metrics: {
+    totalCommands: number;
+    approvedCount: number;
+    blockedCount: number;
+    reviewCount: number;
+    fallbackCount: number;
+    currentLogicalTime: number;
+  };
+  parserMode: string;
+}
+
+function MetricsStrip({ metrics }: MetricsProps) {
+  const items = [
+    { label: "Commands", value: metrics.totalCommands, color: "text-foreground" },
+    { label: "Approved", value: metrics.approvedCount, color: "text-emerald-400" },
+    { label: "Blocked", value: metrics.blockedCount, color: "text-red-400" },
+    { label: "Review", value: metrics.reviewCount, color: "text-amber-400" },
+    { label: "Fallbacks", value: metrics.fallbackCount, color: "text-violet-400" },
+    { label: "Logical T", value: `T=${metrics.currentLogicalTime}`, color: "text-sky-400" },
+  ];
+
+  return (
+    <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-lg border border-border/40 bg-card/60 px-3 py-2.5 flex flex-col gap-0.5">
+          <div className={`text-lg font-mono font-bold leading-none ${item.color}`}>{item.value}</div>
+          <div className="text-[10px] font-mono text-muted-foreground/55 uppercase tracking-wider">{item.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── SettingsModal ────────────────────────────────────────────────────────────
+
+interface SettingsModalProps {
+  parserPref: ParserPref;
+  onParserPrefChange: (v: ParserPref) => void;
+  persistenceMode: string;
+  sessionMeta: SessionInfo | null;
+  onClearSession: () => void;
+  parserMode: string;
+}
+
+function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessionMeta, onClearSession }: SettingsModalProps) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="border-border/60 gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground shrink-0">
+          <Settings className="h-3.5 w-3.5" /> Settings
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="bg-card border-border/60 text-foreground max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-mono text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+            <Settings className="h-4 w-4" /> Settings
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-5 py-2">
+
+          {/* Parser mode */}
+          <div className="space-y-2">
+            <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Parser Mode</p>
+            <div className="flex gap-2">
+              {(["auto", "mock"] as ParserPref[]).map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => onParserPrefChange(mode)}
+                  className={`flex-1 py-2 px-3 rounded border font-mono text-xs transition-colors ${
+                    parserPref === mode
+                      ? "bg-primary/15 border-primary/40 text-primary"
+                      : "bg-background/60 border-border/40 text-muted-foreground hover:text-foreground hover:border-border"
+                  }`}
+                >
+                  {mode === "auto" ? "Auto (Gemini if available)" : "Force Mock Parser"}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] font-mono text-muted-foreground/55">
+              Auto uses Gemini when GEMINI_API_KEY is set, otherwise falls back to mock. Force Mock always uses the deterministic parser.
+            </p>
+          </div>
+
+          {/* Persistence */}
+          <div className="space-y-1.5 border-t border-border/30 pt-4">
+            <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Persistence</p>
+            <div className="flex items-center gap-2">
+              <Server className="h-4 w-4 text-sky-400" />
+              <span className="text-xs font-mono text-sky-300">{persistenceMode}</span>
+            </div>
+            <p className="text-[10px] font-mono text-muted-foreground/55">
+              Session state and audit events are stored server-side per browser session cookie. Data is lost when the server restarts. A database upgrade would enable durable persistence.
+            </p>
+          </div>
+
+          {/* Session info */}
+          {sessionMeta && (
+            <div className="space-y-2 border-t border-border/30 pt-4">
+              <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Session</p>
+              <div className="rounded border border-border/30 bg-background/40 p-3 font-mono text-[10px] space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">ID</span>
+                  <span className="text-foreground/70">{sessionMeta.sessionId.slice(0, 16)}…</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Created</span>
+                  <span className="text-foreground/70">{new Date(sessionMeta.createdAt).toLocaleTimeString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Commands</span>
+                  <span className="text-foreground/70">{sessionMeta.totalCommands}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Safety note */}
+          <div className="border-t border-border/30 pt-4 space-y-1">
+            <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Safety</p>
+            <div className="flex items-start gap-1.5">
+              <XCircle className="h-3.5 w-3.5 text-red-400/70 mt-0.5 shrink-0" />
+              <p className="text-[10px] font-mono text-muted-foreground/55">
+                Hardware execution is permanently disabled in this MVP. All commands are simulated only. No real hardware is connected.
+              </p>
+            </div>
+          </div>
+
+          <Button variant="outline" size="sm" onClick={onClearSession} className="w-full border-red-500/20 text-red-400/70 hover:text-red-300 hover:bg-red-500/10 gap-1.5 font-mono text-xs">
+            <Trash2 className="h-3.5 w-3.5" /> Clear Current Session
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─── AuditEventRow ────────────────────────────────────────────────────────────
+
+interface AuditEventRowProps {
+  evt: AuditEvent;
+  expanded: boolean;
+  onToggle: () => void;
+}
+
+function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
+  const hasDetails = evt.details && Object.keys(evt.details).length > 0;
+  const color = auditResultColor(evt.result);
+
+  return (
+    <div className="hover:bg-secondary/10 transition-colors">
+      <button
+        className="w-full px-4 py-2.5 flex items-start gap-3 text-left"
+        onClick={hasDetails ? onToggle : undefined}
+      >
+        <div className="mt-0.5 shrink-0">
+          {evt.result === "success" && <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />}
+          {evt.result === "blocked" && <XCircle className="h-3.5 w-3.5 text-red-400" />}
+          {evt.result === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />}
+          {evt.result === "info" && <Info className="h-3.5 w-3.5 text-sky-400" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-0.5">
+            <span className={`text-[9px] font-mono font-bold uppercase ${color}`}>{evt.eventType}</span>
+            <span className="text-[9px] font-mono text-muted-foreground/40 flex items-center gap-1">
+              <Clock className="h-2.5 w-2.5" />{new Date(evt.timestamp).toLocaleTimeString()}
+            </span>
+            <span className="text-[9px] font-mono text-muted-foreground/30 ml-auto">T={evt.logicalTime}</span>
+          </div>
+          <div className={`text-[11px] font-mono truncate ${color} opacity-80`}>{evt.summary}</div>
+        </div>
+        {hasDetails && (
+          <div className="shrink-0 text-muted-foreground/40 mt-0.5">
+            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </div>
+        )}
+      </button>
+
+      {/* Expandable details */}
+      <AnimatePresence>
+        {expanded && hasDetails && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="overflow-hidden"
+          >
+            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/60 bg-black/20">
+              {JSON.stringify(evt.details, null, 2)}
+            </pre>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ─── SimCard ──────────────────────────────────────────────────────────────────
 
 interface SimCardProps {
   icon: React.ReactNode;
   name: string;
   deviceId: string;
   active: boolean;
-  blockedBy: boolean | undefined;
-  updated: boolean | undefined;
+  isTargeted: boolean | undefined;
+  isApproved: boolean | undefined;
+  isBlocked: boolean | undefined;
   value: string;
   valueColor: string;
   sub: string;
 }
 
-function SimCard({ icon, name, deviceId, active, blockedBy, updated, value, valueColor, sub }: SimCardProps) {
+function SimCard({ icon, name, deviceId, active, isTargeted, isApproved, isBlocked, value, valueColor, sub }: SimCardProps) {
+  const didUpdate = isTargeted && isApproved;
+  const wasBlocked = isTargeted && isBlocked;
+
   return (
     <motion.div
       animate={
-        updated
-          ? { scale: [1, 1.03, 1], borderColor: ["rgba(99,102,241,0.3)", "rgba(99,102,241,0.7)", "rgba(99,102,241,0.3)"] }
-          : blockedBy
-            ? { borderColor: "rgba(239,68,68,0.4)" }
+        didUpdate
+          ? { scale: [1, 1.04, 1], borderColor: ["rgba(99,102,241,0.25)", "rgba(99,102,241,0.6)", "rgba(99,102,241,0.25)"] }
+          : wasBlocked
+            ? { borderColor: "rgba(239,68,68,0.35)" }
             : { borderColor: "rgba(255,255,255,0.08)" }
       }
-      transition={{ duration: 0.6 }}
+      transition={{ duration: 0.55 }}
       className={`rounded-lg border p-3 flex flex-col gap-2 bg-background/40 relative overflow-hidden ${
-        blockedBy ? "border-red-500/30 bg-red-500/5" : "border-border/40"
+        wasBlocked ? "border-red-500/25 bg-red-500/5" : "border-border/40"
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className={`${active && !blockedBy ? "text-primary/70" : "text-muted-foreground/40"}`}>
-          {icon}
-        </span>
+        <span className={active && !wasBlocked ? "text-primary/70" : "text-muted-foreground/35"}>{icon}</span>
         <div className={`h-1.5 w-1.5 rounded-full ${
-          blockedBy ? "bg-red-500" : updated ? "bg-primary animate-pulse" : active ? "bg-emerald-500" : "bg-muted-foreground/30"
+          wasBlocked ? "bg-red-500" : didUpdate ? "bg-primary animate-pulse" : active ? "bg-emerald-500" : "bg-muted-foreground/25"
         }`} />
       </div>
       <div>
         <div className="text-[10px] font-mono font-semibold text-foreground/80 leading-tight">{name}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/40">{deviceId}</div>
+        <div className="text-[9px] font-mono text-muted-foreground/35">{deviceId}</div>
       </div>
       <div>
         <div className={`text-sm font-mono font-bold ${valueColor}`}>{value}</div>
         <div className="text-[9px] font-mono text-muted-foreground/40">{sub}</div>
       </div>
-      {blockedBy && (
-        <div className="absolute top-1.5 right-1.5">
-          <XCircle className="h-3 w-3 text-red-400/60" />
-        </div>
-      )}
+      {wasBlocked && <XCircle className="absolute top-1.5 right-1.5 h-3 w-3 text-red-400/60" />}
     </motion.div>
   );
 }

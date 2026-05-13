@@ -3,21 +3,24 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import * as zod from "zod";
 
 /**
- * Returns server health and system status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
   ok: zod.boolean(),
   service: zod.string(),
-  parserMode: zod.enum(["gemini", "mock"]),
+  version: zod.string(),
+  parserMode: zod.enum(["gemini", "mock", "fallback", "unconfigured"]),
+  persistenceMode: zod.enum(["server-session", "local-fallback"]),
   hardwareMode: zod.enum(["disabled"]),
   safetyGate: zod.enum(["active"]),
+  simulator: zod.enum(["active"]),
   auditTrail: zod.enum(["active"]),
+  timestamp: zod.string(),
 });
 
 /**
@@ -25,14 +28,85 @@ export const HealthCheckResponse = zod.object({
  */
 export const GetStatusResponse = zod.object({
   parserMode: zod.enum(["gemini", "mock"]),
+  persistenceMode: zod.enum(["server-session", "local-fallback"]),
 });
 
 /**
- * Parses a natural-language command through the full governance pipeline
+ * @summary Get current session info and state
+ */
+export const GetSessionResponse = zod.object({
+  ok: zod.boolean(),
+  data: zod.object({
+    session: zod.object({
+      sessionId: zod.string(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+      totalCommands: zod.number(),
+      approvedCount: zod.number(),
+      blockedCount: zod.number(),
+      reviewCount: zod.number(),
+      fallbackCount: zod.number(),
+      currentLogicalTime: zod.number(),
+      parserModePreference: zod.enum(["auto", "mock"]),
+      persistenceMode: zod.enum(["server-session", "local-fallback"]),
+    }),
+    simulatorState: zod.object({
+      ledOn: zod.boolean(),
+      servoAngle: zod.number(),
+      esp32Connected: zod.boolean(),
+      gpio4High: zod.boolean(),
+      temperatureC: zod.number(),
+      cameraMode: zod.enum(["idle", "scan", "blocked"]),
+      lastUpdatedLogicalTime: zod.number(),
+      lastCommandId: zod.string().nullable(),
+    }),
+  }),
+});
+
+/**
+ * @summary Clear current session
+ */
+export const ClearSessionResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
+ * @summary Get audit events for current session
+ */
+export const GetAuditResponse = zod.object({
+  ok: zod.boolean(),
+  data: zod.array(
+    zod.object({
+      id: zod.string(),
+      logicalTime: zod.number(),
+      timestamp: zod.string(),
+      eventType: zod.enum([
+        "COMMAND_RECEIVED",
+        "COMMAND_PARSED",
+        "PARSER_FALLBACK_USED",
+        "SAFETY_EVALUATED",
+        "COMMAND_BLOCKED",
+        "HUMAN_REVIEW_REQUIRED",
+        "SIMULATION_STARTED",
+        "SIMULATION_COMPLETED",
+        "STATE_CHANGED",
+        "SESSION_CLEARED",
+        "ERROR_RECORDED",
+      ]),
+      commandId: zod.string().nullish(),
+      summary: zod.string(),
+      result: zod.enum(["success", "blocked", "warning", "info"]),
+      details: zod.record(zod.string(), zod.unknown()).optional(),
+    }),
+  ),
+});
+
+/**
  * @summary Parse and govern a natural-language command
  */
 export const ParseCommandBody = zod.object({
-  text: zod.string().describe("Natural-language command text"),
+  text: zod.string(),
+  forceMode: zod.enum(["auto", "mock"]).optional(),
 });
 
 export const ParseCommandResponse = zod.object({
@@ -82,6 +156,9 @@ export const ParseCommandResponse = zod.object({
         }),
       ),
       finalReason: zod.string(),
+      passCount: zod.number(),
+      warnCount: zod.number(),
+      failCount: zod.number(),
     }),
     parserMode: zod.enum(["gemini", "mock", "fallback"]),
     confidence: zod.number(),
@@ -94,6 +171,7 @@ export const ParseCommandResponse = zod.object({
       temperatureC: zod.number(),
       cameraMode: zod.enum(["idle", "scan", "blocked"]),
       lastUpdatedLogicalTime: zod.number(),
+      lastCommandId: zod.string().nullable(),
     }),
     auditEvents: zod.array(
       zod.object({
@@ -103,11 +181,14 @@ export const ParseCommandResponse = zod.object({
         eventType: zod.enum([
           "COMMAND_RECEIVED",
           "COMMAND_PARSED",
+          "PARSER_FALLBACK_USED",
           "SAFETY_EVALUATED",
           "COMMAND_BLOCKED",
+          "HUMAN_REVIEW_REQUIRED",
           "SIMULATION_STARTED",
           "SIMULATION_COMPLETED",
           "STATE_CHANGED",
+          "SESSION_CLEARED",
           "ERROR_RECORDED",
         ]),
         commandId: zod.string().nullish(),
@@ -116,5 +197,18 @@ export const ParseCommandResponse = zod.object({
         details: zod.record(zod.string(), zod.unknown()).optional(),
       }),
     ),
+    sessionInfo: zod.object({
+      sessionId: zod.string(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+      totalCommands: zod.number(),
+      approvedCount: zod.number(),
+      blockedCount: zod.number(),
+      reviewCount: zod.number(),
+      fallbackCount: zod.number(),
+      currentLogicalTime: zod.number(),
+      parserModePreference: zod.enum(["auto", "mock"]),
+      persistenceMode: zod.enum(["server-session", "local-fallback"]),
+    }),
   }),
 });

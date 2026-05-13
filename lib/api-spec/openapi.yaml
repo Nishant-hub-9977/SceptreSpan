@@ -1,8 +1,7 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.2.0
+  version: 0.3.0
   description: SceptreSpan API specification
 servers:
   - url: /api
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: session
+    description: Session management
   - name: commands
     description: Command governance operations
 paths:
@@ -18,7 +19,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health and system status
       responses:
         "200":
           description: Healthy
@@ -38,12 +38,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SystemStatus"
+  /session:
+    get:
+      operationId: getSession
+      tags: [session]
+      summary: Get current session info and state
+      responses:
+        "200":
+          description: Session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+    delete:
+      operationId: clearSession
+      tags: [session]
+      summary: Clear current session
+      responses:
+        "200":
+          description: Session cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+  /audit:
+    get:
+      operationId: getAudit
+      tags: [session]
+      summary: Get audit events for current session
+      responses:
+        "200":
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditResponse"
   /parse-command:
     post:
       operationId: parseCommand
       tags: [commands]
       summary: Parse and govern a natural-language command
-      description: Parses a natural-language command through the full governance pipeline
       requestBody:
         required: true
         content:
@@ -52,7 +90,7 @@ paths:
               $ref: "#/components/schemas/CommandInput"
       responses:
         "200":
-          description: Command processed through governance pipeline
+          description: Command processed
           content:
             application/json:
               schema:
@@ -64,35 +102,122 @@ components:
       required:
         - ok
         - service
+        - version
         - parserMode
+        - persistenceMode
         - hardwareMode
         - safetyGate
+        - simulator
         - auditTrail
+        - timestamp
       properties:
         ok:
           type: boolean
         service:
           type: string
+        version:
+          type: string
         parserMode:
           type: string
-          enum: [gemini, mock]
+          enum: [gemini, mock, fallback, unconfigured]
+        persistenceMode:
+          type: string
+          enum: [server-session, local-fallback]
         hardwareMode:
           type: string
           enum: [disabled]
         safetyGate:
           type: string
           enum: [active]
+        simulator:
+          type: string
+          enum: [active]
         auditTrail:
           type: string
           enum: [active]
+        timestamp:
+          type: string
     SystemStatus:
       type: object
       required:
         - parserMode
+        - persistenceMode
       properties:
         parserMode:
           type: string
           enum: [gemini, mock]
+        persistenceMode:
+          type: string
+          enum: [server-session, local-fallback]
+    SessionInfo:
+      type: object
+      required:
+        - sessionId
+        - createdAt
+        - updatedAt
+        - totalCommands
+        - approvedCount
+        - blockedCount
+        - reviewCount
+        - fallbackCount
+        - currentLogicalTime
+        - parserModePreference
+        - persistenceMode
+      properties:
+        sessionId:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        totalCommands:
+          type: integer
+        approvedCount:
+          type: integer
+        blockedCount:
+          type: integer
+        reviewCount:
+          type: integer
+        fallbackCount:
+          type: integer
+        currentLogicalTime:
+          type: integer
+        parserModePreference:
+          type: string
+          enum: [auto, mock]
+        persistenceMode:
+          type: string
+          enum: [server-session, local-fallback]
+    SessionResponse:
+      type: object
+      required:
+        - ok
+        - data
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: object
+          required:
+            - session
+            - simulatorState
+          properties:
+            session:
+              $ref: "#/components/schemas/SessionInfo"
+            simulatorState:
+              $ref: "#/components/schemas/SimulatorState"
+    AuditResponse:
+      type: object
+      required:
+        - ok
+        - data
+      properties:
+        ok:
+          type: boolean
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEvent"
     CommandInput:
       type: object
       required:
@@ -100,7 +225,9 @@ components:
       properties:
         text:
           type: string
-          description: Natural-language command text
+        forceMode:
+          type: string
+          enum: [auto, mock]
     DeviceCommand:
       type: object
       required:
@@ -160,6 +287,9 @@ components:
         - decision
         - articleResults
         - finalReason
+        - passCount
+        - warnCount
+        - failCount
       properties:
         commandId:
           type: string
@@ -174,6 +304,12 @@ components:
             $ref: "#/components/schemas/ArticleResult"
         finalReason:
           type: string
+        passCount:
+          type: integer
+        warnCount:
+          type: integer
+        failCount:
+          type: integer
     SimulatorState:
       type: object
       required:
@@ -184,6 +320,7 @@ components:
         - temperatureC
         - cameraMode
         - lastUpdatedLogicalTime
+        - lastCommandId
       properties:
         ledOn:
           type: boolean
@@ -200,6 +337,8 @@ components:
           enum: [idle, scan, blocked]
         lastUpdatedLogicalTime:
           type: integer
+        lastCommandId:
+          type: ["string", "null"]
     AuditEvent:
       type: object
       required:
@@ -221,11 +360,14 @@ components:
           enum:
             - COMMAND_RECEIVED
             - COMMAND_PARSED
+            - PARSER_FALLBACK_USED
             - SAFETY_EVALUATED
             - COMMAND_BLOCKED
+            - HUMAN_REVIEW_REQUIRED
             - SIMULATION_STARTED
             - SIMULATION_COMPLETED
             - STATE_CHANGED
+            - SESSION_CLEARED
             - ERROR_RECORDED
         commandId:
           type: ["string", "null"]
@@ -255,6 +397,7 @@ components:
             - notes
             - simulatorState
             - auditEvents
+            - sessionInfo
           properties:
             command:
               $ref: "#/components/schemas/DeviceCommand"
@@ -275,3 +418,5 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/AuditEvent"
+            sessionInfo:
+              $ref: "#/components/schemas/SessionInfo"

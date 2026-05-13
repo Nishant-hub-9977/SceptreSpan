@@ -3,10 +3,11 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
+import type { CommandInputForceMode } from "./commandInputForceMode";
 
 export interface CommandInput {
-  /** Natural-language command text */
   text: string;
+  forceMode?: CommandInputForceMode;
 }

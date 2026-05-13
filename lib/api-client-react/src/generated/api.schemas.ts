@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * SceptreSpan API specification
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 export type HealthStatusParserMode =
   (typeof HealthStatusParserMode)[keyof typeof HealthStatusParserMode];
@@ -11,6 +11,16 @@ export type HealthStatusParserMode =
 export const HealthStatusParserMode = {
   gemini: "gemini",
   mock: "mock",
+  fallback: "fallback",
+  unconfigured: "unconfigured",
+} as const;
+
+export type HealthStatusPersistenceMode =
+  (typeof HealthStatusPersistenceMode)[keyof typeof HealthStatusPersistenceMode];
+
+export const HealthStatusPersistenceMode = {
+  "server-session": "server-session",
+  "local-fallback": "local-fallback",
 } as const;
 
 export type HealthStatusHardwareMode =
@@ -27,6 +37,13 @@ export const HealthStatusSafetyGate = {
   active: "active",
 } as const;
 
+export type HealthStatusSimulator =
+  (typeof HealthStatusSimulator)[keyof typeof HealthStatusSimulator];
+
+export const HealthStatusSimulator = {
+  active: "active",
+} as const;
+
 export type HealthStatusAuditTrail =
   (typeof HealthStatusAuditTrail)[keyof typeof HealthStatusAuditTrail];
 
@@ -37,10 +54,14 @@ export const HealthStatusAuditTrail = {
 export interface HealthStatus {
   ok: boolean;
   service: string;
+  version: string;
   parserMode: HealthStatusParserMode;
+  persistenceMode: HealthStatusPersistenceMode;
   hardwareMode: HealthStatusHardwareMode;
   safetyGate: HealthStatusSafetyGate;
+  simulator: HealthStatusSimulator;
   auditTrail: HealthStatusAuditTrail;
+  timestamp: string;
 }
 
 export type SystemStatusParserMode =
@@ -51,13 +72,137 @@ export const SystemStatusParserMode = {
   mock: "mock",
 } as const;
 
+export type SystemStatusPersistenceMode =
+  (typeof SystemStatusPersistenceMode)[keyof typeof SystemStatusPersistenceMode];
+
+export const SystemStatusPersistenceMode = {
+  "server-session": "server-session",
+  "local-fallback": "local-fallback",
+} as const;
+
 export interface SystemStatus {
   parserMode: SystemStatusParserMode;
+  persistenceMode: SystemStatusPersistenceMode;
 }
 
+export type SessionInfoParserModePreference =
+  (typeof SessionInfoParserModePreference)[keyof typeof SessionInfoParserModePreference];
+
+export const SessionInfoParserModePreference = {
+  auto: "auto",
+  mock: "mock",
+} as const;
+
+export type SessionInfoPersistenceMode =
+  (typeof SessionInfoPersistenceMode)[keyof typeof SessionInfoPersistenceMode];
+
+export const SessionInfoPersistenceMode = {
+  "server-session": "server-session",
+  "local-fallback": "local-fallback",
+} as const;
+
+export interface SessionInfo {
+  sessionId: string;
+  createdAt: string;
+  updatedAt: string;
+  totalCommands: number;
+  approvedCount: number;
+  blockedCount: number;
+  reviewCount: number;
+  fallbackCount: number;
+  currentLogicalTime: number;
+  parserModePreference: SessionInfoParserModePreference;
+  persistenceMode: SessionInfoPersistenceMode;
+}
+
+export type SimulatorStateCameraMode =
+  (typeof SimulatorStateCameraMode)[keyof typeof SimulatorStateCameraMode];
+
+export const SimulatorStateCameraMode = {
+  idle: "idle",
+  scan: "scan",
+  blocked: "blocked",
+} as const;
+
+export interface SimulatorState {
+  ledOn: boolean;
+  servoAngle: number;
+  esp32Connected: boolean;
+  gpio4High: boolean;
+  temperatureC: number;
+  cameraMode: SimulatorStateCameraMode;
+  lastUpdatedLogicalTime: number;
+  /** @nullable */
+  lastCommandId: string | null;
+}
+
+export type SessionResponseData = {
+  session: SessionInfo;
+  simulatorState: SimulatorState;
+};
+
+export interface SessionResponse {
+  ok: boolean;
+  data: SessionResponseData;
+}
+
+export type AuditEventEventType =
+  (typeof AuditEventEventType)[keyof typeof AuditEventEventType];
+
+export const AuditEventEventType = {
+  COMMAND_RECEIVED: "COMMAND_RECEIVED",
+  COMMAND_PARSED: "COMMAND_PARSED",
+  PARSER_FALLBACK_USED: "PARSER_FALLBACK_USED",
+  SAFETY_EVALUATED: "SAFETY_EVALUATED",
+  COMMAND_BLOCKED: "COMMAND_BLOCKED",
+  HUMAN_REVIEW_REQUIRED: "HUMAN_REVIEW_REQUIRED",
+  SIMULATION_STARTED: "SIMULATION_STARTED",
+  SIMULATION_COMPLETED: "SIMULATION_COMPLETED",
+  STATE_CHANGED: "STATE_CHANGED",
+  SESSION_CLEARED: "SESSION_CLEARED",
+  ERROR_RECORDED: "ERROR_RECORDED",
+} as const;
+
+export type AuditEventResult =
+  (typeof AuditEventResult)[keyof typeof AuditEventResult];
+
+export const AuditEventResult = {
+  success: "success",
+  blocked: "blocked",
+  warning: "warning",
+  info: "info",
+} as const;
+
+export type AuditEventDetails = { [key: string]: unknown };
+
+export interface AuditEvent {
+  id: string;
+  logicalTime: number;
+  timestamp: string;
+  eventType: AuditEventEventType;
+  /** @nullable */
+  commandId?: string | null;
+  summary: string;
+  result: AuditEventResult;
+  details?: AuditEventDetails;
+}
+
+export interface AuditResponse {
+  ok: boolean;
+  data: AuditEvent[];
+}
+
+export type CommandInputForceMode =
+  (typeof CommandInputForceMode)[keyof typeof CommandInputForceMode];
+
+export const CommandInputForceMode = {
+  auto: "auto",
+  mock: "mock",
+} as const;
+
 export interface CommandInput {
-  /** Natural-language command text */
   text: string;
+  forceMode?: CommandInputForceMode;
 }
 
 export type DeviceCommandDeviceType =
@@ -141,63 +286,9 @@ export interface SafetyDecision {
   decision: SafetyDecisionDecision;
   articleResults: ArticleResult[];
   finalReason: string;
-}
-
-export type SimulatorStateCameraMode =
-  (typeof SimulatorStateCameraMode)[keyof typeof SimulatorStateCameraMode];
-
-export const SimulatorStateCameraMode = {
-  idle: "idle",
-  scan: "scan",
-  blocked: "blocked",
-} as const;
-
-export interface SimulatorState {
-  ledOn: boolean;
-  servoAngle: number;
-  esp32Connected: boolean;
-  gpio4High: boolean;
-  temperatureC: number;
-  cameraMode: SimulatorStateCameraMode;
-  lastUpdatedLogicalTime: number;
-}
-
-export type AuditEventEventType =
-  (typeof AuditEventEventType)[keyof typeof AuditEventEventType];
-
-export const AuditEventEventType = {
-  COMMAND_RECEIVED: "COMMAND_RECEIVED",
-  COMMAND_PARSED: "COMMAND_PARSED",
-  SAFETY_EVALUATED: "SAFETY_EVALUATED",
-  COMMAND_BLOCKED: "COMMAND_BLOCKED",
-  SIMULATION_STARTED: "SIMULATION_STARTED",
-  SIMULATION_COMPLETED: "SIMULATION_COMPLETED",
-  STATE_CHANGED: "STATE_CHANGED",
-  ERROR_RECORDED: "ERROR_RECORDED",
-} as const;
-
-export type AuditEventResult =
-  (typeof AuditEventResult)[keyof typeof AuditEventResult];
-
-export const AuditEventResult = {
-  success: "success",
-  blocked: "blocked",
-  warning: "warning",
-  info: "info",
-} as const;
-
-export type AuditEventDetails = { [key: string]: unknown };
-
-export interface AuditEvent {
-  id: string;
-  logicalTime: number;
-  timestamp: string;
-  eventType: AuditEventEventType;
-  /** @nullable */
-  commandId?: string | null;
-  summary: string;
-  result: AuditEventResult;
-  details?: AuditEventDetails;
+  passCount: number;
+  warnCount: number;
+  failCount: number;
 }
 
 export type CommandResponseDataParserMode =
@@ -217,9 +308,14 @@ export type CommandResponseData = {
   notes: string[];
   simulatorState: SimulatorState;
   auditEvents: AuditEvent[];
+  sessionInfo: SessionInfo;
 };
 
 export interface CommandResponse {
   ok: boolean;
   data: CommandResponseData;
 }
+
+export type ClearSession200 = {
+  ok: boolean;
+};
