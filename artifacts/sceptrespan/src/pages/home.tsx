@@ -118,8 +118,19 @@ export default function Home() {
     URL.revokeObjectURL(url);
   };
 
+  const [initialParserMode, setInitialParserMode] = useState<string>("mock");
+
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.parserMode) setInitialParserMode(data.parserMode);
+      })
+      .catch(() => {});
+  }, []);
+
   const isPending = parseCommand.isPending;
-  const currentParserMode = commandResult?.parserMode || "Mock";
+  const currentParserMode = commandResult?.parserMode ?? initialParserMode;
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans flex flex-col p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
@@ -190,9 +201,10 @@ export default function Home() {
                   variant="ghost" 
                   onClick={handleClearSession}
                   disabled={isPending}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground flex items-center gap-1.5"
                 >
                   <Trash2 className="h-4 w-4" />
+                  <span className="text-xs">Clear Session</span>
                 </Button>
               </div>
               
