@@ -1,6 +1,7 @@
 import { Shield, Cpu, Activity, Lock, Eye, Zap, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
+import { motion } from "framer-motion";
 
 interface Props {
   onLogin: () => void;
@@ -40,23 +41,33 @@ const FEATURES = [
   },
 ];
 
+const CARD_VARIANTS = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.07, duration: 0.4, ease: "easeOut" as const },
+  }),
+};
+
 export default function AuthGate({ onLogin, isLoading }: Props) {
   const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Top bar */}
+
+      {/* ── Top bar ─────────────────────────────────────────────────────── */}
       <header className="border-b border-border/40 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
-            <Shield className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+          <div className="w-7 h-7 rounded bg-emerald-700/15 dark:bg-emerald-500/20 border border-emerald-700/30 dark:border-emerald-500/40 flex items-center justify-center">
+            <Shield className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
           </div>
-          <span className="font-mono text-sm font-semibold tracking-widest text-foreground uppercase">
+          <span className="font-display text-sm font-semibold tracking-widest text-foreground uppercase">
             SceptreSpan
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] text-muted-foreground/60 tracking-widest uppercase hidden sm:block">
+          <span className="font-mono text-[10px] text-muted-foreground/50 tracking-[0.2em] uppercase hidden sm:block">
             governed ai command bridge
           </span>
           <button
@@ -70,72 +81,126 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
         </div>
       </header>
 
-      {/* Hero */}
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/8 px-4 py-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-          <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 tracking-widest uppercase">
+      {/* ── Hero ─────────────────────────────────────────────────────────── */}
+      <main className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
+
+        {/* Tag */}
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-emerald-700/20 dark:border-emerald-500/20 bg-emerald-700/6 dark:bg-emerald-500/8 px-5 py-1.5"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-700 dark:bg-emerald-400 animate-pulse" />
+          <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 tracking-[0.18em] uppercase">
             Edge · Robotics · Security Ops
           </span>
-        </div>
+        </motion.div>
 
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-tight text-foreground">
+        {/* Headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.5 }}
+          className="font-display text-4xl md:text-5xl lg:text-6xl font-semibold tracking-[-0.03em] leading-[1.1] mb-5 text-foreground max-w-3xl"
+        >
           Command your edge —{" "}
-          <span className="text-emerald-500 dark:text-emerald-400">govern every action</span>
-        </h1>
+          <span className="text-emerald-700 dark:text-emerald-400 italic">govern every action</span>
+        </motion.h1>
 
-        <p className="max-w-xl text-muted-foreground text-base leading-relaxed mb-10">
+        {/* Body */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="max-w-lg text-muted-foreground text-base leading-[1.75] mb-10 font-light"
+        >
           SceptreSpan translates natural language into typed device commands,
           runs each through a six-article governance gate, and simulates the
           outcome — with a full audit trail. No real hardware. No guessing.
-        </p>
+        </motion.p>
 
-        <Button
-          size="lg"
-          disabled={isLoading}
-          onClick={onLogin}
-          className="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-8 py-3 rounded-lg text-sm tracking-wide transition-all"
+        {/* CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.4 }}
+          className="flex flex-col items-center gap-3"
         >
-          {isLoading ? (
-            <span className="flex items-center gap-2">
-              <span className="h-3.5 w-3.5 rounded-full border-2 border-black/30 border-t-black animate-spin" />
-              Connecting…
-            </span>
-          ) : (
-            "Log in to continue"
-          )}
-        </Button>
-
-        <p className="mt-4 text-muted-foreground/60 text-xs font-mono">
-          Authenticated via OIDC · No passwords stored
-        </p>
+          <Button
+            size="lg"
+            disabled={isLoading}
+            onClick={onLogin}
+            className="bg-emerald-700 dark:bg-emerald-600 hover:bg-emerald-800 dark:hover:bg-emerald-500 text-white font-semibold px-10 py-3 rounded-lg text-sm tracking-wide transition-all shadow-sm"
+          >
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                Connecting…
+              </span>
+            ) : (
+              "Log in to continue"
+            )}
+          </Button>
+          <p className="text-muted-foreground/50 text-xs font-mono tracking-wide">
+            Authenticated via OIDC · No passwords stored
+          </p>
+        </motion.div>
       </main>
 
-      {/* Feature grid */}
-      <section className="px-6 pb-16 max-w-4xl mx-auto w-full">
-        <p className="text-center font-mono text-[10px] text-muted-foreground/50 tracking-widest uppercase mb-8">
+      {/* ── Divider ──────────────────────────────────────────────────────── */}
+      <div className="px-6 max-w-4xl mx-auto w-full">
+        <div className="border-t border-border/50" />
+      </div>
+
+      {/* ── Feature grid ─────────────────────────────────────────────────── */}
+      <section className="px-6 py-14 max-w-4xl mx-auto w-full">
+        <p className="text-center font-mono text-[10px] text-muted-foreground/40 tracking-[0.2em] uppercase mb-10">
           Platform capabilities
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map(({ icon: Icon, title, desc }) => (
-            <div
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {FEATURES.map(({ icon: Icon, title, desc }, i) => (
+            <motion.div
               key={title}
-              className="rounded-xl border border-border/50 bg-card/60 p-5 hover:border-emerald-500/30 hover:bg-card transition-all"
+              custom={i}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-40px" }}
+              variants={CARD_VARIANTS}
+              className="rounded-xl border border-border/50 bg-card/70 p-6 hover:border-emerald-700/30 dark:hover:border-emerald-500/30 hover:bg-card transition-all"
             >
-              <div className="mb-3 w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="mb-4 w-9 h-9 rounded-lg bg-emerald-700/10 dark:bg-emerald-500/10 border border-emerald-700/20 dark:border-emerald-500/20 flex items-center justify-center">
+                <Icon className="h-4.5 w-4.5 text-emerald-700 dark:text-emerald-400" />
               </div>
-              <p className="font-semibold text-sm text-foreground mb-1">{title}</p>
+              <p className="font-display font-semibold text-sm text-foreground mb-1.5 leading-snug">{title}</p>
               <p className="text-muted-foreground text-xs leading-relaxed">{desc}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
-      {/* Footer */}
+      {/* ── Provenance strip ─────────────────────────────────────────────── */}
+      <div className="px-6 pb-6 max-w-4xl mx-auto w-full">
+        <div className="border border-border/30 rounded-lg px-5 py-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+          {[
+            "Edge command bridge",
+            "Six-article governance",
+            "Simulator-first architecture",
+            "Operator-scoped sessions",
+            "Immutable audit trail",
+          ].map((item, i) => (
+            <span key={i} className="font-mono text-[10px] text-muted-foreground/40 tracking-[0.12em] uppercase flex items-center gap-2">
+              {i > 0 && <span className="text-border/80">·</span>}
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="border-t border-border/40 px-6 py-4 text-center">
-        <p className="font-mono text-[10px] text-muted-foreground/40 tracking-widest uppercase">
-          SceptreSpan · Hackathon Auth Demo · No real hardware · No real commands
+        <p className="font-mono text-[10px] text-muted-foreground/30 tracking-[0.15em] uppercase">
+          SceptreSpan · Research prototype · No real hardware · No real commands
         </p>
       </footer>
     </div>

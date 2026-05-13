@@ -257,10 +257,10 @@ export default function Home() {
                 <div className="flex items-center justify-center h-9 w-9 rounded border border-primary/30 bg-primary/10">
                   <Activity className="h-5 w-5 text-primary" />
                 </div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground font-mono">
+                <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-foreground font-display">
                   SceptreSpan
                 </h1>
-                <Badge className="hidden sm:flex bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-mono text-[10px] uppercase tracking-widest">
+                <Badge className="hidden sm:flex bg-emerald-700/10 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-700/20 dark:border-emerald-500/25 font-mono text-[10px] uppercase tracking-widest">
                   Auth: OIDC
                 </Badge>
               </div>
@@ -276,7 +276,7 @@ export default function Home() {
             <div className="flex items-center gap-2 shrink-0">
               {user && (
                 <div className="flex items-center gap-2 border border-border/50 rounded-lg px-2.5 py-1.5 bg-secondary/30">
-                  <div className="h-5 w-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-500 dark:text-emerald-400 uppercase">
+                  <div className="h-5 w-5 rounded-full bg-emerald-700/15 dark:bg-emerald-500/20 border border-emerald-700/25 dark:border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">
                     {(user.firstName?.[0] || user.email?.[0] || "O")}
                   </div>
                   <span className="text-xs font-mono text-muted-foreground hidden sm:block max-w-[120px] truncate">
@@ -319,16 +319,16 @@ export default function Home() {
               Parser: {parserMode === "gemini" ? "Gemini" : parserMode === "fallback" ? "Fallback" : "Mock"}
               {parserPref === "mock" && <span className="opacity-60">(forced)</span>}
             </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-emerald-500/30 text-emerald-400 gap-1.5">
+            <Badge variant="outline" className="font-mono text-xs border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 gap-1.5">
               <CheckCircle className="h-2.5 w-2.5" /> Safety Gate: Active
             </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-emerald-500/30 text-emerald-400 gap-1.5">
+            <Badge variant="outline" className="font-mono text-xs border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 gap-1.5">
               <Zap className="h-2.5 w-2.5" /> Simulator: Active
             </Badge>
             <Badge variant="outline" className="font-mono text-xs border-red-500/30 text-red-400 gap-1.5">
               <XCircle className="h-2.5 w-2.5" /> Hardware: Disabled
             </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-emerald-500/30 text-emerald-400 gap-1.5">
+            <Badge variant="outline" className="font-mono text-xs border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 gap-1.5">
               <Database className="h-2.5 w-2.5" /> Audit Trail: Active
             </Badge>
             <Badge variant="outline" className="font-mono text-xs border-sky-500/30 text-sky-400 gap-1.5">
@@ -464,7 +464,7 @@ export default function Home() {
                 {[
                   { label: "Problem", color: "text-red-400", text: "AI agents can produce operational commands faster than humans can validate them." },
                   { label: "Risk", color: "text-amber-400", text: "In edge, robotics, and security contexts, direct model output can become unsafe." },
-                  { label: "Solution", color: "text-emerald-400", text: "Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution." },
+                  { label: "Solution", color: "text-emerald-700 dark:text-emerald-400", text: "Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution." },
                   { label: "Governance", color: "text-primary", text: "Identity, Authority, Logical Time, Deterministic Results, Serializable Errors, Trust Boundaries." },
                   { label: "Limitation", color: "text-muted-foreground/60", text: "This MVP is simulator-first and not certified for production industrial control." },
                 ].map((item) => (
