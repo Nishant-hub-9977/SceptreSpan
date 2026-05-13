@@ -1,4 +1,5 @@
 import * as oidc from "openid-client";
+import crypto from "crypto";
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
   GetCurrentAuthUserResponse,
@@ -11,6 +12,7 @@ import {
   clearSession,
   getOidcConfig,
   getSessionId,
+  getSession,
   createSession,
   deleteSession,
   SESSION_COOKIE,
@@ -190,11 +192,17 @@ router.get("/callback", async (req: Request, res: Response) => {
 });
 
 router.get("/logout", async (req: Request, res: Response) => {
+  const sid = getSessionId(req);
+  const session = sid ? await getSession(sid) : null;
+  await clearSession(res, sid);
+
+  if (session?.isGuest) {
+    res.redirect("/");
+    return;
+  }
+
   const config = await getOidcConfig();
   const origin = getOrigin(req);
-
-  const sid = getSessionId(req);
-  await clearSession(res, sid);
 
   const endSessionUrl = oidc.buildEndSessionUrl(config, {
     client_id: process.env.REPL_ID!,
@@ -202,6 +210,25 @@ router.get("/logout", async (req: Request, res: Response) => {
   });
 
   res.redirect(endSessionUrl.href);
+});
+
+router.post("/auth/guest", async (req: Request, res: Response) => {
+  const guestId = `guest-${crypto.randomBytes(8).toString("hex")}`;
+  const sessionData: SessionData = {
+    user: {
+      id: guestId,
+      email: null,
+      firstName: "Guest",
+      lastName: "User",
+      profileImageUrl: null,
+    },
+    access_token: "",
+    isGuest: true,
+  };
+
+  const sid = await createSession(sessionData);
+  setSessionCookie(res, sid);
+  res.json({ ok: true });
 });
 
 router.post(

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 
 interface Props {
   onLogin: () => void;
+  onGuestLogin?: () => Promise<void>;
   isLoading?: boolean;
 }
 
@@ -50,7 +51,7 @@ const CARD_VARIANTS = {
   }),
 };
 
-export default function AuthGate({ onLogin, isLoading }: Props) {
+export default function AuthGate({ onLogin, onGuestLogin, isLoading }: Props) {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -146,6 +147,28 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
           <p className="text-muted-foreground/50 text-xs font-mono tracking-wide">
             Secure account access · Operator-scoped workspace
           </p>
+
+          {onGuestLogin && (
+            <>
+              <div className="flex items-center gap-3 w-full max-w-xs">
+                <div className="flex-1 border-t border-border/40" />
+                <span className="text-[10px] font-mono text-muted-foreground/40 uppercase tracking-widest">or</span>
+                <div className="flex-1 border-t border-border/40" />
+              </div>
+              <Button
+                size="default"
+                variant="outline"
+                onClick={onGuestLogin}
+                disabled={isLoading}
+                className="border-border/50 text-muted-foreground hover:text-foreground hover:border-border font-mono text-sm px-8 gap-2"
+              >
+                Continue as Guest
+              </Button>
+              <p className="text-[10px] font-mono text-muted-foreground/35 text-center max-w-xs leading-relaxed">
+                Full feature access · No account required · Session ends on close
+              </p>
+            </>
+          )}
         </motion.div>
       </main>
 

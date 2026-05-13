@@ -8,6 +8,7 @@ interface AuthState {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: () => void;
+  loginAsGuest: () => Promise<void>;
   logout: () => void;
 }
 
@@ -46,6 +47,11 @@ export function useAuth(): AuthState {
     window.location.href = `/api/login?returnTo=${encodeURIComponent(base)}`;
   }, []);
 
+  const loginAsGuest = useCallback(async () => {
+    await fetch("/api/auth/guest", { method: "POST", credentials: "include" });
+    window.location.reload();
+  }, []);
+
   const logout = useCallback(() => {
     window.location.href = "/api/logout";
   }, []);
@@ -55,6 +61,7 @@ export function useAuth(): AuthState {
     isLoading,
     isAuthenticated: !!user,
     login,
+    loginAsGuest,
     logout,
   };
 }
