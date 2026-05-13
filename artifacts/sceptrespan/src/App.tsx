@@ -21,7 +21,7 @@ function AuthenticatedRouter() {
 }
 
 function AppInner() {
-  const { isAuthenticated, isLoading, login, loginAsGuest } = useAuth();
+  const { isAuthenticated, isLoading, login } = useAuth();
 
   if (isLoading) {
     return (
@@ -43,7 +43,7 @@ function AppInner() {
               </Route>
             ) : (
               <Route>
-                <AuthGate onLogin={login} onGuestLogin={loginAsGuest} />
+                <AuthGate onLogin={login} />
               </Route>
             )}
           </Switch>
