@@ -113,7 +113,7 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="max-w-lg text-muted-foreground text-base leading-[1.75] mb-10 font-light"
+          className="max-w-lg text-muted-foreground text-base leading-[1.75] mb-10 font-normal"
         >
           SceptreSpan translates natural language into typed device commands,
           runs each through a six-article governance gate, and simulates the
