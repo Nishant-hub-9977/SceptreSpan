@@ -64,6 +64,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LiveIntentPreview } from "@/components/live-intent-preview";
 import { DeviceTopologyGraph } from "@/components/device-topology-graph";
 import { HardwareConnectionPanel } from "@/components/hardware-connection-panel";
+import { CinematicSection } from "@/components/cinematic-section";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -310,6 +311,9 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground font-sans">
       <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-6">
 
+        {/* ── HERO ZONE (header + pipeline strip) ────────────────────────── */}
+        <CinematicSection variant="hero" className="space-y-6">
+
         {/* ── HEADER ─────────────────────────────────────────────────────── */}
         <header className="border-b border-border/60 pb-5 space-y-4">
           <div className="flex items-start justify-between gap-4">
@@ -430,7 +434,10 @@ export default function Home() {
           </div>
         </section>
 
+        </CinematicSection>{/* end hero zone */}
+
         {/* ── DEVICE TOPOLOGY ────────────────────────────────────────────── */}
+        <CinematicSection variant="governance">
         <DeviceTopologyGraph
           latestRun={latestRun}
           isPending={isPending}
@@ -438,6 +445,8 @@ export default function Home() {
           commandText={commandText}
           highlightDeviceId={latestRun?.command?.deviceId ?? null}
         />
+
+        </CinematicSection>{/* end governance zone */}
 
         {/* ── METRICS STRIP ──────────────────────────────────────────────── */}
         <MetricsStrip metrics={metrics} parserMode={parserMode} />
@@ -668,6 +677,7 @@ export default function Home() {
             </div>
 
             {/* Virtual Device Simulator */}
+            <CinematicSection variant="simulator">
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
                 <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
@@ -722,10 +732,13 @@ export default function Home() {
               </CardContent>
             </Card>
 
+            </CinematicSection>{/* end simulator zone */}
+
             {/* Hardware Connection */}
             <HardwareConnectionPanel simState={simState} onAuditEvent={handleHardwareAuditEvent} />
 
             {/* Audit Trail */}
+            <CinematicSection variant="audit">
             <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
                 <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
@@ -773,6 +786,7 @@ export default function Home() {
                 )}
               </CardContent>
             </Card>
+            </CinematicSection>{/* end audit zone */}
 
             {/* Share Audit Dialog */}
             <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>

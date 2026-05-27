@@ -1,0 +1,148 @@
+Implement a premium cinematic background system across the SceptreSpan website using the four uploaded background images.
+
+Use Economy mode discipline: make a focused, low-risk implementation. Do not rebuild the app. Do not change the product copy. Do not change app functionality. Do not introduce heavy dependencies. Do not restructure the entire project unless absolutely necessary.
+
+Project context:
+SceptreSpan is a governed AI command bridge for edge systems, robotics, and security operations. The visual experience should communicate governed command before machine action: human intent → AI/parser → governance gate → virtual simulator → immutable audit trail → optional hardware adapter.
+
+Uploaded background assets:
+- /public/backgrounds/sceptrespan-hero.webp
+- /public/backgrounds/sceptrespan-governance.webp
+- /public/backgrounds/sceptrespan-simulator.webp
+- /public/backgrounds/sceptrespan-audit.webp
+
+If the files are in a different uploaded location, move or reference them correctly from the public assets directory. Do not rename them randomly. Keep stable paths.
+
+Primary objective:
+Create a seamless, premium, cinematic, institutional background experience across the landing page while preserving readability, smooth scrolling, mobile responsiveness, and light/dark theme support.
+
+Visual direction:
+- quiet luxury
+- institutional AI infrastructure
+- cinematic command architecture
+- soft ivory, graphite, deep forest green, oxidized teal, muted mint, restrained amber
+- paper grain, glass depth, subtle haze
+- premium but not heavy
+- not cyberpunk
+- not generic SaaS gradient
+- not gaming UI
+- not military war-room aggressive
+
+Implementation plan:
+1. Inspect the current project structure first.
+2. Identify the main landing page component and global CSS/theme files.
+3. Create a reusable background system instead of hardcoding messy styles everywhere.
+   Suggested names:
+   - BackgroundPlate
+   - SceptreSectionBackdrop
+   - CinematicSection
+   Use whatever fits the current codebase best.
+4. Apply the four backgrounds to the correct sections:
+   - Hero section: sceptrespan-hero.webp
+   - Six-Article Governance Gate / governance section: sceptrespan-governance.webp
+   - Virtual Device Simulator / edge pathways section: sceptrespan-simulator.webp
+   - Audit trail / final trust / CTA / footer section: sceptrespan-audit.webp
+
+Important layout behavior:
+- Backgrounds must be decorative only.
+- Use pointer-events: none.
+- Content must remain real HTML, selectable, accessible, responsive, and SEO-safe.
+- Do not place important text inside images.
+- Do not create fake dashboard screenshots.
+- Do not cover existing buttons or navigation.
+
+Hero section:
+- Position the hero background center-right on desktop.
+- Preserve the bright ivory negative space behind the headline.
+- Keep the command/schematic architecture visible on the right.
+- Slightly shift or constrain hero content so it sits in the clean left/center-left safe zone.
+- Add a soft ivory overlay if text contrast needs improvement.
+
+Governance section:
+- Use the governance image behind the Six-Article Governance Gate section.
+- Preserve the six abstract gate structures and dossier feeling on the right.
+- Place cards/copy in readable areas.
+- Add a subtle veil so the section feels integrated, not like a rectangular poster.
+
+Simulator section:
+- Use the simulator image behind the virtual device simulator / device pathway section.
+- Preserve robotic schematic, pathway lines, and sandboxed execution feeling.
+- Make it feel like simulator-first execution, not direct machine control.
+
+Audit/final section:
+- Use the audit image behind the final trust, immutable audit trail, or CTA/footer area.
+- Make the mood feel conclusive, recorded, traceable, and secure.
+- Use a slightly darker or more resolved overlay in dark mode.
+
+Light and dark mode:
+Use the same image assets for both themes initially. Do not create separate dark-mode assets.
+
+In light mode:
+- Add a soft ivory/off-white veil above backgrounds.
+- Keep dark text readable.
+- Preserve the paper-grain and cinematic atmosphere.
+- Use subtle glass cards and borders.
+
+In dark mode:
+- Add a deep graphite/forest-green veil above backgrounds.
+- Reduce brightness slightly.
+- Increase depth slightly with vignette/gradient overlays.
+- Use ivory/soft mint text where needed.
+- Keep backgrounds visible but subdued.
+
+Technical requirements:
+- Use CSS background images or absolute decorative layers.
+- Use background-size: cover.
+- Use responsive background-position values.
+- Avoid layout shift.
+- Avoid horizontal overflow.
+- Keep z-index layering clean.
+- Use CSS masks or gradient overlays to avoid hard section edges.
+- Use smooth transitions between sections.
+- Respect prefers-reduced-motion.
+- Do not add heavy parallax. If any motion exists, keep it extremely subtle and disable it under prefers-reduced-motion.
+- Lazy-load or only visually load non-hero backgrounds where practical.
+- Do not install animation libraries for this task.
+
+Performance:
+- Do not add large unnecessary JavaScript.
+- Do not import heavy packages.
+- Keep the implementation mostly CSS/component-level.
+- If images are too large, compress or convert them to webp only if straightforward.
+- Avoid adding duplicate assets.
+
+Accessibility/readability:
+- Ensure text contrast remains strong in both light and dark modes.
+- Verify CTA button remains clearly visible.
+- Verify cards remain readable.
+- Verify mobile layout does not crop backgrounds awkwardly.
+- Do not rely on images to communicate essential information.
+
+Mobile:
+- Increase overlay strength.
+- Reduce background intensity.
+- Use center/right positioning carefully so important content stays readable.
+- Avoid the background making the page feel noisy on small screens.
+
+QA:
+After implementation:
+- Run the app preview.
+- Check desktop, tablet, and mobile widths.
+- Check light mode and dark mode.
+- Verify no horizontal scroll.
+- Verify hero CTA works.
+- Verify scrolling remains smooth.
+- Run lint/build/test commands if available in package.json.
+- Fix any obvious visual or console errors.
+
+Output report:
+At the end, tell me:
+1. Files changed.
+2. Where each background image is applied.
+3. How light/dark overlays were implemented.
+4. Whether any image paths had to be changed.
+5. Any issues or tradeoffs.
+6. Whether lint/build passed.
+
+Do not publish automatically unless I explicitly ask.
+Do not push to GitHub unless I explicitly ask.

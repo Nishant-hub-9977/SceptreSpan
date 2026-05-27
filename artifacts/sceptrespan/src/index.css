@@ -137,3 +137,28 @@
 .dark .hero-grain::after {
   opacity: 0.052;
 }
+
+/* ── Cinematic section backgrounds ─────────────────────────────────────────── */
+
+/*
+ * The CinematicSection component applies two CSS background layers (gradient veil
+ * + image) directly on wrapper divs using the --background CSS variable.
+ * Dark / light mode switches automatically via the variable.
+ *
+ * Mobile: boost veil opacity with an additional inset shadow so the image
+ * fades further on small screens without touching inline styles.
+ */
+@media (max-width: 640px) {
+  [data-cinematic] {
+    box-shadow: inset 0 0 0 9999px hsl(var(--background) / 0.28);
+  }
+}
+
+/* Honour prefers-reduced-motion — no movement is added, but confirm no
+   accidental transitions leak in from future additions. */
+@media (prefers-reduced-motion: reduce) {
+  [data-cinematic] * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
