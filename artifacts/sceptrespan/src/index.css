@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -32,71 +32,73 @@
   --color-destructive-foreground: hsl(var(--destructive-foreground));
 
   --font-sans: 'Inter', sans-serif;
-  --font-display: 'IBM Plex Sans', 'Inter', sans-serif;
+  --font-display: 'Cormorant Garamond', 'IBM Plex Sans', 'Inter', serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ── Light mode — warm linen / forest green / deep graphite ─────────────── */
 :root {
-  --background: 220 20% 97%;
-  --foreground: 224 40% 12%;
+  --background: 38 22% 95%;          /* #F6F3EE warm linen */
+  --foreground: 240 24% 15%;         /* #1C1C2E dark graphite-navy */
 
-  --border: 220 15% 84%;
-  --input: 220 15% 90%;
-  --ring: 215 90% 55%;
+  --border: 35 12% 84%;              /* #DDD8CF warm grey */
+  --input: 38 15% 90%;
+  --ring: 155 60% 26%;
 
   --card: 0 0% 100%;
-  --card-foreground: 224 40% 12%;
-  --card-border: 220 15% 84%;
+  --card-foreground: 240 24% 15%;
+  --card-border: 35 12% 84%;
 
-  --primary: 215 85% 50%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 155 60% 26%;            /* #1A6B4A forest green */
+  --primary-foreground: 0 0% 98%;
 
-  --secondary: 220 15% 92%;
-  --secondary-foreground: 224 30% 20%;
+  --secondary: 38 15% 92%;
+  --secondary-foreground: 240 20% 20%;
 
-  --muted: 220 15% 92%;
-  --muted-foreground: 224 20% 46%;
+  --muted: 38 15% 92%;
+  --muted-foreground: 220 12% 44%;
 
-  --accent: 161 94% 30%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 155 60% 26%;
+  --accent-foreground: 0 0% 98%;
 
-  --destructive: 350 80% 50%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 62% 29%;          /* #7C1B1B deep burgundy */
+  --destructive-foreground: 0 0% 98%;
 
-  --radius: 0.25rem;
+  --radius: 0.125rem;
 }
 
+/* ── Dark mode — deep green-black / amber / muted teal ──────────────────── */
 .dark {
-  --background: 224 40% 4%;
-  --foreground: 40 20% 95%;
+  --background: 150 20% 6%;          /* #0A0F0D deep green-black */
+  --foreground: 40 18% 88%;          /* #E8E4DC warm off-white */
 
-  --border: 224 40% 15%;
-  --input: 224 40% 12%;
-  --ring: 215 90% 55%;
+  --border: 145 20% 18%;             /* muted teal-tinted border */
+  --input: 130 20% 10%;
+  --ring: 148 58% 39%;
 
-  --card: 224 40% 7%;
-  --card-foreground: 40 20% 95%;
-  --card-border: 224 40% 15%;
+  --card: 130 22% 9%;                /* #111A14 deep green card */
+  --card-foreground: 40 18% 88%;
+  --card-border: 145 20% 18%;
 
-  --primary: 215 90% 55%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 148 58% 39%;            /* #2A9D60 forest green */
+  --primary-foreground: 40 18% 88%;
 
-  --secondary: 224 40% 12%;
-  --secondary-foreground: 40 20% 95%;
+  --secondary: 145 18% 12%;
+  --secondary-foreground: 40 18% 88%;
 
-  --muted: 224 40% 12%;
-  --muted-foreground: 224 20% 65%;
+  --muted: 145 18% 12%;
+  --muted-foreground: 145 7% 52%;    /* #7A8C80 muted green-grey */
 
-  --accent: 160 84% 39%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 148 58% 39%;
+  --accent-foreground: 40 18% 88%;
 
-  --destructive: 350 80% 50%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 35 73% 45%;         /* #C97820 amber — institutional, not alarming */
+  --destructive-foreground: 40 18% 88%;
 }
 
 @layer base {
@@ -111,7 +113,7 @@
 
   h1, h2, h3, h4 {
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -127,7 +129,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.032;
+    opacity: 0.028;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
     background-repeat: repeat;
     background-size: 180px 180px;
@@ -135,27 +137,17 @@
 }
 
 .dark .hero-grain::after {
-  opacity: 0.052;
+  opacity: 0.045;
 }
 
 /* ── Cinematic section backgrounds ─────────────────────────────────────────── */
 
-/*
- * The CinematicSection component applies two CSS background layers (gradient veil
- * + image) directly on wrapper divs using the --background CSS variable.
- * Dark / light mode switches automatically via the variable.
- *
- * Mobile: boost veil opacity with an additional inset shadow so the image
- * fades further on small screens without touching inline styles.
- */
 @media (max-width: 640px) {
   [data-cinematic] {
     box-shadow: inset 0 0 0 9999px hsl(var(--background) / 0.28);
   }
 }
 
-/* Honour prefers-reduced-motion — no movement is added, but confirm no
-   accidental transitions leak in from future additions. */
 @media (prefers-reduced-motion: reduce) {
   [data-cinematic] * {
     transition-duration: 0.01ms !important;

@@ -1,0 +1,1 @@
+- [SceptreSpan B v2 Design Direction](sceptrespan-b2-design.md) — Refined Institutional Bridge is the approved final design; all dashboard styling must remain consistent with it.

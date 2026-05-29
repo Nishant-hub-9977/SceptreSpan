@@ -1,0 +1,70 @@
+Finalize and apply Direction B v2 to the live SceptreSpan app.
+
+Direction B v2 is now the approved design direction.
+
+Use Direction B v2 as the implementation source of truth for both light and dark modes.
+
+Implementation objectives:
+1. Apply the refined institutional bridge system to the live app.
+2. Preserve the improved sectional structure so the interface no longer feels like one giant flat dashboard.
+3. Keep the visual experience premium, editorial, and constitutional — not generic SaaS, not student-project style, not noisy control-room clutter.
+
+Required structure:
+- Institutional masthead
+- Governance / protocol rail
+- Primary command workspace
+- Simulator / device validation zone
+- Immutable audit record zone
+
+Required design behavior:
+- Strong visual hierarchy
+- More breathing room between sections
+- Cards and panels should feel deliberate and grouped
+- Avoid showing every action with equal weight
+- Reduce the “all buttons visible at once in one frame” feeling
+- Secondary controls should be quieter than primary actions
+
+Background treatment:
+- Use the cinematic backgrounds only as atmospheric section backplates
+- Do not let the background overpower readability
+- Do not make every card feel like a wallpaper container
+- Background imagery should sit behind major zones with soft overlays / masks
+
+Light mode requirements:
+- warm ivory / linen base
+- graphite structure
+- clean institutional contrast
+- not washed out
+- clear borders and panel separation
+
+Dark mode requirements:
+- deep graphite / forest-green-black base
+- restrained teal / mint accents
+- muted amber where needed
+- premium glow, not neon gamer glow
+- maintain readability and hierarchy
+
+Command workspace:
+- Keep the command console as the primary object
+- Governance verdict panel should be clearly secondary but still important
+- Preserve a disciplined two-column hierarchy where appropriate
+
+Simulator / device area:
+- Use grouped device classes:
+  Sensors / Actuators / Network Nodes / Security Devices
+- Keep it organized and compact
+- Avoid clutter and over-fragmentation
+
+Audit trail:
+- Make it feel like a final immutable record / ledger
+- Not an empty generic table
+
+Important implementation constraints:
+- Do not collapse everything into one continuous flat canvas
+- Do not over-compress spacing
+- Do not add random decorative UI
+- Do not downgrade typography
+- Do not introduce amateurish gradients or childish design cues
+- Keep the result cohesive across light and dark modes
+
+Now apply Direction B v2 to the live app and update the actual SceptreSpan interface.

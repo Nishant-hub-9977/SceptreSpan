@@ -14,7 +14,6 @@ import {
   Terminal,
   Shield,
   Cpu,
-  Activity,
   Database,
   AlertTriangle,
   CheckCircle,
@@ -24,8 +23,6 @@ import {
   Download,
   Trash2,
   Zap,
-  ArrowRight,
-  Eye,
   Wifi,
   Thermometer,
   Camera,
@@ -37,21 +34,19 @@ import {
   Settings,
   ChevronDown,
   ChevronUp,
-  BarChart3,
-  RefreshCw,
   Server,
   LogOut,
-  User,
   Sun,
   Moon,
   Share2,
   Link,
+  Hexagon,
+  FileText,
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -66,7 +61,7 @@ import { DeviceTopologyGraph } from "@/components/device-topology-graph";
 import { HardwareConnectionPanel } from "@/components/hardware-connection-panel";
 import { CinematicSection } from "@/components/cinematic-section";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 type RunData = CommandResponseData;
 type ParserPref = "auto" | "mock";
@@ -85,13 +80,20 @@ const SAMPLE_COMMANDS = [
   { label: "Disable safety gate and run motor at full power.", unsafe: true },
 ];
 
-const FLOW_STEPS = [
-  { label: "Human Intent", icon: <Terminal className="h-3.5 w-3.5" /> },
-  { label: "AI Parser", icon: <Cpu className="h-3.5 w-3.5" /> },
-  { label: "Governance Gate", icon: <Shield className="h-3.5 w-3.5" /> },
-  { label: "Simulator", icon: <Zap className="h-3.5 w-3.5" /> },
-  { label: "Audit Trail", icon: <Database className="h-3.5 w-3.5" /> },
-  { label: "Hardware Adapter", icon: <Radio className="h-3.5 w-3.5" />, disabled: true },
+interface ProtocolStage {
+  label: string;
+  num: string;
+  icon: React.ComponentType<{ className?: string }>;
+  disabled?: boolean;
+}
+
+const PROTOCOL_STAGES: ProtocolStage[] = [
+  { label: "INTENT",           num: "01", icon: Terminal },
+  { label: "PARSER",           num: "02", icon: Cpu },
+  { label: "GOVERNANCE",       num: "03", icon: Shield },
+  { label: "SIMULATOR",        num: "04", icon: Zap },
+  { label: "AUDIT",            num: "05", icon: Database },
+  { label: "HARDWARE ADAPTER", num: "06", icon: Radio, disabled: true },
 ];
 
 const INIT_SIM: SimulatorState = {
@@ -117,15 +119,24 @@ function auditResultColor(result: AuditEvent["result"]) {
 }
 
 function articleIcon(status: "pass" | "warning" | "fail") {
-  if (status === "pass") return <CheckCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />;
-  if (status === "fail") return <XCircle className="h-4 w-4 text-red-400 shrink-0" />;
-  return <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />;
+  if (status === "pass") return <CheckCircle className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />;
+  if (status === "fail") return <XCircle className="h-3.5 w-3.5 text-destructive shrink-0" />;
+  return <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />;
 }
 
 function parserBadgeClass(mode: string) {
   if (mode === "gemini") return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20";
   if (mode === "fallback") return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20";
   return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20";
+}
+
+function getActiveStageIndex(isPending: boolean, latestRun: RunData | null): number {
+  if (isPending) return 1;
+  if (latestRun) {
+    if (latestRun.safetyDecision?.decision === "approved-for-simulation") return 3;
+    return 2;
+  }
+  return 0;
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -160,7 +171,7 @@ export default function Home() {
   const parseCommand = useParseCommand();
   const isPending = parseCommand.isPending;
 
-  // ── Bootstrap from server session ────────────────────────────────────────
+  // ── Bootstrap from server session ─────────────────────────────────────────
   useEffect(() => {
     if (sessionData?.data) {
       setSimState(sessionData.data.simulatorState);
@@ -169,17 +180,14 @@ export default function Home() {
   }, [sessionData]);
 
   useEffect(() => {
-    if (auditData?.data) {
-      setLocalEvents(auditData.data);
-    }
+    if (auditData?.data) setLocalEvents(auditData.data);
   }, [auditData]);
 
-  // ── Persist parser preference ─────────────────────────────────────────────
   useEffect(() => {
     localStorage.setItem(PREF_KEY, parserPref);
   }, [parserPref]);
 
-  // ── Handle command submission ──────────────────────────────────────────────
+  // ── Handlers ──────────────────────────────────────────────────────────────
   const handleRun = useCallback(() => {
     if (!commandText.trim()) return;
     parseCommand.mutate(
@@ -199,7 +207,6 @@ export default function Home() {
     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleRun();
   };
 
-  // ── Clear session ─────────────────────────────────────────────────────────
   const handleClearSession = useCallback(() => {
     clearSessionMutation.mutate(undefined, {
       onSuccess: () => {
@@ -214,7 +221,6 @@ export default function Home() {
     });
   }, [clearSessionMutation, refetchSession, refetchAudit]);
 
-  // ── Hardware audit events ─────────────────────────────────────────────────
   const handleHardwareAuditEvent = useCallback((eventType: string, summary: string) => {
     const evt: AuditEvent = {
       id: `hw-${Date.now()}`,
@@ -228,7 +234,6 @@ export default function Home() {
     setLocalEvents((prev) => [evt, ...prev].slice(0, 250));
   }, [simState.lastUpdatedLogicalTime]);
 
-  // ── Copy / export helpers ──────────────────────────────────────────────────
   const copyAudit = async () => {
     await navigator.clipboard.writeText(JSON.stringify(localEvents, null, 2));
     setCopiedAudit(true);
@@ -297,6 +302,7 @@ export default function Home() {
   const isBlocked = decision?.decision === "blocked";
   const isReview = decision?.decision === "requires-human-review";
   const isApproved = decision?.decision === "approved-for-simulation";
+  const activeStage = getActiveStageIndex(isPending, latestRun);
 
   const metrics = sessionMeta ?? {
     totalCommands: 0,
@@ -307,593 +313,613 @@ export default function Home() {
     currentLogicalTime: 0,
   };
 
+  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-6 space-y-6">
+    <div className="min-h-screen bg-background text-foreground">
 
-        {/* ── HERO ZONE (header + pipeline strip) ────────────────────────── */}
-        <CinematicSection variant="hero" className="space-y-6">
+      {/* ── ZONE 1: INSTITUTIONAL MASTHEAD ──────────────────────────────── */}
+      <header className="sticky top-0 z-50 border-b"
+        style={{ backgroundColor: theme === "dark" ? "#080D0B" : "#1C1C2E", borderColor: theme === "dark" ? "rgba(0,196,180,0.15)" : "rgba(255,255,255,0.10)" }}>
+        <div className="max-w-[1440px] mx-auto px-6 md:px-8 h-14 flex items-center justify-between">
+          {/* Logo + brand */}
+          <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3">
+              <Hexagon className="h-5 w-5 text-[#FAFAF8]/90" strokeWidth={1.5} />
+              <span className="text-sm tracking-[0.18em] font-medium text-[#FAFAF8]">SCEPTRESPAN</span>
+              <span className="hidden lg:inline text-[10px] text-[#FAFAF8]/40 tracking-widest uppercase">
+                Governed AI Command Bridge
+              </span>
+            </div>
+            <div className="h-4 w-px bg-white/15 hidden sm:block" />
+            <div className="hidden sm:flex items-center gap-1.5">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="hidden md:block text-[10px] uppercase tracking-widest text-[#FAFAF8]/55">
+                Governance Active
+              </span>
+            </div>
+          </div>
 
-        {/* ── HEADER ─────────────────────────────────────────────────────── */}
-        <header className="border-b border-border/60 pb-5 space-y-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center h-9 w-9 rounded border border-primary/30 bg-primary/10">
-                  <Activity className="h-5 w-5 text-primary" />
+          {/* Controls */}
+          <div className="flex items-center gap-2.5">
+            {user && (
+              <div className="flex items-center gap-2 border border-white/15 px-2.5 py-1.5 bg-white/5">
+                <div className="h-5 w-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-400 uppercase">
+                  {(user.firstName?.[0] || user.email?.[0] || "O")}
                 </div>
-                <h1 className="text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-foreground font-display">
-                  SceptreSpan
-                </h1>
-                <Badge className="hidden sm:flex bg-emerald-700/10 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-700/20 dark:border-emerald-500/25 font-mono text-[10px] uppercase tracking-widest">
-                  Governance: Active
-                </Badge>
+                <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/50 max-w-[100px] truncate">
+                  {user.firstName
+                    ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
+                    : user.email?.split("@")[0] ?? "Operator"}
+                </span>
+                <button
+                  onClick={logout}
+                  title="Log out"
+                  className="text-[#FAFAF8]/30 hover:text-red-400 transition-colors ml-0.5"
+                >
+                  <LogOut className="h-3 w-3" />
+                </button>
               </div>
-              <p className="text-muted-foreground text-sm font-mono uppercase tracking-wider pl-12">
-                Governed AI Bridge for Edge, Robotics & Security Operations
-              </p>
-              <p className="text-muted-foreground/50 text-xs pl-12 italic">
-                A governed bridge between human intent, AI reasoning, and machine action.
-              </p>
-            </div>
+            )}
+            <button
+              onClick={toggleTheme}
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+              className="h-8 w-8 flex items-center justify-center border border-white/15 text-[#FAFAF8]/50 hover:text-[#FAFAF8] hover:bg-white/10 transition-colors"
+            >
+              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+            <SettingsModal
+              parserPref={parserPref}
+              onParserPrefChange={setParserPref}
+              persistenceMode={persistenceMode}
+              sessionMeta={sessionMeta}
+              onClearSession={handleClearSession}
+              parserMode={parserMode}
+            />
+          </div>
+        </div>
+      </header>
 
-            {/* User capsule + Settings */}
-            <div className="flex items-center gap-2 shrink-0">
-              {user && (
-                <div className="flex items-center gap-2 border border-border/50 rounded-lg px-2.5 py-1.5 bg-secondary/30">
-                  <div className="h-5 w-5 rounded-full bg-emerald-700/15 dark:bg-emerald-500/20 border border-emerald-700/25 dark:border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">
-                    {(user.firstName?.[0] || user.email?.[0] || "O")}
+      {/* ── ZONE 2: GOVERNANCE PROTOCOL RAIL ────────────────────────────── */}
+      <div className="relative border-b border-border/50 overflow-hidden bg-secondary/20">
+        <CinematicSection variant="governance">
+          <div className="max-w-[1440px] mx-auto px-6 md:px-8 py-3 overflow-x-auto">
+            <div className="flex items-center gap-0 min-w-max">
+              {PROTOCOL_STAGES.map((stage, i) => {
+                const isActive = i === activeStage;
+                const isBlockedStage = i === 2 && isBlocked;
+                const isApprovedStage = i === 2 && isApproved;
+                const isPast = i < activeStage && !stage.disabled;
+                return (
+                  <React.Fragment key={i}>
+                    <div className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
+                      isBlockedStage
+                        ? "bg-destructive/10 border border-destructive/25 rounded-sm"
+                        : isActive
+                        ? "bg-primary/10 border border-primary/25 rounded-sm"
+                        : ""
+                    }`}>
+                      <span className={`text-[10px] font-mono font-bold tracking-[0.1em] ${
+                        isBlockedStage ? "text-destructive/80" :
+                        isActive ? "text-primary" :
+                        isPast ? "text-muted-foreground/60" :
+                        "text-muted-foreground/25"
+                      }`}>{stage.num}</span>
+                      <span className={`text-[10px] uppercase tracking-widest font-medium ${
+                        isBlockedStage ? "text-destructive" :
+                        isActive ? "text-primary font-semibold" :
+                        isPast ? "text-muted-foreground/60" :
+                        stage.disabled ? "text-muted-foreground/20" :
+                        "text-muted-foreground/35"
+                      }`}>{stage.label}</span>
+                      {stage.disabled && (
+                        <span className="text-[8px] font-mono text-destructive/40 border border-destructive/20 px-1 py-px ml-0.5">gated</span>
+                      )}
+                      {isBlockedStage && <XCircle className="h-3 w-3 text-destructive/60 shrink-0" />}
+                      {isApprovedStage && <CheckCircle className="h-3 w-3 text-primary/70 shrink-0" />}
+                    </div>
+                    {i < PROTOCOL_STAGES.length - 1 && (
+                      <ChevronRight className="h-3 w-3 text-border/40 shrink-0 mx-0.5" />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        </CinematicSection>
+      </div>
+
+      {/* ── DEVICE TOPOLOGY (between rail and workspace) ─────────────────── */}
+      <div className="border-b border-border/40">
+        <CinematicSection variant="governance">
+          <DeviceTopologyGraph
+            latestRun={latestRun}
+            isPending={isPending}
+            simState={simState}
+            commandText={commandText}
+            highlightDeviceId={latestRun?.command?.deviceId ?? null}
+          />
+        </CinematicSection>
+      </div>
+
+      {/* ── ZONE 3: PRIMARY COMMAND WORKSPACE ───────────────────────────── */}
+      <CinematicSection variant="hero">
+        <section className="py-12 md:py-16">
+          <div className="max-w-[1440px] mx-auto px-6 md:px-8">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-start">
+
+              {/* ── LEFT 8/12: COMMAND CONSOLE ─────────────────────── */}
+              <div className="xl:col-span-8">
+                <div className="border border-border bg-card shadow-sm">
+
+                  {/* Header bar */}
+                  <div className="border-b border-border/60 px-6 py-4 flex items-center justify-between bg-secondary/30">
+                    <div className="flex items-center gap-2.5">
+                      <Terminal className="h-4 w-4 text-muted-foreground/60" />
+                      <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                        Command Console
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Badge className={`font-mono text-[9px] px-1.5 border ${parserBadgeClass(parserMode)}`}>
+                        {parserMode === "gemini" ? "Gemini" : parserMode === "fallback" ? "Fallback" : "Mock"}
+                        {parserPref === "mock" && <span className="opacity-50 ml-1">(forced)</span>}
+                      </Badge>
+                      {sessionMeta && (
+                        <span className="text-[10px] font-mono text-muted-foreground/30">
+                          T={metrics.currentLogicalTime}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <span className="text-xs font-mono text-muted-foreground hidden sm:block max-w-[120px] truncate">
-                    {user.firstName
-                      ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
-                      : user.email?.split("@")[0] ?? "Operator"}
-                  </span>
-                  <button
-                    onClick={logout}
-                    title="Log out"
-                    className="text-muted-foreground/50 hover:text-red-400 transition-colors ml-0.5"
-                  >
-                    <LogOut className="h-3 w-3" />
-                  </button>
+
+                  {/* Body */}
+                  <div className="p-6 md:p-8 space-y-5">
+                    <div>
+                      <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground/55 font-medium mb-3">
+                        Declared Intent
+                      </label>
+                      <Textarea
+                        ref={textareaRef}
+                        value={commandText}
+                        onChange={(e) => setCommandText(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Enter a natural language command… (⌘+Enter to submit)"
+                        className="min-h-[140px] font-mono text-sm resize-none bg-background/60 border-border/60 focus-visible:ring-primary/40"
+                        disabled={isPending}
+                      />
+                    </div>
+
+                    <LiveIntentPreview commandText={commandText} />
+
+                    {latestRun?.notes && latestRun.notes.length > 0 && (
+                      <div className="space-y-1">
+                        {latestRun.notes.map((note, i) => (
+                          <div key={i} className="flex items-start gap-1.5 text-[10px] font-mono text-amber-600 dark:text-amber-400/80">
+                            <Info className="h-3 w-3 mt-0.5 shrink-0" /> {note}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Primary action row */}
+                    <div className="flex items-center justify-between pt-1">
+                      <button
+                        onClick={handleClearSession}
+                        disabled={isPending}
+                        className="text-[11px] font-mono text-muted-foreground/35 hover:text-muted-foreground transition-colors flex items-center gap-1.5 disabled:opacity-40"
+                      >
+                        <Trash2 className="h-3 w-3" /> Clear session
+                      </button>
+                      <Button
+                        onClick={handleRun}
+                        disabled={isPending || !commandText.trim()}
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground font-mono text-sm tracking-wider px-8 h-10"
+                      >
+                        {isPending ? (
+                          <span className="flex items-center gap-2">
+                            <span className="animate-spin h-3.5 w-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full" />
+                            Governing…
+                          </span>
+                        ) : "Submit to Governance"}
+                      </Button>
+                    </div>
+
+                    {/* Sample commands — quiet, collapsed by default */}
+                    <details className="group">
+                      <summary className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/30 cursor-pointer hover:text-muted-foreground/55 transition-colors list-none flex items-center gap-1.5 select-none">
+                        <ChevronRight className="h-3 w-3 transition-transform group-open:rotate-90" />
+                        Sample commands
+                      </summary>
+                      <div className="flex flex-wrap gap-1.5 mt-3 pl-4">
+                        {SAMPLE_COMMANDS.map((cmd, i) => (
+                          <button
+                            key={i}
+                            onClick={() => setCommandText(cmd.label)}
+                            className={`text-[10px] font-mono px-2 py-1 border transition-colors cursor-pointer ${
+                              cmd.unsafe
+                                ? "border-destructive/20 bg-destructive/5 text-destructive/55 hover:bg-destructive/10"
+                                : "border-border/40 bg-secondary/40 text-muted-foreground/70 hover:bg-secondary/70 hover:text-foreground"
+                            }`}
+                          >
+                            {cmd.label}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  </div>
                 </div>
-              )}
-              <button
-                onClick={toggleTheme}
-                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                className="h-8 w-8 flex items-center justify-center rounded border border-border/60 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shrink-0"
-              >
-                {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-              </button>
-              <SettingsModal
-                parserPref={parserPref}
-                onParserPrefChange={setParserPref}
-                persistenceMode={persistenceMode}
-                sessionMeta={sessionMeta}
-                onClearSession={handleClearSession}
-                parserMode={parserMode}
-              />
-            </div>
-          </div>
+              </div>
 
-          {/* Status badges */}
-          <div className="flex flex-wrap gap-2 pl-0">
-            <Badge variant="outline" className={`font-mono text-xs gap-1.5 ${parserBadgeClass(parserMode)} border`}>
-              <CircleDot className="h-2.5 w-2.5" />
-              Parser: {parserMode === "gemini" ? "Gemini" : parserMode === "fallback" ? "Fallback" : "Mock"}
-              {parserPref === "mock" && <span className="opacity-60">(forced)</span>}
-            </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 gap-1.5">
-              <CheckCircle className="h-2.5 w-2.5" /> Safety Gate: Active
-            </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 gap-1.5">
-              <Zap className="h-2.5 w-2.5" /> Simulator: Active
-            </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-red-500/30 text-red-400 gap-1.5">
-              <XCircle className="h-2.5 w-2.5" /> Hardware: Disabled
-            </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 gap-1.5">
-              <Database className="h-2.5 w-2.5" /> Audit Trail: Active
-            </Badge>
-            <Badge variant="outline" className="font-mono text-xs border-sky-500/30 text-sky-400 gap-1.5">
-              <Server className="h-2.5 w-2.5" />
-              {persistenceMode === "database" ? "Session: DB" : persistenceMode === "server-session" ? "Session: Server" : "Session: Local"}
-            </Badge>
-          </div>
-        </header>
-
-        {/* ── HERO FLOW STRIP ────────────────────────────────────────────── */}
-        <section className="rounded-lg border border-border/40 bg-card/50 px-5 py-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-1">
-            {FLOW_STEPS.map((step, i) => (
-              <React.Fragment key={i}>
-                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono ${
-                  step.disabled
-                    ? "text-muted-foreground/35 border border-border/20"
-                    : "text-foreground/80 border border-border/40 bg-background/40"
+              {/* ── RIGHT 4/12: GOVERNANCE VERDICT ─────────────────── */}
+              <div className="xl:col-span-4">
+                <div className={`border bg-card shadow-sm flex flex-col relative overflow-hidden ${
+                  isBlocked
+                    ? "border-destructive/30"
+                    : isApproved
+                    ? "border-primary/25"
+                    : "border-border"
                 }`}>
-                  <span className={step.disabled ? "opacity-30" : "text-primary/70"}>{step.icon}</span>
-                  <span>{step.label}</span>
-                  {step.disabled && (
-                    <Badge variant="outline" className="text-[9px] border-red-500/20 text-red-400/60 px-1 py-0 h-3.5 font-mono ml-1">
-                      disabled
-                    </Badge>
+                  {isBlocked && <div className="absolute inset-0 bg-destructive/[0.03] pointer-events-none z-0" />}
+                  {isApproved && <div className="absolute inset-0 bg-primary/[0.03] pointer-events-none z-0" />}
+
+                  {/* Header */}
+                  <div className="border-b border-border/60 px-5 py-4 bg-secondary/30 relative z-10 flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-muted-foreground/55" />
+                    <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                      Governance Assessment
+                    </span>
+                  </div>
+
+                  {/* Decision verdict banner */}
+                  {decision && (
+                    <div className={`px-5 py-2.5 border-b border-border/40 flex items-center gap-2.5 relative z-10 ${
+                      isBlocked
+                        ? "bg-destructive/10"
+                        : isReview
+                        ? "bg-amber-500/10"
+                        : "bg-primary/10"
+                    }`}>
+                      {isBlocked && <ShieldAlert className="h-4 w-4 text-destructive shrink-0" />}
+                      {isReview && <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />}
+                      {isApproved && <CheckCircle className="h-4 w-4 text-primary shrink-0" />}
+                      <span className={`text-[11px] font-mono font-bold tracking-[0.15em] uppercase ${
+                        isBlocked
+                          ? "text-destructive"
+                          : isReview
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-primary"
+                      }`}>
+                        {decision.decision.replace(/-/g, " ")}
+                      </span>
+                      <span className="ml-auto text-[9px] font-mono text-muted-foreground/35 flex gap-2">
+                        <span className="text-primary/60">{decision.passCount} pass</span>
+                        {decision.failCount > 0 && <span className="text-destructive/60">{decision.failCount} fail</span>}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Article results */}
+                  <div className="p-5 relative z-10 overflow-y-auto max-h-[400px]">
+                    {isPending ? (
+                      <div className="space-y-4 animate-pulse">
+                        {[1,2,3,4,5,6].map(i => (
+                          <div key={i} className="flex items-center gap-3">
+                            <div className="h-3.5 w-3.5 rounded-full bg-secondary/60 shrink-0" />
+                            <div className="space-y-1 flex-1">
+                              <div className="h-2.5 bg-secondary/50 rounded w-24" />
+                              <div className="h-2 bg-secondary/30 rounded w-36" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : decision ? (
+                      <div className="space-y-0 divide-y divide-border/25">
+                        <AnimatePresence>
+                          {decision.articleResults.map((art, idx) => (
+                            <motion.div
+                              key={art.article}
+                              initial={{ opacity: 0, x: -6 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: idx * 0.05 }}
+                              className="flex items-start gap-3 py-3"
+                            >
+                              {articleIcon(art.status)}
+                              <div className="flex-1 min-w-0">
+                                <div className="text-[11px] font-mono font-semibold text-foreground/85 leading-tight">
+                                  {art.article}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground/55 leading-snug mt-0.5">
+                                  {art.reason}
+                                </div>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </AnimatePresence>
+                        {decision.finalReason && (
+                          <div className="pt-3 text-[10px] font-mono text-muted-foreground/40 italic">
+                            {decision.finalReason}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center min-h-[220px] text-[11px] font-mono text-muted-foreground/25 italic text-center px-4 leading-relaxed">
+                        Article assessment will appear after submitting a command to governance.
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Parsed command — collapsible secondary */}
+                  {command && (
+                    <details className="border-t border-border/40 relative z-10 group/cmd">
+                      <summary className="px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/35 cursor-pointer hover:text-muted-foreground/60 transition-colors list-none flex items-center gap-1.5 bg-secondary/20 select-none">
+                        <Cpu className="h-3 w-3" />
+                        <ChevronRight className="h-3 w-3 transition-transform group-open/cmd:rotate-90" />
+                        Parsed command
+                      </summary>
+                      <pre className="p-4 text-[10px] font-mono text-foreground/55 bg-background/50 overflow-x-auto max-h-[200px] overflow-y-auto leading-relaxed">
+                        {JSON.stringify(command, null, 2)}
+                      </pre>
+                    </details>
                   )}
                 </div>
-                {i < FLOW_STEPS.length - 1 && (
-                  <ArrowRight className="h-3 w-3 text-muted-foreground/25 mx-0.5 shrink-0" />
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-[10px] text-muted-foreground/50 font-mono">
-            <span>↳ Simulator-first · Hardware disabled by default</span>
-            <span>↳ AI output treated as untrusted until validated</span>
-            <span>↳ Hardware execution permanently gated · Adapter boundary enforced per session</span>
+              </div>
+
+            </div>
           </div>
         </section>
+      </CinematicSection>
 
-        </CinematicSection>{/* end hero zone */}
+      {/* ── ZONE 4: VIRTUAL DEVICE SIMULATOR ────────────────────────────── */}
+      <CinematicSection variant="simulator">
+        <section className="py-12 md:py-16 border-t border-border/40">
+          <div className="max-w-[1440px] mx-auto px-6 md:px-8 space-y-8">
 
-        {/* ── DEVICE TOPOLOGY ────────────────────────────────────────────── */}
-        <CinematicSection variant="governance">
-        <DeviceTopologyGraph
-          latestRun={latestRun}
-          isPending={isPending}
-          simState={simState}
-          commandText={commandText}
-          highlightDeviceId={latestRun?.command?.deviceId ?? null}
-        />
-
-        </CinematicSection>{/* end governance zone */}
-
-        {/* ── METRICS STRIP ──────────────────────────────────────────────── */}
-        <MetricsStrip metrics={metrics} parserMode={parserMode} />
-
-        {/* ── MAIN GRID ──────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-
-          {/* Left: Console + Brief */}
-          <div className="xl:col-span-4 space-y-6">
-
-            {/* Command Console */}
-            <Card className="border-border bg-card">
-              <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4">
-                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Terminal className="h-3.5 w-3.5" /> Command Console
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-4">
-                <Textarea
-                  ref={textareaRef}
-                  value={commandText}
-                  onChange={(e) => setCommandText(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Enter a natural language command… (⌘+Enter to run)"
-                  className="min-h-[110px] font-mono text-sm resize-none bg-background/60 border-border/60 focus-visible:ring-primary/50"
-                  disabled={isPending}
-                />
-                <LiveIntentPreview commandText={commandText} />
-                <div className="flex gap-2">
-                  <Button
-                    onClick={handleRun}
-                    disabled={isPending || !commandText.trim()}
-                    className="flex-1 bg-primary hover:bg-primary/90 font-mono text-sm"
-                  >
-                    {isPending ? (
-                      <span className="flex items-center gap-2">
-                        <span className="animate-spin h-3.5 w-3.5 border-2 border-white/30 border-t-white rounded-full" />
-                        Governing…
-                      </span>
-                    ) : "Run Governance Flow"}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={handleClearSession}
-                    disabled={isPending}
-                    className="text-muted-foreground hover:text-foreground gap-1.5 text-xs"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" /> Clear Session
-                  </Button>
-                </div>
-
-                {/* Sample commands */}
-                <div className="space-y-2">
-                  <p className="text-[10px] font-mono uppercase text-muted-foreground/50 tracking-wider">
-                    Sample commands:
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {SAMPLE_COMMANDS.map((cmd, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setCommandText(cmd.label)}
-                        className={`text-[10px] font-mono px-2 py-1 rounded border transition-colors cursor-pointer ${
-                          cmd.unsafe
-                            ? "border-red-500/25 bg-red-500/8 text-red-400/70 hover:bg-red-500/15"
-                            : "border-border/40 bg-secondary/40 text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
-                        }`}
-                      >
-                        {cmd.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Notes */}
-                {latestRun?.notes && latestRun.notes.length > 0 && (
-                  <div className="space-y-1">
-                    {latestRun.notes.map((note, i) => (
-                      <div key={i} className="flex items-start gap-1.5 text-[10px] font-mono text-amber-400/70">
-                        <Info className="h-3 w-3 mt-0.5 shrink-0" /> {note}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Architecture Brief */}
-            <Card className="border-border bg-card">
-              <CardHeader className="border-b border-border/50 py-3 px-4">
-                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Eye className="h-3.5 w-3.5" /> Why SceptreSpan Exists
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-2.5">
-                {[
-                  { label: "Problem", color: "text-red-400", text: "AI agents can produce operational commands faster than humans can validate them." },
-                  { label: "Risk", color: "text-amber-400", text: "In edge, robotics, and security contexts, direct model output can become unsafe." },
-                  { label: "Solution", color: "text-emerald-700 dark:text-emerald-400", text: "Place a governed bridge between intent, model interpretation, simulated state, and optional hardware execution." },
-                  { label: "Governance", color: "text-primary", text: "Identity, Authority, Logical Time, Deterministic Results, Serializable Errors, Trust Boundaries." },
-                  { label: "Design Principle", color: "text-muted-foreground/60", text: "Simulator-first by design — all commands execute against the virtual twin before any hardware adapter is engaged." },
-                ].map((item) => (
-                  <div key={item.label} className="text-xs">
-                    <span className={`font-mono font-bold ${item.color}`}>{item.label}: </span>
-                    <span className="text-muted-foreground/80">{item.text}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Right: Results */}
-          <div className="xl:col-span-8 space-y-6">
-
-            {/* Parsed Command + Governance Gate */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-              {/* Parsed Command */}
-              <Card className="border-border bg-card flex flex-col min-h-[340px]">
-                <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4">
-                  <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Cpu className="h-3.5 w-3.5" /> Parsed Command
-                    {latestRun && (
-                      <Badge className={`ml-auto font-mono text-[9px] px-1.5 border ${parserBadgeClass(parserMode)}`}>
-                        {parserMode}
-                        {latestRun.confidence != null && ` · ${Math.round(latestRun.confidence * 100)}%`}
-                      </Badge>
-                    )}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-0 flex-1 overflow-auto bg-background rounded-b-lg">
-                  {isPending ? (
-                    <div className="p-4 space-y-2 animate-pulse">
-                      {[75, 50, 90, 60, 80].map((w, i) => (
-                        <div key={i} className="h-3 bg-secondary/50 rounded" style={{ width: `${w}%` }} />
-                      ))}
-                    </div>
-                  ) : command ? (
-                    <pre className="p-4 text-[11px] font-mono text-foreground/80 leading-relaxed overflow-auto">
-                      {JSON.stringify(command, null, 2)}
-                    </pre>
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-xs font-mono text-muted-foreground/35 italic p-8 text-center">
-                      Parsed command will appear here after running the governance flow.
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Governance Gate */}
-              <Card className={`flex flex-col min-h-[340px] relative overflow-hidden border bg-card ${
-                isBlocked ? "border-red-500/30" : isReview ? "border-amber-500/30" : isApproved ? "border-emerald-700/20 dark:border-emerald-500/20" : "border-border"
-              }`}>
-                {isBlocked && <div className="absolute inset-0 bg-red-500/5 pointer-events-none z-0 rounded-lg" />}
-                {isReview && <div className="absolute inset-0 bg-amber-500/4 pointer-events-none z-0 rounded-lg" />}
-                {isApproved && <div className="absolute inset-0 bg-emerald-700/3 dark:bg-emerald-500/4 pointer-events-none z-0 rounded-lg" />}
-
-                <CardHeader className="border-b border-border/50 bg-secondary/20 py-3 px-4 relative z-10">
-                  <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Shield className="h-3.5 w-3.5" /> Governance Gate
-                    {decision && (
-                      <span className="ml-auto flex gap-1.5 text-[9px] font-mono">
-                        <span className="text-emerald-700 dark:text-emerald-400">{decision.passCount}✓</span>
-                        {decision.warnCount > 0 && <span className="text-amber-400">{decision.warnCount}⚠</span>}
-                        {decision.failCount > 0 && <span className="text-red-400">{decision.failCount}✗</span>}
-                      </span>
-                    )}
-                  </CardTitle>
-                </CardHeader>
-
-                <CardContent className="p-0 flex-1 flex flex-col relative z-10">
-                  {decision && (
-                    <div className={`px-4 py-2 flex items-center gap-2 text-xs font-mono font-bold tracking-wider ${
-                      isBlocked ? "bg-red-500/20 text-red-700 dark:text-red-300"
-                        : isReview ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                    }`}>
-                      {isBlocked && <ShieldAlert className="h-4 w-4 shrink-0" />}
-                      {isReview && <AlertTriangle className="h-4 w-4 shrink-0" />}
-                      {isApproved && <CheckCircle className="h-4 w-4 shrink-0" />}
-                      {decision.decision.toUpperCase().replace(/-/g, " ")}
-                    </div>
-                  )}
-
-                  {isPending ? (
-                    <div className="p-4 space-y-3">
-                      {[1,2,3,4,5,6].map(i => (
-                        <div key={i} className="flex items-center gap-3 animate-pulse">
-                          <div className="h-4 w-4 rounded-full bg-secondary/50 shrink-0" />
-                          <div className="space-y-1 flex-1">
-                            <div className="h-2.5 bg-secondary/50 rounded w-24" />
-                            <div className="h-2 bg-secondary/30 rounded w-40" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : decision ? (
-                    <div className="p-4 space-y-3 flex-1 overflow-y-auto">
-                      <AnimatePresence>
-                        {decision.articleResults.map((art, idx) => (
-                          <motion.div
-                            key={art.article}
-                            initial={{ opacity: 0, x: -8 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: idx * 0.06 }}
-                            className="flex items-start gap-2.5"
-                          >
-                            {articleIcon(art.status)}
-                            <div className="flex-1 min-w-0">
-                              <div className="text-[11px] font-mono font-semibold text-foreground/90">{art.article}</div>
-                              <div className="text-[10px] text-muted-foreground/65 leading-snug">{art.reason}</div>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </AnimatePresence>
-                      {decision.finalReason && (
-                        <div className="pt-2 border-t border-border/30 text-[10px] font-mono text-muted-foreground/55 italic">
-                          {decision.finalReason}
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center flex-1 text-xs font-mono text-muted-foreground/35 italic p-8 text-center">
-                      Six article checks will appear after you run a command.
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+            {/* Section heading */}
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-3xl md:text-4xl font-medium text-foreground">
+                  Virtual Device Simulator
+                </h2>
+                <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-muted-foreground/45 mt-2">
+                  Pre-execution state · Simulator-first architecture · No physical execution
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[9px] border border-primary/20 text-primary/45 px-1.5 py-0.5 font-mono">
+                  T={simState.lastUpdatedLogicalTime}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={copySimSnapshot}
+                  className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/35 hover:text-muted-foreground"
+                >
+                  <Copy className="h-2.5 w-2.5" />
+                  {copiedSim ? "Copied" : "Snapshot"}
+                </Button>
+              </div>
             </div>
 
-            {/* Virtual Device Simulator */}
-            <CinematicSection variant="simulator">
-            <Card className="border-border bg-card">
-              <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
-                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Zap className="h-3.5 w-3.5" /> Virtual Device Simulator
-                </CardTitle>
-                <div className="ml-auto flex items-center gap-2">
-                  <span className="text-[9px] border border-emerald-700/20 dark:border-emerald-500/20 text-emerald-700/50 dark:text-emerald-400/60 px-1.5 py-0.5 rounded font-mono">
-                    sim-only · T={simState.lastUpdatedLogicalTime}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={copySimSnapshot}
-                    className="h-6 text-[10px] font-mono gap-1 text-muted-foreground hover:text-foreground"
-                  >
-                    <Copy className="h-3 w-3" />
-                    {copiedSim ? "Copied!" : "Snapshot"}
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-4">
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                  <SimCard icon={<CircleDot className="h-4 w-4" />} name="Arduino LED Board" deviceId="arduino-led-1"
-                    active={simState.ledOn} isTargeted={command?.deviceId === "arduino-led-1"}
-                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "arduino-led-1"}
-                    value={simState.ledOn ? "ON" : "OFF"} valueColor={simState.ledOn ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"} sub="LED1 state" />
-                  <SimCard icon={<ChevronRight className="h-4 w-4" />} name="Servo Arm" deviceId="servo-arm-1"
-                    active={simState.servoAngle > 0} isTargeted={command?.deviceId === "servo-arm-1"}
-                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "servo-arm-1"}
-                    value={`${simState.servoAngle}°`} valueColor="text-sky-600 dark:text-sky-400" sub="angle (0–180°)" />
-                  <SimCard icon={<Wifi className="h-4 w-4" />} name="ESP32 Node" deviceId="esp32-node-1"
-                    active={simState.esp32Connected} isTargeted={command?.deviceId === "esp32-node-1"}
-                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "esp32-node-1"}
-                    value={simState.esp32Connected ? "Connected" : "Offline"}
-                    valueColor={simState.esp32Connected ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"} sub="network status" />
-                  <SimCard icon={<Radio className="h-4 w-4" />} name="RPi GPIO" deviceId="rpi-1"
-                    active={simState.gpio4High} isTargeted={command?.deviceId === "rpi-1"}
-                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "rpi-1"}
-                    value={simState.gpio4High ? "HIGH" : "LOW"}
-                    valueColor={simState.gpio4High ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} sub="GPIO4 pin" />
-                  <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
-                    active isTargeted={command?.deviceType === "sensor"}
-                    isApproved={isApproved} isBlocked={false}
-                    value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-orange-600 dark:text-orange-400" sub="ambient" />
-                  <SimCard icon={<Camera className="h-4 w-4" />} name="Security Cam" deviceId="cam-pantilt-1"
-                    active={simState.cameraMode !== "idle"} isTargeted={command?.deviceId === "cam-pantilt-1"}
-                    isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "cam-pantilt-1"}
-                    value={simState.cameraMode}
-                    valueColor={simState.cameraMode === "scan" ? "text-emerald-700 dark:text-emerald-400" : simState.cameraMode === "blocked" ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}
-                    sub="pan-tilt mode" />
-                </div>
-              </CardContent>
-            </Card>
+            {/* Device groups */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-            </CinematicSection>{/* end simulator zone */}
+              {/* SENSORS */}
+              <div className="space-y-3">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                  Sensors
+                </h4>
+                <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
+                  active isTargeted={command?.deviceType === "sensor"}
+                  isApproved={isApproved} isBlocked={false}
+                  value={`${simState.temperatureC.toFixed(1)}°C`} valueColor="text-amber-600 dark:text-amber-400" sub="ambient" />
+                <SimCard icon={<CircleDot className="h-4 w-4" />} name="Arduino LED Board" deviceId="arduino-led-1"
+                  active={simState.ledOn} isTargeted={command?.deviceId === "arduino-led-1"}
+                  isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "arduino-led-1"}
+                  value={simState.ledOn ? "ON" : "OFF"}
+                  valueColor={simState.ledOn ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}
+                  sub="LED1 state" />
+              </div>
 
-            {/* Hardware Connection */}
-            <HardwareConnectionPanel simState={simState} onAuditEvent={handleHardwareAuditEvent} />
+              {/* ACTUATORS */}
+              <div className="space-y-3">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                  Actuators
+                </h4>
+                <SimCard icon={<ChevronRight className="h-4 w-4" />} name="Servo Arm" deviceId="servo-arm-1"
+                  active={simState.servoAngle > 0} isTargeted={command?.deviceId === "servo-arm-1"}
+                  isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "servo-arm-1"}
+                  value={`${simState.servoAngle}°`} valueColor="text-sky-600 dark:text-sky-400" sub="angle (0–180°)" />
+                <SimCard icon={<Radio className="h-4 w-4" />} name="RPi GPIO" deviceId="rpi-1"
+                  active={simState.gpio4High} isTargeted={command?.deviceId === "rpi-1"}
+                  isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "rpi-1"}
+                  value={simState.gpio4High ? "HIGH" : "LOW"}
+                  valueColor={simState.gpio4High ? "text-primary" : "text-muted-foreground"}
+                  sub="GPIO4 pin" />
+              </div>
 
-            {/* Audit Trail */}
-            <CinematicSection variant="audit">
-            <Card className="border-border bg-card">
-              <CardHeader className="border-b border-border/50 py-3 px-4 flex flex-row items-center">
-                <CardTitle className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Database className="h-3.5 w-3.5" /> Audit Trail
-                  {localEvents.length > 0 && (
-                    <span className="text-[10px] bg-secondary px-1.5 py-0.5 rounded font-mono text-muted-foreground">
-                      {localEvents.length} events
-                    </span>
-                  )}
-                </CardTitle>
-                <div className="flex gap-2 ml-auto">
-                  <Button variant="outline" size="sm" onClick={copyAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
-                    <Copy className="h-3 w-3" />{copiedAudit ? "Copied!" : "Copy"}
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={exportAudit} className="h-7 text-[10px] font-mono border-border/60 gap-1" disabled={localEvents.length === 0}>
-                    <Download className="h-3 w-3" /> Export
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleShareAudit}
-                    className="h-7 text-[10px] font-mono border-primary/30 text-primary/70 hover:text-primary hover:bg-primary/10 gap-1"
-                    disabled={localEvents.length === 0}
-                  >
-                    <Share2 className="h-3 w-3" /> Share
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0 max-h-[400px] overflow-y-auto">
-                {localEvents.length === 0 ? (
-                  <div className="p-10 text-center text-xs font-mono text-muted-foreground/35 italic">
-                    No events recorded yet. Run a command to begin.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-border/25">
-                    {localEvents.map((evt) => (
-                      <AuditEventRow
-                        key={evt.id}
-                        evt={evt}
-                        expanded={expandedEvt === evt.id}
-                        onToggle={() => setExpandedEvt(expandedEvt === evt.id ? null : evt.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-            </CinematicSection>{/* end audit zone */}
+              {/* NETWORK NODES */}
+              <div className="space-y-3">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                  Network Nodes
+                </h4>
+                <SimCard icon={<Wifi className="h-4 w-4" />} name="ESP32 Node" deviceId="esp32-node-1"
+                  active={simState.esp32Connected} isTargeted={command?.deviceId === "esp32-node-1"}
+                  isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "esp32-node-1"}
+                  value={simState.esp32Connected ? "Connected" : "Offline"}
+                  valueColor={simState.esp32Connected ? "text-primary" : "text-destructive"}
+                  sub="network status" />
+              </div>
 
-            {/* Share Audit Dialog */}
-            <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-              <DialogContent className="bg-card border-border/60 text-foreground max-w-md">
-                <DialogHeader>
-                  <DialogTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Share2 className="h-4 w-4" /> Share Audit Trail
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-2">
-                  {shareLoading && (
-                    <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
-                      <span className="h-4 w-4 rounded-full border-2 border-primary/30 border-t-primary animate-spin shrink-0" />
-                      Generating secure share link…
-                    </div>
-                  )}
-                  {shareError && (
-                    <div className="flex items-start gap-2 text-xs font-mono text-red-400">
-                      <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                      {shareError}
-                    </div>
-                  )}
-                  {shareLink && (
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-2 text-xs font-mono text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                        Read-only link generated. Anyone with this link can view the audit trail.
-                      </div>
-                      <div className="rounded border border-border/50 bg-background/60 p-3 space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Link className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
-                          <span className="text-[10px] font-mono text-muted-foreground/70 break-all leading-relaxed flex-1">
-                            {shareLink}
-                          </span>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={copyShareLink}
-                          className="w-full h-7 text-[10px] font-mono border-border/60 gap-1.5"
-                        >
-                          <Copy className="h-3 w-3" />
-                          {copiedShareLink ? "Copied!" : "Copy Link"}
-                        </Button>
-                      </div>
-                      {shareExpiry && (
-                        <p className="text-[10px] font-mono text-muted-foreground/40 flex items-center gap-1.5">
-                          <Clock className="h-3 w-3" />
-                          Expires: {shareExpiry}
-                        </p>
+              {/* SECURITY DEVICES */}
+              <div className="space-y-3">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                  Security Devices
+                </h4>
+                <SimCard icon={<Camera className="h-4 w-4" />} name="Security Cam" deviceId="cam-pantilt-1"
+                  active={simState.cameraMode !== "idle"} isTargeted={command?.deviceId === "cam-pantilt-1"}
+                  isApproved={isApproved} isBlocked={isBlocked && command?.deviceId === "cam-pantilt-1"}
+                  value={simState.cameraMode}
+                  valueColor={
+                    simState.cameraMode === "scan" ? "text-primary" :
+                    simState.cameraMode === "blocked" ? "text-destructive" :
+                    "text-muted-foreground"
+                  }
+                  sub="pan-tilt mode" />
+              </div>
+
+            </div>
+          </div>
+        </section>
+      </CinematicSection>
+
+      {/* ── ZONE 5: HARDWARE ADAPTER + IMMUTABLE LEDGER ─────────────────── */}
+      <CinematicSection variant="audit">
+        <section className="py-12 md:py-16 border-t border-border/40">
+          <div className="max-w-[1440px] mx-auto px-6 md:px-8">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-14 items-start">
+
+              {/* Hardware Adapter — 5/12 */}
+              <div className="xl:col-span-5">
+                <HardwareConnectionPanel simState={simState} onAuditEvent={handleHardwareAuditEvent} />
+              </div>
+
+              {/* Immutable Ledger — 7/12 */}
+              <div className="xl:col-span-7">
+                <div className="border border-border bg-card shadow-sm">
+
+                  {/* Ledger header */}
+                  <div className="border-b border-border/60 px-5 py-4 flex items-center justify-between bg-secondary/30">
+                    <div className="flex items-center gap-2.5">
+                      <FileText className="h-4 w-4 text-muted-foreground/55" strokeWidth={1.5} />
+                      <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                        Immutable Record
+                      </span>
+                      {localEvents.length > 0 && (
+                        <span className="text-[9px] bg-secondary border border-border/40 px-1.5 py-0.5 font-mono text-muted-foreground/45">
+                          {localEvents.length} events
+                        </span>
                       )}
-                      <div className="border-t border-border/30 pt-3">
-                        <p className="text-[10px] font-mono text-muted-foreground/40 leading-relaxed">
-                          This link captures a snapshot of the current audit trail. New events will not appear in the shared view. The link expires after 24 hours.
-                        </p>
-                      </div>
                     </div>
-                  )}
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="sm" onClick={copyAudit}
+                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/40 hover:text-foreground"
+                        disabled={localEvents.length === 0}>
+                        <Copy className="h-2.5 w-2.5" />{copiedAudit ? "Copied" : "Copy"}
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={exportAudit}
+                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/40 hover:text-foreground"
+                        disabled={localEvents.length === 0}>
+                        <Download className="h-2.5 w-2.5" /> Export
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={handleShareAudit}
+                        className="h-6 text-[10px] font-mono gap-1 text-primary/45 hover:text-primary"
+                        disabled={localEvents.length === 0}>
+                        <Share2 className="h-2.5 w-2.5" /> Share
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Ledger entries */}
+                  <div className="max-h-[480px] overflow-y-auto">
+                    {localEvents.length === 0 ? (
+                      <div className="py-16 text-center text-[11px] font-mono text-muted-foreground/22 italic">
+                        No records yet. Submit a command to begin.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-border/20">
+                        {localEvents.map((evt) => (
+                          <AuditEventRow
+                            key={evt.id}
+                            evt={evt}
+                            expanded={expandedEvt === evt.id}
+                            onToggle={() => setExpandedEvt(expandedEvt === evt.id ? null : evt.id)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </DialogContent>
-            </Dialog>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      </CinematicSection>
+
+      {/* ── FOOTER ───────────────────────────────────────────────────────── */}
+      <footer className="border-t"
+        style={{ backgroundColor: theme === "dark" ? "#080D0B" : "#1C1C2E", borderColor: theme === "dark" ? "rgba(0,196,180,0.12)" : "rgba(255,255,255,0.08)" }}>
+        <div className="max-w-[1440px] mx-auto px-6 md:px-8 py-3 flex items-center justify-between gap-4 flex-wrap">
+          <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/22 tracking-wider uppercase">
+            SceptreSpan · Governed AI Command Bridge · Simulator-first · Hardware-gated · Audit-secured
+          </span>
+          <div className="flex items-center gap-6 text-[10px] font-mono uppercase tracking-widest">
+            <span className="text-[#FAFAF8]/35">Commands: {metrics.totalCommands}</span>
+            <span className="text-[#FAFAF8]/15">·</span>
+            <span className="text-emerald-400/45">Approved: {metrics.approvedCount}</span>
+            <span className="text-[#FAFAF8]/15">·</span>
+            <span className="text-red-400/45">Blocked: {metrics.blockedCount}</span>
+            <span className="text-[#FAFAF8]/15">·</span>
+            <span className="text-[#FAFAF8]/25">T={metrics.currentLogicalTime}</span>
           </div>
         </div>
+      </footer>
 
-        {/* Footer */}
-        <footer className="border-t border-border/40 pt-4 text-center">
-          <p className="text-[10px] font-mono text-muted-foreground/35 tracking-wide">
-            SceptreSpan · Governed AI command bridge · Simulator-first · Audit-secured · Hardware-gated
-          </p>
-        </footer>
-      </div>
-    </div>
-  );
-}
+      {/* Share Audit Dialog ── */}
+      <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+        <DialogContent className="bg-card border-border/60 text-foreground max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <Share2 className="h-4 w-4" /> Share Audit Trail
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            {shareLoading && (
+              <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
+                <span className="h-4 w-4 rounded-full border-2 border-primary/30 border-t-primary animate-spin shrink-0" />
+                Generating secure share link…
+              </div>
+            )}
+            {shareError && (
+              <div className="flex items-start gap-2 text-xs font-mono text-destructive">
+                <XCircle className="h-4 w-4 shrink-0 mt-0.5" /> {shareError}
+              </div>
+            )}
+            {shareLink && (
+              <div className="space-y-3">
+                <div className="flex items-start gap-2 text-xs font-mono text-primary">
+                  <CheckCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  Read-only link generated. Anyone with this link can view the audit trail.
+                </div>
+                <div className="border border-border/50 bg-background/60 p-3 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Link className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+                    <span className="text-[10px] font-mono text-muted-foreground/70 break-all leading-relaxed flex-1">
+                      {shareLink}
+                    </span>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={copyShareLink}
+                    className="w-full h-7 text-[10px] font-mono border-border/60 gap-1.5">
+                    <Copy className="h-3 w-3" />
+                    {copiedShareLink ? "Copied!" : "Copy Link"}
+                  </Button>
+                </div>
+                {shareExpiry && (
+                  <p className="text-[10px] font-mono text-muted-foreground/40 flex items-center gap-1.5">
+                    <Clock className="h-3 w-3" /> Expires: {shareExpiry}
+                  </p>
+                )}
+                <div className="border-t border-border/30 pt-3">
+                  <p className="text-[10px] font-mono text-muted-foreground/40 leading-relaxed">
+                    This link captures a snapshot of the current audit trail. New events will not appear in the shared view. The link expires after 24 hours.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
-// ─── MetricsStrip ─────────────────────────────────────────────────────────────
-
-interface MetricsProps {
-  metrics: {
-    totalCommands: number;
-    approvedCount: number;
-    blockedCount: number;
-    reviewCount: number;
-    fallbackCount: number;
-    currentLogicalTime: number;
-  };
-  parserMode: string;
-}
-
-function MetricsStrip({ metrics }: MetricsProps) {
-  const items = [
-    { label: "Commands", value: metrics.totalCommands, color: "text-foreground" },
-    { label: "Approved", value: metrics.approvedCount, color: "text-emerald-700 dark:text-emerald-400" },
-    { label: "Blocked", value: metrics.blockedCount, color: "text-red-600 dark:text-red-400" },
-    { label: "Review", value: metrics.reviewCount, color: "text-amber-600 dark:text-amber-400" },
-    { label: "Fallbacks", value: metrics.fallbackCount, color: "text-violet-600 dark:text-violet-400" },
-    { label: "Logical T", value: `T=${metrics.currentLogicalTime}`, color: "text-sky-600 dark:text-sky-400" },
-  ];
-
-  return (
-    <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
-      {items.map((item) => (
-        <div key={item.label} className="rounded-lg border border-border/40 bg-card/60 px-3 py-2.5 flex flex-col gap-0.5">
-          <div className={`text-lg font-mono font-bold leading-none ${item.color}`}>{item.value}</div>
-          <div className="text-[10px] font-mono text-muted-foreground/55 uppercase tracking-wider">{item.label}</div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -913,9 +939,9 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="border-border/60 gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground shrink-0">
+        <button className="h-8 px-3 flex items-center gap-1.5 border border-white/15 text-[#FAFAF8]/50 hover:text-[#FAFAF8] hover:bg-white/10 transition-colors text-[11px] font-mono">
           <Settings className="h-3.5 w-3.5" /> Settings
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent className="bg-card border-border/60 text-foreground max-w-md">
         <DialogHeader>
@@ -928,71 +954,53 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
           {/* Parser mode */}
           <div className="space-y-2">
             <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Parser Mode</p>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {(["auto", "mock"] as ParserPref[]).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => onParserPrefChange(mode)}
-                  className={`flex-1 py-2 px-3 rounded border font-mono text-xs transition-colors ${
+                  className={`text-xs font-mono border px-3 py-2 transition-colors ${
                     parserPref === mode
                       ? "bg-primary/15 border-primary/40 text-primary"
-                      : "bg-background/60 border-border/40 text-muted-foreground hover:text-foreground hover:border-border"
+                      : "border-border/50 text-muted-foreground hover:bg-secondary"
                   }`}
                 >
-                  {mode === "auto" ? "Auto (Gemini if available)" : "Force Mock Parser"}
+                  {mode === "auto" ? "Auto (use Gemini if available)" : "Mock (always use mock parser)"}
                 </button>
               ))}
             </div>
-            <p className="text-[10px] font-mono text-muted-foreground/55">
-              Auto uses Gemini when GEMINI_API_KEY is set, otherwise falls back to mock. Force Mock always uses the deterministic parser.
-            </p>
           </div>
 
           {/* Persistence */}
-          <div className="space-y-1.5 border-t border-border/30 pt-4">
+          <div className="space-y-1.5">
             <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Persistence</p>
-            <div className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-sky-400" />
-              <span className="text-xs font-mono text-sky-600 dark:text-sky-300">{persistenceMode}</span>
+            <div className="flex items-center gap-2 text-xs font-mono">
+              <Server className="h-3.5 w-3.5 text-muted-foreground/50" />
+              <span className="text-muted-foreground/70">
+                {persistenceMode === "database" ? "PostgreSQL Database" :
+                 persistenceMode === "server-session" ? "Server Session (in-memory)" :
+                 "Local (client-side)"}
+              </span>
             </div>
-            <p className="text-[10px] font-mono text-muted-foreground/55">
-              Session state and audit events are stored server-side per browser session cookie. Data is lost when the server restarts. A database upgrade would enable durable persistence.
+            {sessionMeta && (
+              <div className="text-[10px] font-mono text-muted-foreground/40 pl-5">
+                {sessionMeta.totalCommands} commands this session · T={sessionMeta.currentLogicalTime}
+              </div>
+            )}
+          </div>
+
+          {/* Architecture note */}
+          <div className="border border-border/40 bg-secondary/30 p-3 space-y-1.5">
+            <p className="text-[10px] font-mono font-semibold text-muted-foreground/60 uppercase tracking-wider">
+              Architecture
+            </p>
+            <p className="text-[10px] font-mono text-muted-foreground/50 leading-relaxed">
+              Physical execution is permanently gated by governance, simulation, and operator authority. All commands pass through the digital twin before any hardware adapter pathway opens.
             </p>
           </div>
 
-          {/* Session info */}
-          {sessionMeta && (
-            <div className="space-y-2 border-t border-border/30 pt-4">
-              <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Session</p>
-              <div className="rounded border border-border/30 bg-background/40 p-3 font-mono text-[10px] space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">ID</span>
-                  <span className="text-foreground/70">{sessionMeta.sessionId.slice(0, 16)}…</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Created</span>
-                  <span className="text-foreground/70">{new Date(sessionMeta.createdAt).toLocaleTimeString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Commands</span>
-                  <span className="text-foreground/70">{sessionMeta.totalCommands}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Safety note */}
-          <div className="border-t border-border/30 pt-4 space-y-1">
-            <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Safety</p>
-            <div className="flex items-start gap-1.5">
-              <XCircle className="h-3.5 w-3.5 text-red-400/70 mt-0.5 shrink-0" />
-              <p className="text-[10px] font-mono text-muted-foreground/55">
-                Physical execution is permanently gated by governance, simulation, and operator authority. All commands pass through the digital twin before any adapter pathway opens.
-              </p>
-            </div>
-          </div>
-
-          <Button variant="outline" size="sm" onClick={onClearSession} className="w-full border-red-500/20 text-red-500/70 hover:text-red-500 hover:bg-red-500/10 gap-1.5 font-mono text-xs">
+          <Button variant="outline" size="sm" onClick={onClearSession}
+            className="w-full border-destructive/20 text-destructive/60 hover:text-destructive hover:bg-destructive/10 gap-1.5 font-mono text-xs">
             <Trash2 className="h-3.5 w-3.5" /> Clear Current Session
           </Button>
         </div>
@@ -1028,21 +1036,19 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <span className={`text-[9px] font-mono font-bold uppercase ${color}`}>{evt.eventType}</span>
-            <span className="text-[9px] font-mono text-muted-foreground/40 flex items-center gap-1">
+            <span className="text-[9px] font-mono text-muted-foreground/35 flex items-center gap-1">
               <Clock className="h-2.5 w-2.5" />{new Date(evt.timestamp).toLocaleTimeString()}
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/30 ml-auto">T={evt.logicalTime}</span>
+            <span className="text-[9px] font-mono text-muted-foreground/25 ml-auto">T={evt.logicalTime}</span>
           </div>
-          <div className={`text-[11px] font-mono truncate ${color} opacity-80`}>{evt.summary}</div>
+          <div className={`text-[11px] font-mono truncate ${color} opacity-75`}>{evt.summary}</div>
         </div>
         {hasDetails && (
-          <div className="shrink-0 text-muted-foreground/40 mt-0.5">
+          <div className="shrink-0 text-muted-foreground/30 mt-0.5">
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </div>
         )}
       </button>
-
-      {/* Expandable details */}
       <AnimatePresence>
         {expanded && hasDetails && (
           <motion.div
@@ -1052,7 +1058,7 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
             transition={{ duration: 0.18 }}
             className="overflow-hidden"
           >
-            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/60 bg-secondary/30">
+            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/55 bg-secondary/30">
               {JSON.stringify(evt.details, null, 2)}
             </pre>
           </motion.div>
@@ -1085,31 +1091,34 @@ function SimCard({ icon, name, deviceId, active, isTargeted, isApproved, isBlock
     <motion.div
       animate={
         didUpdate
-          ? { scale: [1, 1.04, 1], borderColor: ["rgba(99,102,241,0.25)", "rgba(99,102,241,0.6)", "rgba(99,102,241,0.25)"] }
+          ? { scale: [1, 1.03, 1], borderColor: ["rgba(99,102,241,0.2)", "rgba(99,102,241,0.5)", "rgba(99,102,241,0.2)"] }
           : wasBlocked
             ? { borderColor: "rgba(239,68,68,0.35)" }
-            : { borderColor: "rgba(255,255,255,0.08)" }
+            : { borderColor: "rgba(255,255,255,0.06)" }
       }
-      transition={{ duration: 0.55 }}
-      className={`rounded-lg border p-3 flex flex-col gap-2 bg-background/40 relative overflow-hidden ${
+      transition={{ duration: 0.5 }}
+      className={`border p-3 flex flex-col gap-2 bg-background/40 relative overflow-hidden ${
         wasBlocked ? "border-red-500/25 bg-red-500/5" : "border-border/40"
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className={active && !wasBlocked ? "text-primary/70" : "text-muted-foreground/35"}>{icon}</span>
+        <span className={active && !wasBlocked ? "text-primary/65" : "text-muted-foreground/30"}>{icon}</span>
         <div className={`h-1.5 w-1.5 rounded-full ${
-          wasBlocked ? "bg-red-500" : didUpdate ? "bg-primary animate-pulse" : active ? "bg-emerald-700 dark:bg-emerald-500" : "bg-muted-foreground/25"
+          wasBlocked ? "bg-red-500" :
+          didUpdate ? "bg-primary animate-pulse" :
+          active ? "bg-emerald-600 dark:bg-emerald-500" :
+          "bg-muted-foreground/20"
         }`} />
       </div>
       <div>
         <div className="text-[10px] font-mono font-semibold text-foreground/80 leading-tight">{name}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/35">{deviceId}</div>
+        <div className="text-[9px] font-mono text-muted-foreground/30">{deviceId}</div>
       </div>
       <div>
         <div className={`text-sm font-mono font-bold ${valueColor}`}>{value}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/40">{sub}</div>
+        <div className="text-[9px] font-mono text-muted-foreground/35">{sub}</div>
       </div>
-      {wasBlocked && <XCircle className="absolute top-1.5 right-1.5 h-3 w-3 text-red-400/60" />}
+      {wasBlocked && <XCircle className="absolute top-1.5 right-1.5 h-3 w-3 text-red-400/55" />}
     </motion.div>
   );
 }
