@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&display=swap');
+
+.font-editorial-b2 {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.font-mono-b2 {
+  font-family: 'Space Mono', monospace;
+}
+
+.font-body-b2 {
+  font-family: 'Inter', sans-serif;
+}
+
+.bg-cinematic-light-b2 {
+  background: linear-gradient(to bottom, #F6F3EE 0%, rgba(246, 243, 238, 0.85) 30%, rgba(246, 243, 238, 0.85) 70%, #F6F3EE 100%);
+}
+
+.bg-cinematic-light-b2-alt {
+  background: linear-gradient(to bottom, #FDFCFA 0%, rgba(253, 252, 250, 0.85) 30%, rgba(253, 252, 250, 0.85) 70%, #FDFCFA 100%);
+}
+
+.bg-cinematic-dark-b2 {
+  background: linear-gradient(to bottom, #0A0F0D 0%, rgba(10, 15, 13, 0.8) 30%, rgba(10, 15, 13, 0.8) 70%, #0A0F0D 100%);
+}
+
+.bg-cinematic-dark-b2-alt {
+  background: linear-gradient(to bottom, #0D1410 0%, rgba(13, 20, 16, 0.8) 30%, rgba(13, 20, 16, 0.8) 70%, #0D1410 100%);
+}
+
+.editorial-border-b2-light {
+  border: 1px solid #DDD8CF;
+}
+
+.editorial-border-b2-dark {
+  border: 1px solid rgba(0, 196, 180, 0.10);
+}

@@ -6,5 +6,7 @@ export const modules: ModuleMap = {
   "./components/mockups/sceptrespan-c/Dark.tsx": () => import("../components/mockups/sceptrespan-c/Dark.tsx"),
   "./components/mockups/sceptrespan-c/Light.tsx": () => import("../components/mockups/sceptrespan-c/Light.tsx"),
   "./components/mockups/sceptrespan-a/Dark.tsx": () => import("../components/mockups/sceptrespan-a/Dark.tsx"),
-  "./components/mockups/sceptrespan-a/Light.tsx": () => import("../components/mockups/sceptrespan-a/Light.tsx")
+  "./components/mockups/sceptrespan-a/Light.tsx": () => import("../components/mockups/sceptrespan-a/Light.tsx"),
+  "./components/mockups/sceptrespan-b2/Dark.tsx": () => import("../components/mockups/sceptrespan-b2/Dark.tsx"),
+  "./components/mockups/sceptrespan-b2/Light.tsx": () => import("../components/mockups/sceptrespan-b2/Light.tsx")
 };
