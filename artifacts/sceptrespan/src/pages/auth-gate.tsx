@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 
 interface Props {
   onLogin: () => void;
+  onGuest?: () => void;
   isLoading?: boolean;
 }
 
@@ -50,7 +51,7 @@ const CARD_VARIANTS = {
   }),
 };
 
-export default function AuthGate({ onLogin, isLoading }: Props) {
+export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -143,6 +144,14 @@ export default function AuthGate({ onLogin, isLoading }: Props) {
               "Enter Secure Workspace"
             )}
           </Button>
+          {onGuest && (
+            <button
+              onClick={onGuest}
+              className="text-muted-foreground/60 hover:text-foreground text-xs font-mono tracking-wide underline underline-offset-4 transition-colors"
+            >
+              Continue as Guest
+            </button>
+          )}
           <p className="text-muted-foreground/50 text-xs font-mono tracking-wide">
             Secure account access · Operator-scoped workspace
           </p>

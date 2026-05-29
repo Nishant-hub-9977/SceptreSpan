@@ -60,6 +60,7 @@ import { LiveIntentPreview } from "@/components/live-intent-preview";
 import { DeviceTopologyGraph } from "@/components/device-topology-graph";
 import { HardwareConnectionPanel } from "@/components/hardware-connection-panel";
 import { CinematicSection } from "@/components/cinematic-section";
+import { useGuestMode } from "@/lib/guest-mode";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -143,6 +144,7 @@ function getActiveStageIndex(isPending: boolean, latestRun: RunData | null): num
 
 export default function Home() {
   const { user, logout } = useAuth();
+  const { isGuest, exitGuestMode } = useGuestMode();
   const { theme, toggleTheme } = useTheme();
   const [commandText, setCommandText] = useState("");
   const [latestRun, setLatestRun] = useState<RunData | null>(null);
@@ -341,19 +343,25 @@ export default function Home() {
 
           {/* Controls */}
           <div className="flex items-center gap-2.5">
-            {user && (
+            {(user || isGuest) && (
               <div className="flex items-center gap-2 border border-white/15 px-2.5 py-1.5 bg-white/5">
-                <div className="h-5 w-5 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[9px] font-bold text-emerald-400 uppercase">
-                  {(user.firstName?.[0] || user.email?.[0] || "O")}
+                <div className={`h-5 w-5 rounded-full border flex items-center justify-center text-[9px] font-bold uppercase ${
+                  isGuest
+                    ? "bg-amber-500/20 border-amber-500/30 text-amber-400"
+                    : "bg-emerald-500/20 border-emerald-500/30 text-emerald-400"
+                }`}>
+                  {isGuest ? "G" : (user?.firstName?.[0] || user?.email?.[0] || "O")}
                 </div>
                 <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/50 max-w-[100px] truncate">
-                  {user.firstName
-                    ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
-                    : user.email?.split("@")[0] ?? "Operator"}
+                  {isGuest
+                    ? "Guest Operator"
+                    : user?.firstName
+                      ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
+                      : user?.email?.split("@")[0] ?? "Operator"}
                 </span>
                 <button
-                  onClick={logout}
-                  title="Log out"
+                  onClick={isGuest ? exitGuestMode : logout}
+                  title={isGuest ? "Exit guest mode" : "Log out"}
                   className="text-[#FAFAF8]/30 hover:text-red-400 transition-colors ml-0.5"
                 >
                   <LogOut className="h-3 w-3" />
@@ -378,6 +386,24 @@ export default function Home() {
           </div>
         </div>
       </header>
+
+      {/* ── GUEST MODE BANNER ────────────────────────────────────────────── */}
+      {isGuest && (
+        <div className="bg-amber-500/10 border-b border-amber-500/25 px-6 py-2 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-px">GUEST</span>
+            <span className="text-[11px] font-mono text-amber-700 dark:text-amber-400/80">
+              Guest session — all commands processed with full governance, but session data is not persisted between visits.
+            </span>
+          </div>
+          <button
+            onClick={exitGuestMode}
+            className="text-[10px] font-mono text-amber-600/70 dark:text-amber-400/60 hover:text-amber-700 dark:hover:text-amber-300 underline underline-offset-2 transition-colors shrink-0"
+          >
+            Sign in
+          </button>
+        </div>
+      )}
 
       {/* ── ZONE 2: GOVERNANCE PROTOCOL RAIL ────────────────────────────── */}
       <div className="relative border-b border-border/50 overflow-hidden bg-secondary/20">

@@ -49,6 +49,8 @@ async function refreshIfExpired(
   }
 }
 
+const GUEST_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function authMiddleware(
   req: Request,
   res: Response,
@@ -59,25 +61,32 @@ export async function authMiddleware(
   } as Request["isAuthenticated"];
 
   const sid = getSessionId(req);
-  if (!sid) {
-    next();
-    return;
+  if (sid) {
+    const session = await getSession(sid);
+    if (session?.user?.id) {
+      const refreshed = await refreshIfExpired(sid, session);
+      if (refreshed) {
+        req.user = refreshed.user;
+        next();
+        return;
+      }
+      await clearSession(res, sid);
+    } else if (session) {
+      await clearSession(res, sid);
+    }
   }
 
-  const session = await getSession(sid);
-  if (!session?.user?.id) {
-    await clearSession(res, sid);
-    next();
-    return;
+  // Guest mode: allow access via a browser-generated guest UUID cookie
+  const guestId = req.cookies?.["ss-guest-id"];
+  if (guestId && typeof guestId === "string" && GUEST_ID_RE.test(guestId)) {
+    req.user = {
+      id: `guest-${guestId}`,
+      email: null,
+      firstName: "Guest",
+      lastName: "Operator",
+      profileImageUrl: null,
+    };
   }
 
-  const refreshed = await refreshIfExpired(sid, session);
-  if (!refreshed) {
-    await clearSession(res, sid);
-    next();
-    return;
-  }
-
-  req.user = refreshed.user;
   next();
 }

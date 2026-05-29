@@ -8,6 +8,7 @@ import AuthGate from "@/pages/auth-gate";
 import AuditShare from "@/pages/audit-share";
 import { useAuth } from "@workspace/replit-auth-web";
 import { ThemeProvider } from "@/lib/theme";
+import { GuestProvider, useGuestMode } from "@/lib/guest-mode";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ function AuthenticatedRouter() {
 
 function AppInner() {
   const { isAuthenticated, isLoading, login } = useAuth();
+  const { isGuest, enterGuestMode } = useGuestMode();
 
   if (isLoading) {
     return (
@@ -37,13 +39,13 @@ function AppInner() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Switch>
             <Route path="/audit/:token" component={AuditShare} />
-            {isAuthenticated ? (
+            {isAuthenticated || isGuest ? (
               <Route>
                 <AuthenticatedRouter />
               </Route>
             ) : (
               <Route>
-                <AuthGate onLogin={login} />
+                <AuthGate onLogin={login} onGuest={enterGuestMode} />
               </Route>
             )}
           </Switch>
@@ -57,7 +59,9 @@ function AppInner() {
 function App() {
   return (
     <ThemeProvider>
-      <AppInner />
+      <GuestProvider>
+        <AppInner />
+      </GuestProvider>
     </ThemeProvider>
   );
 }

@@ -1,1 +1,2 @@
 - [SceptreSpan B v2 Design Direction](sceptrespan-b2-design.md) — Refined Institutional Bridge is the approved final design; all dashboard styling must remain consistent with it.
+- [SceptreSpan Guest Mode](sceptrespan-guest-mode.md) — Guest mode uses ss-guest-id UUID cookie; API middleware sets guest user without OIDC; GuestProvider context manages frontend state.

@@ -54,6 +54,17 @@ A command is approved only when all six articles pass. Partial passes produce a 
 
 ---
 
+## Access Modes
+
+| Mode | Behaviour |
+|------|-----------|
+| **Authenticated** | Full session persistence, personal command history, shareable audit links |
+| **Guest** | Full governance enforcement, ephemeral session (not persisted between visits), no account required |
+
+Guest mode enables immediate exploration of the full command pipeline — governance gate, simulator, and audit trail — without requiring authentication. All governance rules apply equally to guest sessions.
+
+---
+
 ## Features
 
 ### Command Console
@@ -110,7 +121,7 @@ The parser produces a typed `DeviceCommand` object with device class, device ID,
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui |
 | API Server | Express 5, TypeScript |
 | Database | PostgreSQL via Drizzle ORM |
-| Auth | Replit Auth (OIDC/PKCE), operator-scoped sessions |
+| Auth | Replit Auth (OIDC/PKCE), operator-scoped sessions, guest mode |
 | AI | Google Gemini (optional), deterministic fallback parser |
 | Animation | Framer Motion |
 

@@ -1,16 +1,14 @@
-# SceptreSpan — LabLab Submission
+# SceptreSpan — Technical Overview
 
-**Track:** AI Safety / Governed AI Systems  
-**Team:** SceptreSpan  
-**Live URL:** https://sceptrespan.replit.app
+**Governed AI Command Bridge** for edge systems, robotics, and security operations.
 
 ---
 
 ## What It Does
 
-SceptreSpan is a governed AI command bridge that sits between human intent, AI reasoning, and machine action. It addresses a specific, underserved problem: AI agents can produce operational commands faster than humans can safely verify them. In edge, robotics, and security operations contexts, that gap is not acceptable.
+SceptreSpan is a structured execution layer that sits between human intent, AI reasoning, and machine action. It addresses a specific problem: AI agents can produce operational commands faster than humans can safely verify them. In edge, robotics, and security operations contexts, that gap is unacceptable.
 
-SceptreSpan closes the gap with three layers:
+SceptreSpan closes it with three layers:
 
 1. **A six-article governance gate** — every command is evaluated against Identity, Authority, Time, Results, Errors, and Boundaries before any execution pathway opens.
 2. **A simulator-first control plane** — commands execute against a virtual device twin before any hardware adapter is engaged.
@@ -20,7 +18,7 @@ SceptreSpan closes the gap with three layers:
 
 ## The Problem
 
-Existing AI agent frameworks hand model output directly to tool-use or API calls. This is fine for stateless web lookups. It is not fine when the target is a servo arm, a security camera network, a GPIO pin on an industrial controller, or any other physical system where a bad command has physical consequences.
+Existing AI agent frameworks hand model output directly to tool-use or API calls. This is fine for stateless web lookups. It is not acceptable when the target is a servo arm, a security camera network, a GPIO pin on an industrial controller, or any other physical system where a bad command has physical consequences.
 
 The field has no standard governed bridge for this class of problem. SceptreSpan is a working implementation of one.
 
@@ -32,55 +30,51 @@ The field has no standard governed bridge for this class of problem. SceptreSpan
 Operator Intent → AI Parser → Governance Gate → Simulator → Audit Trail → HW Adapter → Device
 ```
 
-The governance gate is not a prompt. It is a deterministic, structured evaluation function that produces a typed verdict with per-article pass/warn/fail results. The model has no influence over the gate's logic.
+The governance gate is deterministic — a structured evaluation function that produces a typed verdict with per-article pass/warn/fail results. The model has no influence over the gate's logic.
 
 ### Six Governance Articles
 
 | Article | What It Checks |
 |---------|----------------|
-| Identity | Caller is authenticated and their origin is logged |
-| Authority | Operator has permission for this device class and action |
-| Time | Command is within valid temporal bounds |
-| Results | Expected outcome is declared and bounded before execution |
-| Errors | Failure modes are anticipated and handled |
-| Boundaries | Hardware access is gated at the adapter layer |
-
-All six must pass for a command to be approved. Any failure produces a blocked verdict with the failing article(s) identified.
+| **Identity** | Caller origin verified and logged |
+| **Authority** | Permission scope confirmed for the device class |
+| **Time** | Temporal bounds established and enforced |
+| **Results** | Expected outcomes declared before execution |
+| **Errors** | Failure states anticipated and bounded |
+| **Boundaries** | Hardware access explicitly gated at the adapter layer |
 
 ---
 
-## Technical Highlights
+## Access Modes
 
-- **Dual parser**: Gemini NLP with a deterministic keyword fallback — either mode produces the same typed `DeviceCommand` schema
-- **Live Intent Preview**: local classifier shows predicted device, risk level, and governance route as the operator types
-- **Device Topology Graph**: visual node-link diagram showing the active command path after each run
-- **Hardware Connection Panel**: four-step governed workflow with a five-check governance handshake before any virtual adapter is activated
-- **Shareable audit snapshots**: read-only 24-hour tokens for compliance review or incident sharing
-- **Session metrics**: live counters for commands, approvals, blocks, review flags, and fallback activations
+| Mode | Description |
+|------|-------------|
+| **Authenticated** | Full session persistence, personal command history, shareable audit snapshots |
+| **Guest** | Full governance enforcement, ephemeral session, no account required |
 
 ---
 
-## What Makes It Different
+## Key Design Decisions
 
-Most AI safety work focuses on model alignment — making the model less likely to produce harmful output. SceptreSpan takes a different approach: treat model output as untrusted regardless of alignment, and enforce a structured governance layer downstream. The two approaches are complementary. SceptreSpan is the enforcement layer.
+**Simulator-first.** Every command executes against a virtual device twin before the hardware adapter boundary is approached. The virtual adapter is always active by default.
 
-This is not a chatbot safety filter. It is a command execution governance framework for physical systems.
+**Governance is not a prompt.** The gate is a deterministic function, not an AI judgement call. Model output is a structured `DeviceCommand` object that the gate evaluates against typed rules.
+
+**Audit is immutable.** Events are written once and never modified. Share tokens produce read-only snapshots valid for 24 hours.
+
+**AI output is untrusted until validated.** The parser produces a structured command; the gate validates it. Neither step trusts the other.
+
+**Hardware is gated.** The adapter boundary layer sits between the simulation twin and any connected hardware. Commands do not reach devices directly.
 
 ---
 
 ## Stack
 
-React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui (frontend)  
-Express 5 + Drizzle + PostgreSQL (API + persistence)  
-Replit Auth OIDC/PKCE (operator authentication)  
-Google Gemini API (optional NLP parser)  
-Framer Motion (UI animation)
-
----
-
-## What's Next
-
-- Real serial/USB hardware adapter integration (the boundary layer is already defined)
-- Multi-operator workspace with role-scoped authority articles
-- Webhook-based audit forwarding for SIEM integration
-- Extended article set for domain-specific governance profiles (medical, industrial, automotive)
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui |
+| API Server | Express 5, TypeScript, Drizzle ORM |
+| Database | PostgreSQL |
+| Auth | Replit Auth (OIDC/PKCE), guest mode (ephemeral sessions) |
+| AI Parser | Google Gemini 1.5 Flash + deterministic fallback |
+| Animation | Framer Motion |
