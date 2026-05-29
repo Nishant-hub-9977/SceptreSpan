@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+.ss-bg-hero {
+  background-image: url('/__mockup/images/ss-hero.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.ss-bg-gov {
+  background-image: url('/__mockup/images/ss-governance.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.ss-bg-sim {
+  background-image: url('/__mockup/images/ss-simulator.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.ss-bg-audit {
+  background-image: url('/__mockup/images/ss-audit.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.ss-glass-light {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ss-glass-dark {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

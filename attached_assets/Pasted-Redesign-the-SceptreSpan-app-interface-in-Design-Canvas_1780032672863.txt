@@ -1,0 +1,148 @@
+Redesign the SceptreSpan app interface in Design Canvas only first. Do not apply changes to source code yet. Do not publish. Do not push to GitHub.
+
+I am not asking for a simple background overlay. The current UI feels amateur because everything is trapped in one large frame, all buttons have equal weight, spacing is flat, light mode is washed out, dark mode is generic, and the cinematic backgrounds are being used as faint wallpaper instead of becoming a controlled premium atmosphere.
+
+Create 3 high-fidelity design directions for the SceptreSpan live command interface.
+
+Product identity:
+SceptreSpan is a governed AI command bridge for edge systems, robotics, and security operations. It is not a generic dashboard. It should feel like an institutional command layer where AI intent is parsed, governed, simulated, audited, and only then optionally handed to hardware.
+
+Core product flow:
+Human Intent → AI Parser → Six-Article Governance Gate → Virtual Device Simulator → Immutable Audit Trail → Optional Hardware Adapter.
+
+Six governance articles:
+Identity, Authority, Time, Results, Errors, Boundaries.
+
+Design goal:
+Make the interface feel like a serious, premium, international-grade AI infrastructure console — restrained, cinematic, institutional, and trustworthy. It should not feel like a recently completed school project, template dashboard, hackathon demo, gaming UI, cyberpunk panel, or random SaaS admin page.
+
+Major problems to solve:
+1. Everything is currently visible in one big page/frame.
+2. Command path, badges, simulator cards, hardware connection, console, and audit trail all fight for attention.
+3. Buttons and status chips feel visually noisy.
+4. Background images are too faint in some places and too arbitrary in others.
+5. Light mode feels pale and washed out.
+6. Dark mode feels like a generic black dashboard.
+7. The UI lacks a premium layout system, editorial spacing, and controlled hierarchy.
+
+Required redesign direction:
+Use a layered command-workbench layout, not a single flat frame.
+
+Recommended structure:
+1. Top institutional masthead
+   - SceptreSpan logo/name
+   - short subtitle
+   - governance active badge
+   - user/session/settings grouped quietly on the right
+   - fewer noisy chips at the top
+
+2. Command governance rail
+   - Show the main flow as a premium horizontal command rail or segmented protocol strip:
+     Intent → Parser → Governance → Simulator → Audit → Hardware Adapter
+   - Make it feel like a constitutional execution protocol, not a row of random buttons.
+   - Only one stage should feel active at a time.
+
+3. Primary command workspace
+   - Left/center: command console as the main object.
+   - Right: command interpretation / governance verdict panel.
+   - Use strong spacing, not cramped cards.
+   - The command box should feel serious and deliberate.
+
+4. Simulator and hardware area
+   - Do not show every device card with equal weight.
+   - Use a refined grid with grouped device classes:
+     Sensors, Actuators, Network Nodes, Security Devices.
+   - Use compact cards with better spacing and hierarchy.
+   - Hardware adapter must look gated/locked by default, not like a normal settings section.
+
+5. Audit trail
+   - Make this a final institutional record section.
+   - It should feel like a ledger / evidence trail / decision record.
+   - Use quiet empty state design when no events exist.
+   - Do not make it look like a plain empty table.
+
+6. Metrics
+   - Use a restrained metric strip, not loud boxes.
+   - Metrics should support the workflow, not dominate it.
+
+Cinematic background usage:
+Use the four existing background images as atmospheric section backdrops, not as random card wallpapers.
+
+Background assets:
+- sceptrespan-hero.webp
+- sceptrespan-governance.webp
+- sceptrespan-simulator.webp
+- sceptrespan-audit.webp
+
+Rules for backgrounds:
+- Backgrounds must sit behind major zones, not inside every small card.
+- Do not let backgrounds make text unreadable.
+- Use gradients, masks, and overlays.
+- Avoid visible hard rectangles.
+- Backgrounds should create atmosphere, not noise.
+- Use them more decisively in hero/header and major section transitions.
+- Use them more subtly inside dense functional areas.
+
+Light mode visual target:
+- Premium ivory / graphite / muted green interface.
+- More contrast than current.
+- Avoid washed-out white.
+- Use soft warm surface layers.
+- Cards should have visible structure, borders, and depth.
+- Background should be visible but controlled.
+
+Dark mode visual target:
+- Deep graphite / forest green base.
+- Not pure black everywhere.
+- Use subtle glow, glass borders, and muted mint/amber status accents.
+- Preserve legibility.
+- Avoid generic “black dashboard” feeling.
+
+Style language:
+- Institutional
+- Quiet luxury
+- AI infrastructure
+- Edge systems
+- Command bridge
+- Constitutional governance
+- Audit-secured
+- Simulator-first
+- Serious and calm
+
+Avoid:
+- Generic SaaS dashboard
+- Cyberpunk neon
+- Gaming UI
+- Random glowing boxes
+- Bootstrap admin look
+- Too many visible buttons
+- Too many equal-weight chips
+- Overexposed light mode
+- Flat black dark mode
+- Fake screenshots
+- Text embedded inside images
+- Rebuilding product functionality
+
+Canvas output required:
+Create 3 distinct design mockup directions:
+
+Direction A:
+Premium command-console dashboard with strong hierarchy.
+
+Direction B:
+Editorial institutional command bridge with larger spacing and cinematic panels.
+
+Direction C:
+Dense but refined operator cockpit with collapsible sections and stronger workflow staging.
+
+For each direction, show:
+- Light mode frame
+- Dark mode frame
+- Desktop layout
+- Brief explanation of hierarchy
+- How the four background images are used
+- What changes from the current UI
+
+Do not write code yet.
+Do not apply to the live app yet.
+Wait for my approval after the design directions are shown.

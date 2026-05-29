@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.bg-cinematic-light {
+  background: linear-gradient(to bottom, #F5F3EE 0%, rgba(245, 243, 238, 0.85) 30%, rgba(245, 243, 238, 0.85) 70%, #F5F3EE 100%);
+}
+
+.bg-cinematic-dark {
+  background: linear-gradient(to bottom, #0A0F0D 0%, rgba(10, 15, 13, 0.8) 30%, rgba(10, 15, 13, 0.8) 70%, #0A0F0D 100%);
+}
+
+.editorial-border-light {
+  border: 1px solid #DDD8CF;
+}
+
+.editorial-border-dark {
+  border: 1px solid rgba(0, 196, 180, 0.12);
+}

@@ -1,0 +1,29 @@
+.sceptrespan-c-scanline {
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.05));
+  background-size: 100% 4px;
+}
+
+.sceptrespan-c-dark-scanline {
+  background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+  background-size: 100% 4px;
+}
+
+@keyframes sceptrespan-c-pulse-red {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+@keyframes sceptrespan-c-pulse-red-dark {
+  0% { box-shadow: 0 0 0 0 rgba(220, 20, 60, 0.6); }
+  70% { box-shadow: 0 0 0 15px rgba(220, 20, 60, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 20, 60, 0); }
+}
+
+.animate-pulse-red {
+  animation: sceptrespan-c-pulse-red 2s infinite;
+}
+
+.animate-pulse-red-dark {
+  animation: sceptrespan-c-pulse-red-dark 2s infinite;
+}
