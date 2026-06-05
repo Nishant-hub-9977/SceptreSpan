@@ -25,6 +25,11 @@ export interface NormalizedParseResult {
   explanation: string;
   confidence: number;
   provider: ProviderLabel;
+  // Normalized aliases for consistent consumer access
+  intent: string;
+  device: string;
+  parameters: Record<string, unknown> | null;
+  riskLevel: string;
 }
 
 export function detectAvailableProvider(
@@ -101,6 +106,15 @@ export function normalizeParseResult(
         ? 0.92
         : 0.94;
 
+  const parameters: Record<string, unknown> | null =
+    raw.target || raw.value || raw.durationMs
+      ? {
+          target: raw.target ? String(raw.target) : null,
+          value: raw.value !== undefined && raw.value !== null ? String(raw.value) : null,
+          durationMs: typeof raw.durationMs === "number" ? raw.durationMs : null,
+        }
+      : null;
+
   return {
     deviceType,
     deviceId,
@@ -114,5 +128,10 @@ export function normalizeParseResult(
     explanation,
     confidence,
     provider,
+    // Normalized aliases
+    intent: action,
+    device: deviceId,
+    parameters,
+    riskLevel: safetyLevel,
   };
 }
