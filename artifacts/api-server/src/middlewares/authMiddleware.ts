@@ -82,8 +82,8 @@ export async function authMiddleware(
     req.user = {
       id: `guest-${guestId}`,
       email: null,
-      firstName: "Guest",
-      lastName: "Operator",
+      firstName: "Demo",
+      lastName: "Sandbox",
       profileImageUrl: null,
     };
   }

@@ -21,8 +21,8 @@ router.post("/audit/share", async (req: Request, res: Response) => {
     res.status(403).json({
       ok: false,
       error: {
-        code: "GUEST_NOT_ALLOWED",
-        message: "Guest sessions cannot create shareable links. Sign in to use this feature.",
+        code: "DEMO_NOT_ALLOWED",
+        message: "Demo sandbox sessions cannot create shareable links. Sign in to use this feature.",
       },
     });
     return;

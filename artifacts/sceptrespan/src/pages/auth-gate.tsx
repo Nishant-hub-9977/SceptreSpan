@@ -149,7 +149,7 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
               onClick={onGuest}
               className="text-muted-foreground hover:text-foreground text-xs font-mono tracking-wide underline underline-offset-4 transition-colors"
             >
-              Continue as Guest
+              Continue in Demo Sandbox
             </button>
           )}
           <p className="text-muted-foreground text-xs font-mono tracking-wide">

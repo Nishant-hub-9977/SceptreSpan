@@ -218,8 +218,8 @@ router.post("/auth/guest", async (req: Request, res: Response) => {
     user: {
       id: guestId,
       email: null,
-      firstName: "Guest",
-      lastName: "User",
+      firstName: "Demo",
+      lastName: "Sandbox",
       profileImageUrl: null,
     },
     access_token: "",

@@ -400,7 +400,7 @@ function evaluateGovernance(
       article: "Identity",
       status: "pass",
       reason: userId.startsWith("guest-")
-        ? `Guest operator session [${userId.slice(6, 14)}…] — ephemeral identity, governance enforced`
+        ? `Demo sandbox operator [${userId.slice(6, 14)}…] — ephemeral identity, governance enforced`
         : `Authenticated operator [${userId.slice(0, 8)}…] verified via Replit OIDC — identity confirmed`,
     },
     {

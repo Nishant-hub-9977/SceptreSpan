@@ -322,18 +322,18 @@ export default function Home() {
                     ? "bg-amber-500/20 border-amber-500/30 text-amber-400"
                     : "bg-emerald-500/20 border-emerald-500/30 text-emerald-400"
                 }`}>
-                  {isGuest ? "G" : (user?.firstName?.[0] || user?.email?.[0] || "O")}
+                  {isGuest ? "D" : (user?.firstName?.[0] || user?.email?.[0] || "O")}
                 </div>
                 <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/80 max-w-[100px] truncate">
                   {isGuest
-                    ? "Guest Operator"
+                    ? "Demo Operator"
                     : user?.firstName
                       ? `${user.firstName}${user.lastName ? " " + user.lastName : ""}`
                       : user?.email?.split("@")[0] ?? "Operator"}
                 </span>
                 <button
                   onClick={isGuest ? exitGuestMode : logout}
-                  title={isGuest ? "Exit guest mode" : "Log out"}
+                  title={isGuest ? "Exit demo sandbox" : "Log out"}
                   className="text-[#FAFAF8]/70 hover:text-red-400 transition-colors ml-0.5"
                 >
                   <LogOut className="h-3 w-3" />
@@ -359,20 +359,20 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ── GUEST MODE BANNER ────────────────────────────────────────────── */}
+      {/* ── DEMO SANDBOX BANNER ────────────────────────────────────────────── */}
       {isGuest && (
         <div className="bg-amber-500/10 border-b border-amber-500/25 px-6 py-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-px">GUEST</span>
+            <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-px">DEMO</span>
             <span className="text-[11px] font-mono text-amber-800 dark:text-amber-400">
-              Guest session — all commands processed with full governance, but session data is not persisted between visits.
+              Demo sandbox active — commands are parsed, governed, simulated, and audited for this session. No real hardware execution occurs.
             </span>
           </div>
           <button
             onClick={exitGuestMode}
             className="text-[10px] font-mono text-amber-800 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-300 underline underline-offset-2 transition-colors shrink-0"
           >
-            Sign in
+            Exit sandbox & Sign in
           </button>
         </div>
       )}
