@@ -13,4 +13,5 @@ export const CommandResponseDataParserMode = {
   gemini: "gemini",
   mock: "mock",
   fallback: "fallback",
+  azure: "azure",
 } as const;

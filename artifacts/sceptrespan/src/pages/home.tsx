@@ -111,6 +111,7 @@ const PREF_KEY = "ss_parser_pref";
 
 function parserBadgeClass(mode: string) {
   if (mode === "gemini") return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20";
+  if (mode === "azure") return "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20";
   if (mode === "fallback") return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20";
   return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20";
 }
@@ -458,9 +459,12 @@ export default function Home() {
                     </div>
                     <div className="flex items-center gap-3">
                       <Badge className={`font-mono text-[9px] px-1.5 border ${parserBadgeClass(parserMode)}`}>
-                        {parserMode === "gemini" ? "Gemini" : parserMode === "fallback" ? "Fallback" : "Mock"}
+                        {parserMode === "gemini" ? "Gemini Parser" : parserMode === "azure" ? "Azure AI Parser" : "Mock Parser"}
                         {parserPref === "mock" && <span className="opacity-50 ml-1">(forced)</span>}
                       </Badge>
+                      {parserMode === "mock" && (
+                        <span className="text-[9px] font-mono text-muted-foreground/50">Demo-safe fallback active.</span>
+                      )}
                       {sessionMeta && (
                         <span className="text-[10px] font-mono text-muted-foreground/45">
                           T={metrics.currentLogicalTime}

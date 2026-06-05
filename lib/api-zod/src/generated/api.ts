@@ -244,7 +244,7 @@ export const ParseCommandResponse = zod.object({
       warnCount: zod.number(),
       failCount: zod.number(),
     }),
-    parserMode: zod.enum(["gemini", "mock", "fallback"]),
+    parserMode: zod.enum(["gemini", "mock", "fallback", "azure"]),
     confidence: zod.number(),
     notes: zod.array(zod.string()),
     simulatorState: zod.object({

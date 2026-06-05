@@ -12,4 +12,6 @@ export type SystemStatusParserMode =
 export const SystemStatusParserMode = {
   gemini: "gemini",
   mock: "mock",
+  azure: "azure",
+  fallback: "fallback",
 } as const;
