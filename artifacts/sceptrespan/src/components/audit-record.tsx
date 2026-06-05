@@ -116,30 +116,30 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
             <span className={`text-[9px] font-mono font-bold uppercase ${color}`}>
               {eventTypeLabel(evt.eventType)}
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/50 flex items-center gap-1">
+            <span className="text-[9px] font-mono text-muted-foreground flex items-center gap-1">
               <Clock className="h-2.5 w-2.5" />
               {new Date(evt.timestamp).toLocaleTimeString()}
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/40 ml-auto">
+            <span className="text-[9px] font-mono text-muted-foreground ml-auto">
               T={evt.logicalTime}
             </span>
           </div>
           <div className={`text-[11px] font-mono truncate ${color}`}>{evt.summary}</div>
           {isBlocked && (
-            <div className="mt-1 text-[9px] font-mono text-destructive/70 bg-destructive/5 border border-destructive/10 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
+            <div className="mt-1 text-[9px] font-mono text-destructive bg-destructive/5 border border-destructive/10 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
               <Lock className="h-2.5 w-2.5" />
               Hardware adapter remained locked — command never reached physical layer
             </div>
           )}
           {evt.eventType === "SIMULATION_COMPLETED" && (
-            <div className="mt-1 text-[9px] font-mono text-emerald-600/70 dark:text-emerald-400/70 bg-emerald-500/5 border border-emerald-500/10 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
+            <div className="mt-1 text-[9px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 border border-emerald-500/10 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
               <Unlock className="h-2.5 w-2.5" />
               Simulator state updated — hardware gate still closed
             </div>
           )}
         </div>
         {hasDetails && (
-          <div className="shrink-0 text-muted-foreground/45 mt-0.5">
+          <div className="shrink-0 text-muted-foreground mt-0.5">
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </div>
         )}
@@ -154,7 +154,7 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
             className="overflow-hidden"
           >
             <div className="px-4 pb-3">
-              <pre className="text-[10px] font-mono text-muted-foreground/65 bg-secondary/30 p-3 rounded overflow-x-auto">
+              <pre className="text-[10px] font-mono text-foreground bg-secondary/30 p-3 rounded overflow-x-auto">
                 {JSON.stringify(evt.details, null, 2)}
               </pre>
             </div>
@@ -215,12 +215,12 @@ export default function AuditRecord({
       {/* Ledger header */}
       <div className="border-b border-border/60 px-5 py-4 flex items-center justify-between bg-secondary/30">
         <div className="flex items-center gap-2.5">
-          <FileText className="h-4 w-4 text-muted-foreground/70" strokeWidth={1.5} />
+          <FileText className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
           <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Immutable Record
           </span>
           {events.length > 0 && (
-            <span className="text-[9px] bg-secondary border border-border/40 px-1.5 py-0.5 font-mono text-muted-foreground/60">
+            <span className="text-[9px] bg-secondary border border-border/40 px-1.5 py-0.5 font-mono text-muted-foreground">
               {events.length} events
             </span>
           )}
@@ -230,7 +230,7 @@ export default function AuditRecord({
             variant="ghost"
             size="sm"
             onClick={handleCopyJson}
-            className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/55 hover:text-foreground"
+            className="h-6 text-[10px] font-mono gap-1 text-muted-foreground hover:text-foreground"
             disabled={events.length === 0}
           >
             <Copy className="h-2.5 w-2.5" />
@@ -240,7 +240,7 @@ export default function AuditRecord({
             variant="ghost"
             size="sm"
             onClick={handleDownloadJson}
-            className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/55 hover:text-foreground"
+            className="h-6 text-[10px] font-mono gap-1 text-muted-foreground hover:text-foreground"
             disabled={events.length === 0}
           >
             <Download className="h-2.5 w-2.5" />
@@ -251,7 +251,7 @@ export default function AuditRecord({
               variant="ghost"
               size="sm"
               onClick={onShare}
-              className="h-6 text-[10px] font-mono gap-1 text-primary/45 hover:text-primary"
+              className="h-6 text-[10px] font-mono gap-1 text-primary hover:text-primary"
               disabled={events.length === 0}
             >
               <Share2 className="h-2.5 w-2.5" /> Share
@@ -262,7 +262,7 @@ export default function AuditRecord({
               variant="ghost"
               size="sm"
               onClick={onClear}
-              className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/45 hover:text-destructive"
+              className="h-6 text-[10px] font-mono gap-1 text-muted-foreground hover:text-destructive"
               disabled={events.length === 0}
             >
               <Trash2 className="h-2.5 w-2.5" />
@@ -274,7 +274,7 @@ export default function AuditRecord({
       {/* Ledger entries */}
       <div className="max-h-[480px] overflow-y-auto">
         {events.length === 0 ? (
-          <div className="py-16 text-center text-[11px] font-mono text-muted-foreground/40 italic">
+          <div className="py-16 text-center text-[11px] font-mono text-muted-foreground italic">
             No records yet. Submit a command to begin.
           </div>
         ) : (
@@ -296,7 +296,7 @@ export default function AuditRecord({
         <div className="border-t border-border/40 px-5 py-2 bg-secondary/20">
           <button
             onClick={() => setShowJson(!showJson)}
-            className="text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground/70 transition-colors flex items-center gap-1"
+            className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
           >
             {showJson ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             {showJson ? "Hide" : "Show"} full audit JSON
@@ -310,7 +310,7 @@ export default function AuditRecord({
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden"
               >
-                <pre className="mt-2 text-[10px] font-mono text-muted-foreground/55 bg-secondary/30 p-3 rounded overflow-x-auto max-h-[300px] overflow-y-auto">
+                <pre className="mt-2 text-[10px] font-mono text-foreground bg-secondary/30 p-3 rounded overflow-x-auto max-h-[300px] overflow-y-auto">
                   {JSON.stringify(buildAuditPayload(events), null, 2)}
                 </pre>
               </motion.div>

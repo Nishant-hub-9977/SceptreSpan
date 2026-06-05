@@ -129,14 +129,14 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
           <p className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground">
             Hardware Connection
           </p>
-          <p className="text-[10px] font-mono text-muted-foreground/40 mt-0.5">
+          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
             Connect, inspect, simulate, and govern edge-device command pathways
           </p>
         </div>
         <Badge variant="outline" className={`font-mono text-[9px] gap-1 ${
           conn.connected
             ? "border-emerald-700/30 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
-            : "border-muted-foreground/20 text-muted-foreground/50"
+            : "border-muted-foreground/20 text-muted-foreground"
         }`}>
           <span className={`h-1.5 w-1.5 rounded-full ${conn.connected ? "bg-emerald-700 dark:bg-emerald-400 animate-pulse" : "bg-muted-foreground/30"}`} />
           {conn.connected ? "Virtual Adapter Active" : "Adapter Standby"}
@@ -148,7 +148,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
         {/* Step 1: Select device */}
         {step === "select-device" && (
           <motion.div key="step1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
-            <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">Step 1 — Select device class</p>
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Step 1 — Select device class</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {DEVICE_CLASSES.map((dev) => (
                 <button
@@ -166,7 +166,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
                   <span className="shrink-0">{dev.icon}</span>
                   <div>
                     <div className="text-[10px] font-display font-medium leading-tight">{dev.label}</div>
-                    <div className="text-[9px] font-mono opacity-50">{dev.protocol}</div>
+                    <div className="text-[9px] font-mono opacity-80">{dev.protocol}</div>
                   </div>
                 </button>
               ))}
@@ -193,7 +193,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
         {/* Step 2: Handshake */}
         {step === "handshake" && (
           <motion.div key="step2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
-            <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">Governance Handshake</p>
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Governance Handshake</p>
             <div className="space-y-2">
               {GOVERNANCE_CHECKS.map((check, i) => {
                 const done = i < handshakeProgress;
@@ -202,19 +202,19 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
                   <div key={check.id} className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 transition-all ${
                     done ? "border-emerald-700/25 dark:border-emerald-500/25 bg-emerald-700/4 dark:bg-emerald-500/4" :
                     active ? "border-primary/30 bg-primary/6 animate-pulse" :
-                    "border-border/20 opacity-40"
+                    "border-border/20 opacity-60"
                   }`}>
                     {done
                       ? <CheckCircle className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                       : active
                         ? <RefreshCw className="h-3.5 w-3.5 text-primary shrink-0 animate-spin" />
-                        : <Shield className="h-3.5 w-3.5 text-muted-foreground/30 shrink-0" />
+                        : <Shield className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     }
                     <div>
                       <div className={`text-[10px] font-display font-medium ${done ? "text-emerald-700 dark:text-emerald-400" : active ? "text-primary" : "text-muted-foreground/40"}`}>
                         {check.label}
                       </div>
-                      <div className="text-[9px] font-mono text-muted-foreground/40">{check.desc}</div>
+                      <div className="text-[9px] font-mono text-muted-foreground">{check.desc}</div>
                     </div>
                   </div>
                 );
@@ -238,7 +238,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
                 { label: "Safety State", value: conn.adapterLocked ? "Adapter Locked" : "Adapter Ready", warn: !conn.adapterLocked },
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-border/30 bg-background/40 px-3 py-2">
-                  <div className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-wider mb-0.5">{item.label}</div>
+                  <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">{item.label}</div>
                   <div className={`text-[11px] font-mono font-semibold truncate ${item.warn ? "text-amber-700 dark:text-amber-400" : "text-foreground/80"}`}>
                     {item.value}
                   </div>
@@ -248,14 +248,14 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
 
             {/* Live device state */}
             <div className="rounded-lg border border-border/30 bg-background/30 px-3 py-2 space-y-1">
-              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Live Simulator State</p>
+              <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">Live Simulator State</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 text-[10px] font-mono">
-                <div><span className="text-muted-foreground/40">LED:</span> <span className={simState.ledOn ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground/60"}>{simState.ledOn ? "ON" : "OFF"}</span></div>
-                <div><span className="text-muted-foreground/40">Servo:</span> <span className="text-sky-700 dark:text-sky-400">{simState.servoAngle}°</span></div>
-                <div><span className="text-muted-foreground/40">ESP32:</span> <span className={simState.esp32Connected ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}>{simState.esp32Connected ? "CONN" : "OFF"}</span></div>
-                <div><span className="text-muted-foreground/40">GPIO4:</span> <span className={simState.gpio4High ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground/60"}>{simState.gpio4High ? "HIGH" : "LOW"}</span></div>
-                <div><span className="text-muted-foreground/40">Temp:</span> <span className="text-orange-700 dark:text-orange-400">{simState.temperatureC.toFixed(1)}°C</span></div>
-                <div><span className="text-muted-foreground/40">Cam:</span> <span className="text-primary/80">{simState.cameraMode.toUpperCase()}</span></div>
+                <div><span className="text-muted-foreground">LED:</span> <span className={simState.ledOn ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}>{simState.ledOn ? "ON" : "OFF"}</span></div>
+                <div><span className="text-muted-foreground">Servo:</span> <span className="text-sky-700 dark:text-sky-400">{simState.servoAngle}°</span></div>
+                <div><span className="text-muted-foreground">ESP32:</span> <span className={simState.esp32Connected ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}>{simState.esp32Connected ? "CONN" : "OFF"}</span></div>
+                <div><span className="text-muted-foreground">GPIO4:</span> <span className={simState.gpio4High ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{simState.gpio4High ? "HIGH" : "LOW"}</span></div>
+                <div><span className="text-muted-foreground">Temp:</span> <span className="text-orange-700 dark:text-orange-400">{simState.temperatureC.toFixed(1)}°C</span></div>
+                <div><span className="text-muted-foreground">Cam:</span> <span className="text-primary">{simState.cameraMode.toUpperCase()}</span></div>
               </div>
             </div>
 
@@ -270,7 +270,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
                 className="text-xs font-mono border-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-500/10 gap-1.5">
                 <Unplug className="h-3 w-3" /> Disconnect
               </Button>
-              <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/40 ml-auto">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground ml-auto">
                 <AlertTriangle className="h-3 w-3" />
                 Hardware execution gated by governance
               </div>

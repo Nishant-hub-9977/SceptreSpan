@@ -113,10 +113,10 @@ export function LiveIntentPreview({ commandText }: Props) {
     <div className={`rounded-lg border ${colors.border} bg-background/40 px-3 py-2 space-y-1.5`}>
       <div className="flex items-center gap-2">
         <span className={`h-1.5 w-1.5 rounded-full ${colors.dot} animate-pulse`} />
-        <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50">
+        <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">
           Live Intent Preview
         </span>
-        <span className={`ml-auto text-[9px] font-mono ${colors.label} opacity-60`}>
+        <span className={`ml-auto text-[9px] font-mono ${colors.label} opacity-80`}>
           {result.confidence} confidence
         </span>
       </div>
@@ -125,12 +125,12 @@ export function LiveIntentPreview({ commandText }: Props) {
         <span className={`text-[11px] font-medium ${colors.label}`}>{result.label}</span>
       </div>
       {result.device && (
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/60">
+        <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
           <Zap className="h-2.5 w-2.5" />
-          Target: <span className="text-foreground/70">{result.device}</span>
+          Target: <span className="text-foreground">{result.device}</span>
         </div>
       )}
-      <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/40 leading-snug">
+      <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/70 leading-snug">
         <Shield className="h-2.5 w-2.5 shrink-0" />
         <span className="truncate">{result.route}</span>
       </div>

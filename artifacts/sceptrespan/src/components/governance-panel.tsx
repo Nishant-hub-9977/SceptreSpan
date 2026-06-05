@@ -82,7 +82,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
 
       {/* Header */}
       <div className="border-b border-border/60 px-5 py-4 bg-secondary/30 relative z-10 flex items-center gap-2">
-        <Shield className="h-4 w-4 text-muted-foreground/70" />
+        <Shield className="h-4 w-4 text-muted-foreground" />
         <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           Governance Assessment
         </span>
@@ -128,7 +128,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
                 ? "Pending Human Review"
                 : "Approved for Simulation"}
             </div>
-            <div className="text-[10px] text-muted-foreground/60 mt-0.5 leading-snug">
+            <div className="text-[10px] text-muted-foreground mt-0.5 leading-snug">
               {decision.finalReason}
             </div>
           </div>
@@ -138,7 +138,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
             ) : (
               <Unlock className="h-3.5 w-3.5 text-emerald-500/60" />
             )}
-            <span className="text-[9px] font-mono text-muted-foreground/50">
+            <span className="text-[9px] font-mono text-muted-foreground">
               {decision.passCount} / {decision.articleResults.length} pass
             </span>
           </div>
@@ -180,7 +180,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
                         {art.status}
                       </span>
                     </div>
-                    <div className="text-[10px] text-muted-foreground/65 leading-snug">
+                    <div className="text-[10px] text-muted-foreground leading-snug">
                       {art.reason}
                     </div>
                   </div>
@@ -195,18 +195,18 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
                 animate={{ opacity: 1, y: 0 }}
                 className="pt-3 pb-1"
               >
-                <div className="text-[10px] font-mono font-bold text-destructive/80 uppercase tracking-wider mb-1.5">
+                <div className="text-[10px] font-mono font-bold text-destructive uppercase tracking-wider mb-1.5">
                   Failed Articles
                 </div>
                 <div className="space-y-1.5">
                   {failedArticles.map((art) => (
                     <div
                       key={art.article}
-                      className="flex items-start gap-2 text-[10px] font-mono text-muted-foreground/70 bg-destructive/5 border border-destructive/10 px-2.5 py-1.5 rounded"
+                      className="flex items-start gap-2 text-[10px] font-mono text-muted-foreground bg-destructive/5 border border-destructive/10 px-2.5 py-1.5 rounded"
                     >
-                      <XCircle className="h-3 w-3 text-destructive/60 shrink-0 mt-0.5" />
+                      <XCircle className="h-3 w-3 text-destructive shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-destructive/80">{art.article}:</strong>{" "}
+                        <strong className="text-destructive">{art.article}:</strong>{" "}
                         {art.reason}
                       </span>
                     </div>
@@ -222,18 +222,18 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
                 animate={{ opacity: 1, y: 0 }}
                 className="pt-3 pb-1"
               >
-                <div className="text-[10px] font-mono font-bold text-amber-600/80 dark:text-amber-400/80 uppercase tracking-wider mb-1.5">
+                <div className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-1.5">
                   Warnings
                 </div>
                 <div className="space-y-1.5">
                   {warnedArticles.map((art) => (
                     <div
                       key={art.article}
-                      className="flex items-start gap-2 text-[10px] font-mono text-muted-foreground/70 bg-amber-500/5 border border-amber-500/10 px-2.5 py-1.5 rounded"
+                      className="flex items-start gap-2 text-[10px] font-mono text-muted-foreground bg-amber-500/5 border border-amber-500/10 px-2.5 py-1.5 rounded"
                     >
-                      <AlertTriangle className="h-3 w-3 text-amber-500/60 shrink-0 mt-0.5" />
+                      <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-amber-600/80 dark:text-amber-400/80">{art.article}:</strong>{" "}
+                        <strong className="text-amber-600 dark:text-amber-400">{art.article}:</strong>{" "}
                         {art.reason}
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
             )}
           </div>
         ) : (
-          <div className="flex items-center justify-center min-h-[220px] text-[11px] font-mono text-muted-foreground/45 italic text-center px-4 leading-relaxed">
+          <div className="flex items-center justify-center min-h-[220px] text-[11px] font-mono text-muted-foreground italic text-center px-4 leading-relaxed">
             Article assessment will appear after submitting a command to governance.
           </div>
         )}
@@ -252,12 +252,12 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
       {/* Parsed command — collapsible */}
       {command && (
         <details className="border-t border-border/40 relative z-10 group/cmd">
-          <summary className="px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/50 cursor-pointer hover:text-muted-foreground/70 transition-colors list-none flex items-center gap-1.5 bg-secondary/20 select-none">
+          <summary className="px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground cursor-pointer hover:text-foreground transition-colors list-none flex items-center gap-1.5 bg-secondary/20 select-none">
             <Cpu className="h-3 w-3" />
             <ChevronRight className="h-3 w-3 transition-transform group-open/cmd:rotate-90" />
             Parsed command
           </summary>
-          <pre className="p-4 text-[10px] font-mono text-foreground/55 bg-background/50 overflow-x-auto max-h-[200px] overflow-y-auto leading-relaxed">
+          <pre className="p-4 text-[10px] font-mono text-foreground bg-background/50 overflow-x-auto max-h-[200px] overflow-y-auto leading-relaxed">
             {JSON.stringify(command, null, 2)}
           </pre>
         </details>

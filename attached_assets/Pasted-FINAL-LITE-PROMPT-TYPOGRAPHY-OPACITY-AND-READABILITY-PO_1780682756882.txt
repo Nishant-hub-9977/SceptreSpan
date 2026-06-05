@@ -1,0 +1,67 @@
+FINAL LITE PROMPT — TYPOGRAPHY, OPACITY, AND READABILITY POLISH ONLY
+
+You are working inside the existing SceptreSpan project.
+
+Goal:
+Fix blurry/faint text and improve visibility in both dark and light modes without redesigning the app.
+
+Context:
+The current app aesthetic is good, but some words and letters look blurry or too faint because of low opacity, weak contrast, and overly thin typography.
+
+Use a refined typography system inspired by this font direction:
+
+* Display / hero headings: DM Serif Display or Instrument Serif
+* Main UI / body text: Inter or Bricolage Grotesque
+* Technical labels / command pipeline / status text: DM Mono
+
+Tasks:
+
+1. Find the global CSS/theme file where fonts, colors, opacity, and text styles are defined.
+2. Create or refine CSS font variables:
+
+   * --font-display
+   * --font-ui
+   * --font-mono
+3. Use display serif only for hero/title-level text.
+4. Use clean sans font for normal UI text, cards, buttons, panels, and body copy.
+5. Use mono font only for command labels, parser status, pipeline labels, code-like text, and audit metadata.
+6. Improve readability by reducing overuse of opacity classes like opacity-30, opacity-40, opacity-50, text-muted with very low contrast, or parent opacity that makes all child text blurry.
+7. Do not apply opacity directly to parent containers that contain important text. Use background overlays instead.
+8. Increase contrast for:
+
+   * command console text
+   * governance article labels
+   * parser provider chip
+   * device state labels
+   * guest warning banner
+   * header/nav text
+   * button labels
+   * audit record text
+9. Preserve the current SceptreSpan aesthetic:
+
+   * dark mode: graphite/near-black background, ivory/green text, restrained amber warnings
+   * light mode: ivory background, graphite text, institutional green accents
+10. Add font smoothing only if appropriate:
+
+* -webkit-font-smoothing: antialiased;
+* text-rendering: optimizeLegibility;
+
+11. Do not add heavy dependencies.
+12. If fonts are already loaded, use them. If not, add only one lightweight Google Fonts import for DM Serif Display, Inter, and DM Mono if the project currently supports external font loading.
+13. Do not change backend logic.
+14. Do not change parser/governance/simulator behavior.
+15. Do not redesign layout or add new features.
+
+Run only:
+
+* frontend typecheck
+* frontend build
+
+Deliverable:
+Short report:
+
+* files changed
+* font system applied
+* opacity/contrast fixes made
+* light/dark visibility status
+* build/typecheck result

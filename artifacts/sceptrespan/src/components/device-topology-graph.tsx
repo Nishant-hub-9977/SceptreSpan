@@ -145,9 +145,9 @@ export function DeviceTopologyGraph({ latestRun, isPending, simState, highlightD
               >
                 <span>{node.icon}</span>
                 <span className="text-[10px] font-display font-medium leading-tight text-center">{node.label}</span>
-                <span className="text-[9px] font-mono opacity-60">{node.sublabel}</span>
+                <span className="text-[9px] font-mono opacity-80">{node.sublabel}</span>
                 {node.disabled && (
-                  <span className="text-[8px] font-mono border border-current/30 px-1 rounded opacity-50 uppercase">locked</span>
+                  <span className="text-[8px] font-mono border border-current/30 px-1 rounded opacity-70 uppercase">locked</span>
                 )}
               </motion.div>
               {i < FLOW_NODES.length - 1 && (
@@ -178,7 +178,7 @@ export function DeviceTopologyGraph({ latestRun, isPending, simState, highlightD
                   >
                     {dev.icon}
                     <span className="text-[10px] font-display font-medium leading-tight text-center">{dev.label}</span>
-                    <span className="text-[9px] font-mono opacity-70">{getDeviceStateLabel(dev, simState)}</span>
+                    <span className="text-[9px] font-mono opacity-90">{getDeviceStateLabel(dev, simState)}</span>
                   </motion.div>
                 );
               })()
@@ -187,11 +187,11 @@ export function DeviceTopologyGraph({ latestRun, isPending, simState, highlightD
                 key="all"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex flex-col items-center gap-1 rounded-lg border border-border/30 px-3 py-2 min-w-[76px] text-muted-foreground/40"
+                className="flex flex-col items-center gap-1 rounded-lg border border-border/30 px-3 py-2 min-w-[76px] text-muted-foreground"
               >
                 <CircleDot className="h-4 w-4" />
                 <span className="text-[10px] font-display font-medium">Device</span>
-                <span className="text-[9px] font-mono opacity-60">awaiting</span>
+                <span className="text-[9px] font-mono opacity-80">awaiting</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -216,7 +216,7 @@ export function DeviceTopologyGraph({ latestRun, isPending, simState, highlightD
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className={`${isTarget && isApproved ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground/50"}`}>
+                <span className={`${isTarget && isApproved ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
                   {dev.icon}
                 </span>
                 <span className={`h-1 w-1 rounded-full ${
@@ -225,11 +225,11 @@ export function DeviceTopologyGraph({ latestRun, isPending, simState, highlightD
                   "bg-muted-foreground/20"
                 }`} />
               </div>
-              <div className="text-[9px] font-display font-medium text-muted-foreground/70 leading-tight">{dev.label}</div>
+              <div className="text-[9px] font-display font-medium text-muted-foreground leading-tight">{dev.label}</div>
               <div className={`text-[9px] font-mono font-bold ${
                 isTarget && isApproved ? "text-emerald-700 dark:text-emerald-400" :
                 isTarget && isBlocked ? "text-red-600 dark:text-red-400" :
-                "text-muted-foreground/50"
+                "text-muted-foreground"
               }`}>{stateLabel}</div>
             </div>
           );
