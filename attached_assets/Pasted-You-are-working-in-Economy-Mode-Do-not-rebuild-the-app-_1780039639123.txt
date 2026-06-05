@@ -1,0 +1,49 @@
+You are working in Economy Mode. Do not rebuild the app from scratch and do not publish or push to GitHub until instructed. Focus on high‑impact improvements for launch while minimizing credit usage.
+
+### Key Objectives
+1. **Add user authentication & persistence**  
+   - Use Replit Auth or Clerk Auth to add sign‑up and login forms.  
+   - Persist user sessions and save their command history and device states in a database.  
+   - Implement role-based permissions: operator vs. admin.  
+   - Migrate the current “guest session” to a real account or fallback only for unauthenticated visitors.
+
+2. **Implement pricing and Stripe payments**  
+   - Define at least two plans: Free (limited commands, no hardware adapter) and Pro (unlimited commands, hardware adapter).  
+   - Use Replit’s Stripe integration (sandbox first):contentReference[oaicite:3]{index=3}. Generate a pricing page with plan cards and CTA buttons.  
+   - Build a checkout flow: users can upgrade from the hero or workspace. After payment, upgrade their role to Pro.  
+   - Add a Billing tab in settings so users can manage payment methods and view invoices.  
+
+3. **Refine the design and UX**  
+   - Apply the approved Direction B v2 design: institutional masthead, governance/protocol rail, separate command workspace, grouped simulator area, and audit zone.  
+   - Improve light and dark modes: increase contrast and structure in light mode, use deeper graphite/green tones and restrained highlights in dark mode.  
+   - Use cinematic backgrounds only as atmospheric backplates with gradient overlays. Do not embed text in images.  
+   - Reduce visual noise: group secondary controls, hide seldom‑used chips until needed, and ensure primary actions (like submitting commands or starting the simulator) stand out.  
+
+4. **Enhance the parser & governance logic**  
+   - Configure environment variables for a real AI parser (e.g., Gemini or OpenAI). Implement robust error handling with clear feedback when parsing fails.  
+   - Ensure the governance assessment covers all six articles (Identity, Authority, Time, Results, Errors, Boundaries) and surface reasons for approval or denial.  
+
+5. **Expand simulator & audit features**  
+   - Allow users to add/edit simulated devices and see state changes (e.g., servo angle, temperature readings).  
+   - Provide quick action examples via a “Sample commands” panel.  
+   - Improve the audit trail: allow exporting logs, searching, filtering, and display simple analytics (e.g., number of commands, approval rate, average latency).  
+
+6. **Prepare for hardware integration (gated)**  
+   - Design the “Hardware Adapter” UI flow for Pro users, showing how to connect a device securely.  
+   - Stub out a connection step with placeholder success/failure messages so that the flow can be extended later.  
+
+7. **Add legal and marketing pages**  
+   - Create Terms of Service, Privacy Policy, and Security pages.  
+   - Build a “How it Works” and FAQ page explaining the pipeline.  
+   - Ensure SEO meta tags and alt text are added.
+
+8. **Testing and QA**  
+   - Enable App Testing in Advanced settings to run automated browser tests across flows (sign up, command submission, payment).  
+   - Verify responsiveness and accessibility (keyboard navigation, ARIA labels, color contrast).  
+   - Confirm the Stripe sandbox flow works end‑to‑end with test cards (4242 4242 4242 4242):contentReference[oaicite:4]{index=4}.  
+
+### Implementation Notes
+- Keep it lightweight: avoid unnecessary libraries; reuse existing components; follow the current technology stack.  
+- Write comments in code where necessary, particularly around the new payment and auth logic.  
+- Summarize all file changes, new files created, and updates to dependencies.  
+- After finishing, wait for my confirmation before publishing or switching out of the sandbox to live Stripe keys.
