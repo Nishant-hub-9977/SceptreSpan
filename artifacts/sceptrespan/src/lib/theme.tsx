@@ -13,6 +13,11 @@ const STORAGE_KEY = "sceptrespan-theme";
 
 function getInitialTheme(): Theme {
   try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("dark") === "1") return "dark";
+    if (params.get("light") === "1") return "light";
+  } catch {}
+  try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "dark" || stored === "light") return stored as Theme;
   } catch {}

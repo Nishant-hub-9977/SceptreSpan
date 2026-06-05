@@ -117,7 +117,7 @@ export function DeviceTopologyGraph({ latestRun, isPending, simState, highlightD
           <p className="text-xs font-display font-medium uppercase tracking-widest text-muted-foreground">
             Command Path
           </p>
-          <p className="text-[10px] font-mono text-muted-foreground/40 mt-0.5">
+          <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
             Intent-to-device governance topology
           </p>
         </div>

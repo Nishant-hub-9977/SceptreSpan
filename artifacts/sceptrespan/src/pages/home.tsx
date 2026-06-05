@@ -397,26 +397,26 @@ export default function Home() {
                         : ""
                     }`}>
                       <span className={`text-[10px] font-mono font-bold tracking-[0.1em] ${
-                        isBlockedStage ? "text-destructive/80" :
+                        isBlockedStage ? "text-destructive" :
                         isActive ? "text-primary" :
                         isPast ? "text-muted-foreground" :
-                        "text-muted-foreground/70"
+                        "text-muted-foreground"
                       }`}>{stage.num}</span>
                       <span className={`text-[10px] uppercase tracking-widest font-medium ${
                         isBlockedStage ? "text-destructive" :
                         isActive ? "text-primary font-semibold" :
                         isPast ? "text-muted-foreground" :
-                        stage.disabled ? "text-muted-foreground/40" :
-                        "text-muted-foreground/70"
+                        stage.disabled ? "text-muted-foreground" :
+                        "text-muted-foreground"
                       }`}>{stage.label}</span>
                       {stage.disabled && (
-                        <span className="text-[8px] font-mono text-destructive/60 border border-destructive/20 px-1 py-px ml-0.5">gated</span>
+                        <span className="text-[8px] font-mono text-destructive border border-destructive/20 px-1 py-px ml-0.5">gated</span>
                       )}
                       {isBlockedStage && <XCircle className="h-3 w-3 text-destructive shrink-0" />}
                       {isApprovedStage && <CheckCircle className="h-3 w-3 text-primary shrink-0" />}
                     </div>
                     {i < PROTOCOL_STAGES.length - 1 && (
-                      <ChevronRight className="h-3 w-3 text-border/70 shrink-0 mx-0.5" />
+                      <ChevronRight className="h-3 w-3 text-border shrink-0 mx-0.5" />
                     )}
                   </React.Fragment>
                 );
@@ -725,8 +725,8 @@ export default function Home() {
                 </div>
                 <div className="border border-border/50 bg-background/60 p-3 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Link className="h-3.5 w-3.5 text-muted-foreground/65 shrink-0" />
-                    <span className="text-[10px] font-mono text-muted-foreground/80 break-all leading-relaxed flex-1">
+                    <Link className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="text-[10px] font-mono text-muted-foreground break-all leading-relaxed flex-1">
                       {shareLink}
                     </span>
                   </div>
@@ -737,12 +737,12 @@ export default function Home() {
                   </Button>
                 </div>
                 {shareExpiry && (
-                  <p className="text-[10px] font-mono text-muted-foreground/55 flex items-center gap-1.5">
+                  <p className="text-[10px] font-mono text-muted-foreground flex items-center gap-1.5">
                     <Clock className="h-3 w-3" /> Expires: {shareExpiry}
                   </p>
                 )}
                 <div className="border-t border-border/30 pt-3">
-                  <p className="text-[10px] font-mono text-muted-foreground/55 leading-relaxed">
+                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
                     This link captures a snapshot of the current audit trail. New events will not appear in the shared view. The link expires after 24 hours.
                   </p>
                 </div>
@@ -785,7 +785,7 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
 
           {/* Parser mode */}
           <div className="space-y-2">
-            <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Parser Mode</p>
+            <p className="text-xs font-mono font-semibold text-foreground uppercase tracking-wider">Parser Mode</p>
             <div className="grid grid-cols-2 gap-2">
               {(["auto", "mock"] as ParserPref[]).map((mode) => (
                 <button
@@ -805,17 +805,17 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
 
           {/* Persistence */}
           <div className="space-y-1.5">
-            <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Persistence</p>
+            <p className="text-xs font-mono font-semibold text-foreground uppercase tracking-wider">Persistence</p>
             <div className="flex items-center gap-2 text-xs font-mono">
-              <Server className="h-3.5 w-3.5 text-muted-foreground/65" />
-              <span className="text-muted-foreground/80">
+              <Server className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-muted-foreground">
                 {persistenceMode === "database" ? "PostgreSQL Database" :
                  persistenceMode === "server-session" ? "Server Session (in-memory)" :
                  "Local (client-side)"}
               </span>
             </div>
             {sessionMeta && (
-              <div className="text-[10px] font-mono text-muted-foreground/55 pl-5">
+              <div className="text-[10px] font-mono text-muted-foreground pl-5">
                 {sessionMeta.totalCommands} commands this session · T={sessionMeta.currentLogicalTime}
               </div>
             )}
@@ -823,16 +823,16 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
 
           {/* Architecture note */}
           <div className="border border-border/40 bg-secondary/30 p-3 space-y-1.5">
-            <p className="text-[10px] font-mono font-semibold text-muted-foreground/70 uppercase tracking-wider">
+            <p className="text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider">
               Architecture
             </p>
-            <p className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed">
+            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               Physical execution is permanently gated by governance, simulation, and operator authority. All commands pass through the digital twin before any hardware adapter pathway opens.
             </p>
           </div>
 
           <Button variant="outline" size="sm" onClick={onClearSession}
-            className="w-full border-destructive/20 text-destructive/60 hover:text-destructive hover:bg-destructive/10 gap-1.5 font-mono text-xs">
+            className="w-full border-destructive/20 text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5 font-mono text-xs">
             <Trash2 className="h-3.5 w-3.5" /> Clear Current Session
           </Button>
         </div>
@@ -875,7 +875,7 @@ function SimCard({ icon, name, deviceId, active, isTargeted, isApproved, isBlock
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className={active && !wasBlocked ? "text-primary/75" : "text-muted-foreground/45"}>{icon}</span>
+        <span className={active && !wasBlocked ? "text-primary" : "text-muted-foreground"}>{icon}</span>
         <div className={`h-2 w-2 rounded-full border ${
           wasBlocked ? "bg-red-500 border-red-400" :
           didUpdate ? "bg-primary border-primary/60 animate-pulse" :
@@ -884,14 +884,14 @@ function SimCard({ icon, name, deviceId, active, isTargeted, isApproved, isBlock
         }`} />
       </div>
       <div>
-        <div className="text-[10px] font-mono font-semibold text-foreground/80 leading-tight">{name}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/45">{deviceId}</div>
+        <div className="text-[10px] font-mono font-semibold text-foreground leading-tight">{name}</div>
+        <div className="text-[9px] font-mono text-muted-foreground">{deviceId}</div>
       </div>
       <div>
         <div className={`text-sm font-mono font-bold ${valueColor}`}>{value}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/50">{sub}</div>
+        <div className="text-[9px] font-mono text-muted-foreground">{sub}</div>
       </div>
-      {wasBlocked && <XCircle className="absolute top-1.5 right-1.5 h-3 w-3 text-red-400/55" />}
+      {wasBlocked && <XCircle className="absolute top-1.5 right-1.5 h-3 w-3 text-red-400" />}
     </motion.div>
   );
 }

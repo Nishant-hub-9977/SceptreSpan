@@ -134,9 +134,9 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
           </div>
           <div className="shrink-0 flex items-center gap-1.5">
             {isBlocked ? (
-              <Lock className="h-3.5 w-3.5 text-destructive/60" />
+              <Lock className="h-3.5 w-3.5 text-destructive" />
             ) : (
-              <Unlock className="h-3.5 w-3.5 text-emerald-500/60" />
+              <Unlock className="h-3.5 w-3.5 text-emerald-500" />
             )}
             <span className="text-[9px] font-mono text-muted-foreground">
               {decision.passCount} / {decision.articleResults.length} pass
@@ -173,7 +173,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
                   {articleIcon(art.status)}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[11px] font-mono font-semibold text-foreground/85 leading-tight">
+                      <span className="text-[11px] font-mono font-semibold text-foreground leading-tight">
                         {art.article}
                       </span>
                       <span className={statusBadge(art.status)}>

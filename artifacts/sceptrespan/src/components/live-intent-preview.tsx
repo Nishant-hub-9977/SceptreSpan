@@ -130,7 +130,7 @@ export function LiveIntentPreview({ commandText }: Props) {
           Target: <span className="text-foreground">{result.device}</span>
         </div>
       )}
-      <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/70 leading-snug">
+      <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground leading-snug">
         <Shield className="h-2.5 w-2.5 shrink-0" />
         <span className="truncate">{result.route}</span>
       </div>

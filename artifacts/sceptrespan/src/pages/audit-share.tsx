@@ -78,11 +78,11 @@ function AuditEventRow({
             <span className={`text-[9px] font-mono font-bold uppercase ${color}`}>
               {evt.eventType}
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/40 flex items-center gap-1">
+            <span className="text-[9px] font-mono text-muted-foreground flex items-center gap-1">
               <Clock className="h-2.5 w-2.5" />
               {new Date(evt.timestamp).toLocaleTimeString()}
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/30 ml-auto">
+            <span className="text-[9px] font-mono text-muted-foreground ml-auto">
               T={evt.logicalTime}
             </span>
           </div>
@@ -91,7 +91,7 @@ function AuditEventRow({
           </div>
         </div>
         {hasDetails && (
-          <div className="shrink-0 text-muted-foreground/40 mt-0.5">
+          <div className="shrink-0 text-muted-foreground mt-0.5">
             {expanded ? (
               <ChevronUp className="h-3.5 w-3.5" />
             ) : (
@@ -110,7 +110,7 @@ function AuditEventRow({
             transition={{ duration: 0.18 }}
             className="overflow-hidden"
           >
-            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/60 bg-secondary/30">
+            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground bg-secondary/30">
               {JSON.stringify(evt.details, null, 2)}
             </pre>
           </motion.div>
@@ -183,7 +183,7 @@ export default function AuditShare() {
             </h1>
           </div>
           <div className="flex items-center gap-2 pl-11">
-            <Shield className="h-3.5 w-3.5 text-muted-foreground/50" />
+            <Shield className="h-3.5 w-3.5 text-muted-foreground" />
             <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
               Read-Only Audit Trail
             </p>
@@ -192,7 +192,7 @@ export default function AuditShare() {
             </Badge>
           </div>
           {shareData && (
-            <p className="text-[10px] font-mono text-muted-foreground/40 pl-11">
+            <p className="text-[10px] font-mono text-muted-foreground pl-11">
               Captured {new Date(shareData.createdAt).toLocaleString()} · Expires{" "}
               {new Date(shareData.expiresAt).toLocaleString()}
             </p>
@@ -218,7 +218,7 @@ export default function AuditShare() {
                 <div className="text-lg font-mono font-bold text-foreground leading-none">
                   {events.length}
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/55 uppercase tracking-wider">
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                   Total Events
                 </div>
               </div>
@@ -226,7 +226,7 @@ export default function AuditShare() {
                 <div className="text-lg font-mono font-bold text-emerald-700 dark:text-emerald-400 leading-none">
                   {successCount}
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/55 uppercase tracking-wider">
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                   Approved
                 </div>
               </div>
@@ -234,7 +234,7 @@ export default function AuditShare() {
                 <div className="text-lg font-mono font-bold text-red-600 dark:text-red-400 leading-none">
                   {blockedCount}
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/55 uppercase tracking-wider">
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                   Blocked
                 </div>
               </div>
@@ -258,7 +258,7 @@ export default function AuditShare() {
               </CardHeader>
               <CardContent className="p-0 max-h-[600px] overflow-y-auto">
                 {events.length === 0 ? (
-                  <div className="p-10 text-center text-xs font-mono text-muted-foreground/35 italic">
+                  <div className="p-10 text-center text-xs font-mono text-muted-foreground italic">
                     No events in this audit trail snapshot.
                   </div>
                 ) : (
@@ -281,7 +281,7 @@ export default function AuditShare() {
         )}
 
         <footer className="border-t border-border/40 pt-4 text-center">
-          <p className="text-[10px] font-mono text-muted-foreground/35 tracking-wide">
+          <p className="text-[10px] font-mono text-muted-foreground tracking-wide">
             SceptreSpan · Read-only audit snapshot · Governed command record · Audit-secured
           </p>
         </footer>

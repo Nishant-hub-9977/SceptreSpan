@@ -120,11 +120,11 @@ export default function SampleCommandsPanel({ onSelectCommand }: Props) {
               >
                 <span className="text-[9px] font-mono font-bold text-primary mt-0.5">{step.num}</span>
                 <div>
-                  <span className="text-[10px] font-mono text-foreground/80">{step.text}</span>
+                  <span className="text-[10px] font-mono text-foreground">{step.text}</span>
                   <span className="text-[9px] font-mono text-muted-foreground ml-1.5">{step.note}</span>
                 </div>
                 {i < DEMO_STEPS.length - 1 && (
-                  <ArrowRight className="h-2.5 w-2.5 text-muted-foreground/40 mt-0.5 ml-auto shrink-0" />
+                  <ArrowRight className="h-2.5 w-2.5 text-muted-foreground mt-0.5 ml-auto shrink-0" />
                 )}
                 {i === DEMO_STEPS.length - 1 && (
                   <CheckCircle className="h-2.5 w-2.5 text-emerald-500 mt-0.5 ml-auto shrink-0" />

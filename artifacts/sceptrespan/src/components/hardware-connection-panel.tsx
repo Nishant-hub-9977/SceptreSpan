@@ -184,7 +184,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
                 Connect Virtual Adapter
               </Button>
             )}
-            <p className="text-[10px] font-mono text-muted-foreground/35">
+            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               Virtual hardware mode is always available. Local serial adapters are not yet available in this browser environment.
             </p>
           </motion.div>
@@ -211,7 +211,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
                         : <Shield className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     }
                     <div>
-                      <div className={`text-[10px] font-display font-medium ${done ? "text-emerald-700 dark:text-emerald-400" : active ? "text-primary" : "text-muted-foreground/40"}`}>
+                      <div className={`text-[10px] font-display font-medium ${done ? "text-emerald-700 dark:text-emerald-400" : active ? "text-primary" : "text-muted-foreground"}`}>
                         {check.label}
                       </div>
                       <div className="text-[9px] font-mono text-muted-foreground">{check.desc}</div>
@@ -239,7 +239,7 @@ export function HardwareConnectionPanel({ simState, onAuditEvent }: Props) {
               ].map((item) => (
                 <div key={item.label} className="rounded-lg border border-border/30 bg-background/40 px-3 py-2">
                   <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider mb-0.5">{item.label}</div>
-                  <div className={`text-[11px] font-mono font-semibold truncate ${item.warn ? "text-amber-700 dark:text-amber-400" : "text-foreground/80"}`}>
+                  <div className={`text-[11px] font-mono font-semibold truncate ${item.warn ? "text-amber-700 dark:text-amber-400" : "text-foreground"}`}>
                     {item.value}
                   </div>
                 </div>
