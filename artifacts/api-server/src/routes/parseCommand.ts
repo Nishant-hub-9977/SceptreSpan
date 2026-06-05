@@ -10,6 +10,13 @@ import {
   type AuditEventType,
   type AuditResult,
 } from "../lib/sessionStore";
+import {
+  detectAvailableProvider,
+  getProviderConfig,
+  buildPrompt,
+  normalizeParseResult,
+  type ProviderLabel,
+} from "../lib/parserProviders";
 
 const router: IRouter = Router();
 
@@ -34,7 +41,7 @@ type ArticleName =
   | "Errors"
   | "Boundaries";
 type ArticleStatus = "pass" | "warning" | "fail";
-type ParserMode = "gemini" | "mock" | "fallback";
+type ParserMode = "gemini" | "mock" | "fallback" | "azure";
 
 interface DeviceCommand {
   id: string;
@@ -298,27 +305,7 @@ async function geminiParse(
   const genAI = new GoogleGenerativeAI(key);
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-  const prompt = `You are a command parser for a governed edge-device control system. Parse this natural-language command into structured JSON.
-
-Command: "${text}"
-
-Supported device types: arduino, esp32, raspberry-pi, servo, sensor, security-camera, unknown
-Safety levels: safe (simulator-supported, no hardware needed), caution (uncertain/hazardous), blocked (unsafe/hardware-required)
-
-Return ONLY valid JSON (no markdown, no explanation):
-{
-  "deviceType": "<type>",
-  "deviceId": "<specific device id>",
-  "action": "<action identifier>",
-  "target": "<target or null>",
-  "value": "<value as string or null>",
-  "durationMs": <number or null>,
-  "safetyLevel": "<safe|caution|blocked>",
-  "requiresHardware": <true|false>,
-  "simulatorSupported": <true|false>,
-  "explanation": "<one sentence>"
-}`;
-
+  const prompt = buildPrompt(text);
   const result = await model.generateContent(prompt);
   const raw = result.response
     .text()
@@ -326,20 +313,75 @@ Return ONLY valid JSON (no markdown, no explanation):
     .replace(/^```json?\s*/i, "")
     .replace(/\s*```$/, "");
   const parsed = JSON.parse(raw);
+  const normalized = normalizeParseResult(parsed, "gemini");
 
   return {
     id: commandId,
-    deviceType: (parsed.deviceType as DeviceType) ?? "unknown",
-    deviceId: String(parsed.deviceId ?? "unknown"),
-    action: String(parsed.action ?? "unknown"),
-    target: parsed.target ? String(parsed.target) : null,
-    value: parsed.value !== undefined && parsed.value !== null ? String(parsed.value) : null,
-    durationMs:
-      typeof parsed.durationMs === "number" ? parsed.durationMs : null,
-    safetyLevel: (parsed.safetyLevel as SafetyLevel) ?? "caution",
-    requiresHardware: Boolean(parsed.requiresHardware),
-    simulatorSupported: Boolean(parsed.simulatorSupported),
-    explanation: String(parsed.explanation ?? "Parsed by Gemini"),
+    deviceType: (normalized.deviceType as DeviceType) ?? "unknown",
+    deviceId: normalized.deviceId,
+    action: normalized.action,
+    target: normalized.target,
+    value: normalized.value,
+    durationMs: normalized.durationMs,
+    safetyLevel: (normalized.safetyLevel as SafetyLevel) ?? "caution",
+    requiresHardware: normalized.requiresHardware,
+    simulatorSupported: normalized.simulatorSupported,
+    explanation: normalized.explanation,
+  };
+}
+
+// ── Azure parser ─────────────────────────────────────────────────────────────
+async function azureParse(
+  text: string,
+  commandId: string,
+): Promise<DeviceCommand> {
+  const cfg = getProviderConfig("azure");
+  if (!cfg || !cfg.apiKey || !cfg.endpoint) {
+    throw new Error("Azure OpenAI not configured");
+  }
+
+  const { OpenAI } = await import("openai");
+  const client = new OpenAI({
+    apiKey: cfg.apiKey,
+    baseURL: cfg.endpoint,
+    defaultQuery: cfg.deploymentName
+      ? { "api-version": "2024-06-01" }
+      : undefined,
+    defaultHeaders: cfg.deploymentName
+      ? { "api-key": cfg.apiKey }
+      : undefined,
+  });
+
+  const prompt = buildPrompt(text);
+  const chat = await client.chat.completions.create({
+    model: cfg.modelName || "gpt-4o-mini",
+    messages: [
+      { role: "system", content: "You are a structured command parser for edge devices." },
+      { role: "user", content: prompt },
+    ],
+    temperature: 0.1,
+    max_tokens: 256,
+  });
+
+  const raw = (chat.choices[0].message.content ?? "")
+    .trim()
+    .replace(/^```json?\s*/i, "")
+    .replace(/\s*```$/, "");
+  const parsed = JSON.parse(raw);
+  const normalized = normalizeParseResult(parsed, "azure");
+
+  return {
+    id: commandId,
+    deviceType: (normalized.deviceType as DeviceType) ?? "unknown",
+    deviceId: normalized.deviceId,
+    action: normalized.action,
+    target: normalized.target,
+    value: normalized.value,
+    durationMs: normalized.durationMs,
+    safetyLevel: (normalized.safetyLevel as SafetyLevel) ?? "caution",
+    requiresHardware: normalized.requiresHardware,
+    simulatorSupported: normalized.simulatorSupported,
+    explanation: normalized.explanation,
   };
 }
 
@@ -618,23 +660,25 @@ router.post("/parse-command", async (req: Request, res: Response) => {
     const text = body.text;
     const requestedMode = body.forceMode ?? "auto";
 
-    const hasGemini =
-      !!(process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY) &&
-      requestedMode !== "mock";
-
-    let parserMode: ParserMode = hasGemini ? "gemini" : "mock";
+    const providerLabel = detectAvailableProvider(requestedMode);
+    const providerCfg = getProviderConfig(providerLabel);
+    let parserMode: ParserMode = providerLabel as ParserMode;
     let isFallback = false;
     let command: DeviceCommand;
 
     try {
-      command = hasGemini
-        ? await geminiParse(text, commandId)
-        : mockParse(text, commandId);
+      if (providerLabel === "azure") {
+        command = await azureParse(text, commandId);
+      } else if (providerLabel === "gemini") {
+        command = await geminiParse(text, commandId);
+      } else {
+        command = mockParse(text, commandId);
+      }
     } catch (err) {
       command = mockParse(text, commandId);
       parserMode = "fallback";
       isFallback = true;
-      console.error("[parse-command] Gemini parse failed, using fallback:", err);
+      console.error(`[parse-command] ${providerLabel} parse failed, using fallback:`, err);
     }
 
     // Get current simulator state from session
@@ -670,18 +714,28 @@ router.post("/parse-command", async (req: Request, res: Response) => {
 
     const sessionInfo = getSessionInfo(sessionId)!;
 
-    const confidence =
-      command.deviceType === "unknown"
-        ? 0.35
-        : command.safetyLevel === "blocked"
-          ? 0.92
-          : 0.94;
+    const normalized = normalizeParseResult(
+      {
+        deviceType: command.deviceType,
+        deviceId: command.deviceId,
+        action: command.action,
+        target: command.target,
+        value: command.value,
+        durationMs: command.durationMs,
+        safetyLevel: command.safetyLevel,
+        requiresHardware: command.requiresHardware,
+        simulatorSupported: command.simulatorSupported,
+        explanation: command.explanation,
+      },
+      providerLabel,
+    );
+    const confidence = normalized.confidence;
 
     const notes: string[] = [];
     if (isFallback)
-      notes.push("Gemini parsing failed — deterministic fallback parser used");
-    if (!hasGemini && requestedMode !== "mock")
-      notes.push("No GEMINI_API_KEY or GOOGLE_API_KEY — using mock parser");
+      notes.push(`${providerLabel} parsing failed — deterministic fallback parser used`);
+    if (!providerCfg && requestedMode !== "mock")
+      notes.push(`No ${providerLabel} API key configured — using mock parser`);
     if (requestedMode === "mock")
       notes.push("Mock parser forced by operator setting");
     if (command.safetyLevel === "caution")

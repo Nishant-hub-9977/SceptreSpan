@@ -1,10 +1,10 @@
 import { Router, type IRouter } from "express";
+import { detectAvailableProvider } from "../lib/parserProviders";
 
 const router: IRouter = Router();
 
 function healthPayload() {
-  const parser =
-    process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY ? "gemini" : "mock";
+  const parser = detectAvailableProvider("auto");
 
   return {
     ok: true,

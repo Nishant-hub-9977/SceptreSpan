@@ -15,7 +15,7 @@ export const HealthCheckResponse = zod.object({
   service: zod.string(),
   version: zod.string(),
   auth: zod.string(),
-  parserMode: zod.enum(["gemini", "mock", "fallback", "unconfigured"]),
+  parserMode: zod.enum(["gemini", "mock", "fallback", "azure", "unconfigured"]),
   persistenceMode: zod.enum(["database", "server-session", "local-fallback"]),
   hardwareMode: zod.enum(["disabled"]),
   safetyGate: zod.enum(["active"]),
@@ -28,7 +28,7 @@ export const HealthCheckResponse = zod.object({
  * @summary Get parser and system status
  */
 export const GetStatusResponse = zod.object({
-  parserMode: zod.enum(["gemini", "mock"]),
+  parserMode: zod.enum(["gemini", "mock", "azure", "fallback"]),
   persistenceMode: zod.enum(["database", "server-session", "local-fallback"]),
 });
 
