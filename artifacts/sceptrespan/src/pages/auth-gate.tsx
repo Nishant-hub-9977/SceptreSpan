@@ -68,7 +68,7 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] text-muted-foreground/50 tracking-[0.2em] uppercase hidden sm:block">
+          <span className="font-mono text-[10px] text-muted-foreground/60 tracking-[0.2em] uppercase hidden sm:block">
             governed ai command bridge
           </span>
           <button
@@ -147,12 +147,12 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
           {onGuest && (
             <button
               onClick={onGuest}
-              className="text-muted-foreground/60 hover:text-foreground text-xs font-mono tracking-wide underline underline-offset-4 transition-colors"
+              className="text-muted-foreground/70 hover:text-foreground text-xs font-mono tracking-wide underline underline-offset-4 transition-colors"
             >
               Continue as Guest
             </button>
           )}
-          <p className="text-muted-foreground/50 text-xs font-mono tracking-wide">
+          <p className="text-muted-foreground/60 text-xs font-mono tracking-wide">
             Secure account access · Operator-scoped workspace
           </p>
 
@@ -166,7 +166,7 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
 
       {/* ── Feature grid ─────────────────────────────────────────────────── */}
       <section className="px-6 py-14 max-w-4xl mx-auto w-full">
-        <p className="text-center font-mono text-[10px] text-muted-foreground/40 tracking-[0.2em] uppercase mb-10">
+        <p className="text-center font-mono text-[10px] text-muted-foreground/55 tracking-[0.2em] uppercase mb-10">
           Command Architecture
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -178,7 +178,7 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
               whileInView="visible"
               viewport={{ once: true, margin: "-40px" }}
               variants={CARD_VARIANTS}
-              className="rounded-xl border border-border/50 bg-card/70 p-6 hover:border-emerald-700/30 dark:hover:border-emerald-500/30 hover:bg-card transition-all"
+              className="rounded-xl border border-border/50 bg-card/70 p-6 hover:border-emerald-700/30 dark:hover:border-emerald-500/30 hover:bg-card hover:shadow-sm transition-all hover-lift"
             >
               <div className="mb-4 w-9 h-9 rounded-lg bg-emerald-700/10 dark:bg-emerald-500/10 border border-emerald-700/20 dark:border-emerald-500/20 flex items-center justify-center">
                 <Icon className="h-4.5 w-4.5 text-emerald-700 dark:text-emerald-400" />
@@ -200,7 +200,7 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
             "Hardware execution gated",
             "Audit-secured command history",
           ].map((item, i) => (
-            <span key={i} className="font-mono text-[10px] text-muted-foreground/40 tracking-[0.12em] uppercase flex items-center gap-2">
+            <span key={i} className="font-mono text-[10px] text-muted-foreground/50 tracking-[0.12em] uppercase flex items-center gap-2">
               {i > 0 && <span className="text-border/80">·</span>}
               {item}
             </span>
@@ -210,7 +210,7 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
 
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="border-t border-border/40 px-6 py-4 text-center">
-        <p className="font-mono text-[10px] text-muted-foreground/30 tracking-[0.15em] uppercase">
+        <p className="font-mono text-[10px] text-muted-foreground/45 tracking-[0.15em] uppercase">
           SceptreSpan · Governed AI command bridge · Simulator-first · Audit-secured · Hardware-gated
         </p>
       </footer>

@@ -61,7 +61,7 @@
   --secondary-foreground: 240 20% 20%;
 
   --muted: 38 15% 92%;
-  --muted-foreground: 220 12% 44%;
+  --muted-foreground: 220 12% 38%;
 
   --accent: 155 60% 26%;
   --accent-foreground: 0 0% 98%;
@@ -92,7 +92,7 @@
   --secondary-foreground: 40 18% 88%;
 
   --muted: 145 18% 12%;
-  --muted-foreground: 145 7% 52%;    /* #7A8C80 muted green-grey */
+  --muted-foreground: 145 7% 58%;    /* #8A9A90 muted green-grey */
 
   --accent: 148 58% 39%;
   --accent-foreground: 40 18% 88%;
@@ -133,6 +133,22 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
     background-repeat: repeat;
     background-size: 180px 180px;
+  }
+
+  .hover-lift {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  .dark .hover-lift:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .focus-ring:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.4);
   }
 }
 

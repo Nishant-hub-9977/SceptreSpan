@@ -54,7 +54,7 @@ function makeBackground(variant: CinematicVariant): CSSProperties {
   } else {
     // Uniform semi-transparent veil — image shows subtly in card margins and
     // through the semi-transparent section backgrounds (bg-card/50, bg-card/60).
-    veil = `linear-gradient(hsl(var(--background) / 0.74), hsl(var(--background) / 0.74))`;
+    veil = `linear-gradient(hsl(var(--background) / 0.82), hsl(var(--background) / 0.82))`;
   }
 
   return {

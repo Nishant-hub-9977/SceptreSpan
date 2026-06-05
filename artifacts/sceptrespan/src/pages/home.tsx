@@ -328,14 +328,14 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <Hexagon className="h-5 w-5 text-[#FAFAF8]/90" strokeWidth={1.5} />
               <span className="text-sm tracking-[0.18em] font-medium text-[#FAFAF8]">SCEPTRESPAN</span>
-              <span className="hidden lg:inline text-[10px] text-[#FAFAF8]/40 tracking-widest uppercase">
+              <span className="hidden lg:inline text-[10px] text-[#FAFAF8]/50 tracking-widest uppercase">
                 Governed AI Command Bridge
               </span>
             </div>
             <div className="h-4 w-px bg-white/15 hidden sm:block" />
             <div className="hidden sm:flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="hidden md:block text-[10px] uppercase tracking-widest text-[#FAFAF8]/55">
+              <span className="hidden md:block text-[10px] uppercase tracking-widest text-[#FAFAF8]/65">
                 Governance Active
               </span>
             </div>
@@ -352,7 +352,7 @@ export default function Home() {
                 }`}>
                   {isGuest ? "G" : (user?.firstName?.[0] || user?.email?.[0] || "O")}
                 </div>
-                <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/50 max-w-[100px] truncate">
+                <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/60 max-w-[100px] truncate">
                   {isGuest
                     ? "Guest Operator"
                     : user?.firstName
@@ -362,7 +362,7 @@ export default function Home() {
                 <button
                   onClick={isGuest ? exitGuestMode : logout}
                   title={isGuest ? "Exit guest mode" : "Log out"}
-                  className="text-[#FAFAF8]/30 hover:text-red-400 transition-colors ml-0.5"
+                  className="text-[#FAFAF8]/40 hover:text-red-400 transition-colors ml-0.5"
                 >
                   <LogOut className="h-3 w-3" />
                 </button>
@@ -371,7 +371,7 @@ export default function Home() {
             <button
               onClick={toggleTheme}
               title={theme === "dark" ? "Light mode" : "Dark mode"}
-              className="h-8 w-8 flex items-center justify-center border border-white/15 text-[#FAFAF8]/50 hover:text-[#FAFAF8] hover:bg-white/10 transition-colors"
+              className="h-8 w-8 flex items-center justify-center border border-white/15 text-[#FAFAF8]/60 hover:text-[#FAFAF8] hover:bg-white/10 transition-colors"
             >
               {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
@@ -398,7 +398,7 @@ export default function Home() {
           </div>
           <button
             onClick={exitGuestMode}
-            className="text-[10px] font-mono text-amber-600/70 dark:text-amber-400/60 hover:text-amber-700 dark:hover:text-amber-300 underline underline-offset-2 transition-colors shrink-0"
+            className="text-[10px] font-mono text-amber-700 dark:text-amber-400/80 hover:text-amber-800 dark:hover:text-amber-300 underline underline-offset-2 transition-colors shrink-0"
           >
             Sign in
           </button>
@@ -428,14 +428,14 @@ export default function Home() {
                         isBlockedStage ? "text-destructive/80" :
                         isActive ? "text-primary" :
                         isPast ? "text-muted-foreground/60" :
-                        "text-muted-foreground/25"
+                        "text-muted-foreground/40"
                       }`}>{stage.num}</span>
                       <span className={`text-[10px] uppercase tracking-widest font-medium ${
                         isBlockedStage ? "text-destructive" :
                         isActive ? "text-primary font-semibold" :
                         isPast ? "text-muted-foreground/60" :
                         stage.disabled ? "text-muted-foreground/20" :
-                        "text-muted-foreground/35"
+                        "text-muted-foreground/50"
                       }`}>{stage.label}</span>
                       {stage.disabled && (
                         <span className="text-[8px] font-mono text-destructive/40 border border-destructive/20 px-1 py-px ml-0.5">gated</span>
@@ -480,7 +480,7 @@ export default function Home() {
                   {/* Header bar */}
                   <div className="border-b border-border/60 px-6 py-4 flex items-center justify-between bg-secondary/30">
                     <div className="flex items-center gap-2.5">
-                      <Terminal className="h-4 w-4 text-muted-foreground/60" />
+                      <Terminal className="h-4 w-4 text-muted-foreground/70" />
                       <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                         Command Console
                       </span>
@@ -491,7 +491,7 @@ export default function Home() {
                         {parserPref === "mock" && <span className="opacity-50 ml-1">(forced)</span>}
                       </Badge>
                       {sessionMeta && (
-                        <span className="text-[10px] font-mono text-muted-foreground/30">
+                        <span className="text-[10px] font-mono text-muted-foreground/45">
                           T={metrics.currentLogicalTime}
                         </span>
                       )}
@@ -501,7 +501,7 @@ export default function Home() {
                   {/* Body */}
                   <div className="p-6 md:p-8 space-y-5">
                     <div>
-                      <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground/55 font-medium mb-3">
+                      <label className="block text-[11px] uppercase tracking-[0.2em] text-muted-foreground/65 font-medium mb-3">
                         Declared Intent
                       </label>
                       <Textarea
@@ -532,7 +532,7 @@ export default function Home() {
                       <button
                         onClick={handleClearSession}
                         disabled={isPending}
-                        className="text-[11px] font-mono text-muted-foreground/35 hover:text-muted-foreground transition-colors flex items-center gap-1.5 disabled:opacity-40"
+                        className="text-[11px] font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors flex items-center gap-1.5 disabled:opacity-40"
                       >
                         <Trash2 className="h-3 w-3" /> Clear session
                       </button>
@@ -552,7 +552,7 @@ export default function Home() {
 
                     {/* Sample commands — quiet, collapsed by default */}
                     <details className="group">
-                      <summary className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/30 cursor-pointer hover:text-muted-foreground/55 transition-colors list-none flex items-center gap-1.5 select-none">
+                      <summary className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/45 cursor-pointer hover:text-muted-foreground/65 transition-colors list-none flex items-center gap-1.5 select-none">
                         <ChevronRight className="h-3 w-3 transition-transform group-open:rotate-90" />
                         Sample commands
                       </summary>
@@ -590,7 +590,7 @@ export default function Home() {
 
                   {/* Header */}
                   <div className="border-b border-border/60 px-5 py-4 bg-secondary/30 relative z-10 flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-muted-foreground/55" />
+                    <Shield className="h-4 w-4 text-muted-foreground/70" />
                     <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                       Governance Assessment
                     </span>
@@ -617,7 +617,7 @@ export default function Home() {
                       }`}>
                         {decision.decision.replace(/-/g, " ")}
                       </span>
-                      <span className="ml-auto text-[9px] font-mono text-muted-foreground/35 flex gap-2">
+                      <span className="ml-auto text-[9px] font-mono text-muted-foreground/50 flex gap-2">
                         <span className="text-primary/60">{decision.passCount} pass</span>
                         {decision.failCount > 0 && <span className="text-destructive/60">{decision.failCount} fail</span>}
                       </span>
@@ -654,7 +654,7 @@ export default function Home() {
                                 <div className="text-[11px] font-mono font-semibold text-foreground/85 leading-tight">
                                   {art.article}
                                 </div>
-                                <div className="text-[10px] text-muted-foreground/55 leading-snug mt-0.5">
+                                <div className="text-[10px] text-muted-foreground/65 leading-snug mt-0.5">
                                   {art.reason}
                                 </div>
                               </div>
@@ -662,13 +662,13 @@ export default function Home() {
                           ))}
                         </AnimatePresence>
                         {decision.finalReason && (
-                          <div className="pt-3 text-[10px] font-mono text-muted-foreground/40 italic">
+                          <div className="pt-3 text-[10px] font-mono text-muted-foreground/55 italic">
                             {decision.finalReason}
                           </div>
                         )}
                       </div>
                     ) : (
-                      <div className="flex items-center justify-center min-h-[220px] text-[11px] font-mono text-muted-foreground/25 italic text-center px-4 leading-relaxed">
+                      <div className="flex items-center justify-center min-h-[220px] text-[11px] font-mono text-muted-foreground/45 italic text-center px-4 leading-relaxed">
                         Article assessment will appear after submitting a command to governance.
                       </div>
                     )}
@@ -677,7 +677,7 @@ export default function Home() {
                   {/* Parsed command — collapsible secondary */}
                   {command && (
                     <details className="border-t border-border/40 relative z-10 group/cmd">
-                      <summary className="px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/35 cursor-pointer hover:text-muted-foreground/60 transition-colors list-none flex items-center gap-1.5 bg-secondary/20 select-none">
+                      <summary className="px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/50 cursor-pointer hover:text-muted-foreground/70 transition-colors list-none flex items-center gap-1.5 bg-secondary/20 select-none">
                         <Cpu className="h-3 w-3" />
                         <ChevronRight className="h-3 w-3 transition-transform group-open/cmd:rotate-90" />
                         Parsed command
@@ -706,7 +706,7 @@ export default function Home() {
                 <h2 className="font-display text-3xl md:text-4xl font-medium text-foreground">
                   Virtual Device Simulator
                 </h2>
-                <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-muted-foreground/45 mt-2">
+                <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-muted-foreground/60 mt-2">
                   Pre-execution state · Simulator-first architecture · No physical execution
                 </p>
               </div>
@@ -718,7 +718,7 @@ export default function Home() {
                   variant="ghost"
                   size="sm"
                   onClick={copySimSnapshot}
-                  className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/35 hover:text-muted-foreground"
+                  className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/50 hover:text-muted-foreground"
                 >
                   <Copy className="h-2.5 w-2.5" />
                   {copiedSim ? "Copied" : "Snapshot"}
@@ -731,7 +731,7 @@ export default function Home() {
 
               {/* SENSORS */}
               <div className="space-y-3">
-                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/60 pb-2 border-b border-border/50">
                   Sensors
                 </h4>
                 <SimCard icon={<Thermometer className="h-4 w-4" />} name="Temp Sensor" deviceId="temp-sensor-1"
@@ -748,7 +748,7 @@ export default function Home() {
 
               {/* ACTUATORS */}
               <div className="space-y-3">
-                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/60 pb-2 border-b border-border/50">
                   Actuators
                 </h4>
                 <SimCard icon={<ChevronRight className="h-4 w-4" />} name="Servo Arm" deviceId="servo-arm-1"
@@ -765,7 +765,7 @@ export default function Home() {
 
               {/* NETWORK NODES */}
               <div className="space-y-3">
-                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/60 pb-2 border-b border-border/50">
                   Network Nodes
                 </h4>
                 <SimCard icon={<Wifi className="h-4 w-4" />} name="ESP32 Node" deviceId="esp32-node-1"
@@ -778,7 +778,7 @@ export default function Home() {
 
               {/* SECURITY DEVICES */}
               <div className="space-y-3">
-                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/45 pb-2 border-b border-border/50">
+                <h4 className="text-[10px] font-mono font-bold uppercase tracking-[0.28em] text-muted-foreground/60 pb-2 border-b border-border/50">
                   Security Devices
                 </h4>
                 <SimCard icon={<Camera className="h-4 w-4" />} name="Security Cam" deviceId="cam-pantilt-1"
@@ -816,24 +816,24 @@ export default function Home() {
                   {/* Ledger header */}
                   <div className="border-b border-border/60 px-5 py-4 flex items-center justify-between bg-secondary/30">
                     <div className="flex items-center gap-2.5">
-                      <FileText className="h-4 w-4 text-muted-foreground/55" strokeWidth={1.5} />
+                      <FileText className="h-4 w-4 text-muted-foreground/70" strokeWidth={1.5} />
                       <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                         Immutable Record
                       </span>
                       {localEvents.length > 0 && (
-                        <span className="text-[9px] bg-secondary border border-border/40 px-1.5 py-0.5 font-mono text-muted-foreground/45">
+                        <span className="text-[9px] bg-secondary border border-border/40 px-1.5 py-0.5 font-mono text-muted-foreground/60">
                           {localEvents.length} events
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-1">
                       <Button variant="ghost" size="sm" onClick={copyAudit}
-                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/40 hover:text-foreground"
+                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/55 hover:text-foreground"
                         disabled={localEvents.length === 0}>
                         <Copy className="h-2.5 w-2.5" />{copiedAudit ? "Copied" : "Copy"}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={exportAudit}
-                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/40 hover:text-foreground"
+                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/55 hover:text-foreground"
                         disabled={localEvents.length === 0}>
                         <Download className="h-2.5 w-2.5" /> Export
                       </Button>
@@ -848,7 +848,7 @@ export default function Home() {
                   {/* Ledger entries */}
                   <div className="max-h-[480px] overflow-y-auto">
                     {localEvents.length === 0 ? (
-                      <div className="py-16 text-center text-[11px] font-mono text-muted-foreground/22 italic">
+                      <div className="py-16 text-center text-[11px] font-mono text-muted-foreground/40 italic">
                         No records yet. Submit a command to begin.
                       </div>
                     ) : (
@@ -876,17 +876,17 @@ export default function Home() {
       <footer className="border-t"
         style={{ backgroundColor: theme === "dark" ? "#080D0B" : "#1C1C2E", borderColor: theme === "dark" ? "rgba(0,196,180,0.12)" : "rgba(255,255,255,0.08)" }}>
         <div className="max-w-[1440px] mx-auto px-6 md:px-8 py-3 flex items-center justify-between gap-4 flex-wrap">
-          <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/22 tracking-wider uppercase">
+          <span className="hidden sm:block text-[10px] font-mono text-[#FAFAF8]/40 tracking-wider uppercase">
             SceptreSpan · Governed AI Command Bridge · Simulator-first · Hardware-gated · Audit-secured
           </span>
           <div className="flex items-center gap-6 text-[10px] font-mono uppercase tracking-widest">
-            <span className="text-[#FAFAF8]/35">Commands: {metrics.totalCommands}</span>
-            <span className="text-[#FAFAF8]/15">·</span>
-            <span className="text-emerald-400/45">Approved: {metrics.approvedCount}</span>
-            <span className="text-[#FAFAF8]/15">·</span>
-            <span className="text-red-400/45">Blocked: {metrics.blockedCount}</span>
-            <span className="text-[#FAFAF8]/15">·</span>
-            <span className="text-[#FAFAF8]/25">T={metrics.currentLogicalTime}</span>
+            <span className="text-[#FAFAF8]/55">Commands: {metrics.totalCommands}</span>
+            <span className="text-[#FAFAF8]/30">·</span>
+            <span className="text-emerald-400/65">Approved: {metrics.approvedCount}</span>
+            <span className="text-[#FAFAF8]/30">·</span>
+            <span className="text-red-400/65">Blocked: {metrics.blockedCount}</span>
+            <span className="text-[#FAFAF8]/30">·</span>
+            <span className="text-[#FAFAF8]/45">T={metrics.currentLogicalTime}</span>
           </div>
         </div>
       </footer>
@@ -919,8 +919,8 @@ export default function Home() {
                 </div>
                 <div className="border border-border/50 bg-background/60 p-3 space-y-2">
                   <div className="flex items-center gap-2">
-                    <Link className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
-                    <span className="text-[10px] font-mono text-muted-foreground/70 break-all leading-relaxed flex-1">
+                    <Link className="h-3.5 w-3.5 text-muted-foreground/65 shrink-0" />
+                    <span className="text-[10px] font-mono text-muted-foreground/80 break-all leading-relaxed flex-1">
                       {shareLink}
                     </span>
                   </div>
@@ -931,12 +931,12 @@ export default function Home() {
                   </Button>
                 </div>
                 {shareExpiry && (
-                  <p className="text-[10px] font-mono text-muted-foreground/40 flex items-center gap-1.5">
+                  <p className="text-[10px] font-mono text-muted-foreground/55 flex items-center gap-1.5">
                     <Clock className="h-3 w-3" /> Expires: {shareExpiry}
                   </p>
                 )}
                 <div className="border-t border-border/30 pt-3">
-                  <p className="text-[10px] font-mono text-muted-foreground/40 leading-relaxed">
+                  <p className="text-[10px] font-mono text-muted-foreground/55 leading-relaxed">
                     This link captures a snapshot of the current audit trail. New events will not appear in the shared view. The link expires after 24 hours.
                   </p>
                 </div>
@@ -965,7 +965,7 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button className="h-8 px-3 flex items-center gap-1.5 border border-white/15 text-[#FAFAF8]/50 hover:text-[#FAFAF8] hover:bg-white/10 transition-colors text-[11px] font-mono">
+        <button className="h-8 px-3 flex items-center gap-1.5 border border-white/15 text-[#FAFAF8]/60 hover:text-[#FAFAF8] hover:bg-white/10 transition-colors text-[11px] font-mono">
           <Settings className="h-3.5 w-3.5" /> Settings
         </button>
       </DialogTrigger>
@@ -1001,15 +1001,15 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
           <div className="space-y-1.5">
             <p className="text-xs font-mono font-semibold text-foreground/80 uppercase tracking-wider">Persistence</p>
             <div className="flex items-center gap-2 text-xs font-mono">
-              <Server className="h-3.5 w-3.5 text-muted-foreground/50" />
-              <span className="text-muted-foreground/70">
+              <Server className="h-3.5 w-3.5 text-muted-foreground/65" />
+              <span className="text-muted-foreground/80">
                 {persistenceMode === "database" ? "PostgreSQL Database" :
                  persistenceMode === "server-session" ? "Server Session (in-memory)" :
                  "Local (client-side)"}
               </span>
             </div>
             {sessionMeta && (
-              <div className="text-[10px] font-mono text-muted-foreground/40 pl-5">
+              <div className="text-[10px] font-mono text-muted-foreground/55 pl-5">
                 {sessionMeta.totalCommands} commands this session · T={sessionMeta.currentLogicalTime}
               </div>
             )}
@@ -1017,10 +1017,10 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
 
           {/* Architecture note */}
           <div className="border border-border/40 bg-secondary/30 p-3 space-y-1.5">
-            <p className="text-[10px] font-mono font-semibold text-muted-foreground/60 uppercase tracking-wider">
+            <p className="text-[10px] font-mono font-semibold text-muted-foreground/70 uppercase tracking-wider">
               Architecture
             </p>
-            <p className="text-[10px] font-mono text-muted-foreground/50 leading-relaxed">
+            <p className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed">
               Physical execution is permanently gated by governance, simulation, and operator authority. All commands pass through the digital twin before any hardware adapter pathway opens.
             </p>
           </div>
@@ -1062,15 +1062,15 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <span className={`text-[9px] font-mono font-bold uppercase ${color}`}>{evt.eventType}</span>
-            <span className="text-[9px] font-mono text-muted-foreground/35 flex items-center gap-1">
+            <span className="text-[9px] font-mono text-muted-foreground/50 flex items-center gap-1">
               <Clock className="h-2.5 w-2.5" />{new Date(evt.timestamp).toLocaleTimeString()}
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/25 ml-auto">T={evt.logicalTime}</span>
+            <span className="text-[9px] font-mono text-muted-foreground/40 ml-auto">T={evt.logicalTime}</span>
           </div>
-          <div className={`text-[11px] font-mono truncate ${color} opacity-75`}>{evt.summary}</div>
+          <div className={`text-[11px] font-mono truncate ${color}`}>{evt.summary}</div>
         </div>
         {hasDetails && (
-          <div className="shrink-0 text-muted-foreground/30 mt-0.5">
+          <div className="shrink-0 text-muted-foreground/45 mt-0.5">
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </div>
         )}
@@ -1084,7 +1084,7 @@ function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
             transition={{ duration: 0.18 }}
             className="overflow-hidden"
           >
-            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/55 bg-secondary/30">
+            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/65 bg-secondary/30">
               {JSON.stringify(evt.details, null, 2)}
             </pre>
           </motion.div>
@@ -1123,26 +1123,26 @@ function SimCard({ icon, name, deviceId, active, isTargeted, isApproved, isBlock
             : { borderColor: "rgba(255,255,255,0.06)" }
       }
       transition={{ duration: 0.5 }}
-      className={`border p-3 flex flex-col gap-2 bg-background/40 relative overflow-hidden ${
+      className={`border p-3 flex flex-col gap-2 bg-background/50 relative overflow-hidden hover:bg-card/50 hover:shadow-sm transition-all ${
         wasBlocked ? "border-red-500/25 bg-red-500/5" : "border-border/40"
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className={active && !wasBlocked ? "text-primary/65" : "text-muted-foreground/30"}>{icon}</span>
-        <div className={`h-1.5 w-1.5 rounded-full ${
-          wasBlocked ? "bg-red-500" :
-          didUpdate ? "bg-primary animate-pulse" :
-          active ? "bg-emerald-600 dark:bg-emerald-500" :
-          "bg-muted-foreground/20"
+        <span className={active && !wasBlocked ? "text-primary/75" : "text-muted-foreground/45"}>{icon}</span>
+        <div className={`h-2 w-2 rounded-full border ${
+          wasBlocked ? "bg-red-500 border-red-400" :
+          didUpdate ? "bg-primary border-primary/60 animate-pulse" :
+          active ? "bg-emerald-600 dark:bg-emerald-500 border-emerald-400/40" :
+          "bg-muted-foreground/20 border-muted-foreground/10"
         }`} />
       </div>
       <div>
         <div className="text-[10px] font-mono font-semibold text-foreground/80 leading-tight">{name}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/30">{deviceId}</div>
+        <div className="text-[9px] font-mono text-muted-foreground/45">{deviceId}</div>
       </div>
       <div>
         <div className={`text-sm font-mono font-bold ${valueColor}`}>{value}</div>
-        <div className="text-[9px] font-mono text-muted-foreground/35">{sub}</div>
+        <div className="text-[9px] font-mono text-muted-foreground/50">{sub}</div>
       </div>
       {wasBlocked && <XCircle className="absolute top-1.5 right-1.5 h-3 w-3 text-red-400/55" />}
     </motion.div>
