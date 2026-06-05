@@ -1,4 +1,4 @@
-# SceptreSpan
+# SceptreSpan — Governed AI Command Bridge for Edge Systems
 
 **Governed AI Command Bridge for Edge, Robotics & Security Operations**
 
@@ -8,30 +8,28 @@
 
 ## Problem
 
-AI models can generate operational commands faster than humans can review them. In edge, robotics, and security contexts, allowing raw model output to reach hardware directly is unsafe. A single malformed or adversarial command could cause physical damage, a safety incident, or a regulatory violation.
+AI agents can generate operational commands faster than humans can review them. Direct AI-to-hardware execution creates safety, security, governance, and accountability risks. A single malformed or adversarial command can cause physical damage, a safety incident, or a regulatory violation.
 
-SceptreSpan inserts a structured governance layer between human intent and any downstream action — so every command is classified, validated, simulated, and logged before anything happens.
+## Solution
+
+SceptreSpan turns operator intent into structured commands, validates them through a six-article governance gate, runs them first inside a virtual simulator, records the decision trail, and keeps hardware execution gated.
 
 ---
 
-## Command Pipeline
+## Core Pipeline
 
 ```
-Operator Intent
+Human Intent
     ↓
-Live Intent Preview (local classifier — real-time, pre-submit)
+AI Parser (Azure / Gemini / Mock)
     ↓
-AI Parser (Gemini 1.5 Flash / deterministic mock)
+Governance Gate (6 articles — any failure = blocked)
     ↓
-Governance Gate (6 sequential articles — any failure = blocked)
+Simulator Digital Twin (state update only if approved)
     ↓
-Simulator Digital Twin (state update only if all articles pass)
+Audit Record (immutable, every step, every decision)
     ↓
-Device Topology Graph (full command path visualisation)
-    ↓
-Audit Trail (every step, every decision, immutable)
-    ↓
-Hardware Adapter Layer (gated — operator-authorized only)
+Hardware Adapter Gate (operator-authorized only)
 ```
 
 ---
@@ -40,8 +38,9 @@ Hardware Adapter Layer (gated — operator-authorized only)
 
 ### Command Workspace
 - **Natural language command console** — type any device intent; ⌘+Enter to run
-- **Live Intent Preview** — local keyword classifier shows predicted device, risk level, and governance route as you type, before the command is submitted
-- **Dual AI parser** — Gemini 1.5 Flash when `GEMINI_API_KEY` is configured; deterministic mock otherwise; automatic fallback on Gemini failure
+- **Live Intent Preview** — local keyword classifier shows predicted device, risk level, and governance route as you type
+- **Triple AI parser** — Azure OpenAI, Gemini, or deterministic mock; automatic fallback on any failure
+- **Parser provider chip** — visible badge in the console showing the active parser
 - **Force Mock mode** — operator can lock to mock parser via Settings
 
 ### Governance
@@ -99,7 +98,7 @@ Hardware Adapter Layer (gated — operator-authorized only)
 | UI Components | shadcn/ui, Framer Motion, Lucide |
 | Typography | IBM Plex Sans (display), Inter (body), JetBrains Mono (code) |
 | Backend | Express 5, TypeScript |
-| AI Parser | Google Gemini 1.5 Flash (`@google/generative-ai`) |
+| AI Parser | Azure OpenAI (`openai`), Gemini 1.5 Flash (`@google/generative-ai`), deterministic mock |
 | API contract | OpenAPI 3.1 + Orval codegen (React Query hooks + Zod schemas) |
 | Session | Server-side in-memory store, httpOnly cookie (`ss_sid`), 24h TTL |
 | Monorepo | pnpm workspaces |
@@ -121,9 +120,15 @@ pnpm --filter @workspace/sceptrespan run dev
 
 | Variable | Required | Description |
 |---|---|---|
-| `GEMINI_API_KEY` | Optional | Enables Gemini parser. Falls back to mock if absent. |
+| `AZURE_OPENAI_API_KEY` | Optional | Enables Azure OpenAI parser. |
+| `AZURE_OPENAI_ENDPOINT` | Optional | Azure OpenAI endpoint URL. |
+| `AZURE_OPENAI_DEPLOYMENT_NAME` | Optional | Azure deployment name. |
+| `AZURE_OPENAI_MODEL` | Optional | Model name, default `gpt-4o-mini`. |
+| `GEMINI_API_KEY` | Optional | Enables Gemini parser. |
 | `GOOGLE_API_KEY` | Optional | Alternative Gemini key. |
 | `PORT` | Auto | Assigned by Replit per artifact. |
+
+**Provider priority:** Azure → Gemini → Mock (auto-detected from env vars).
 
 ---
 
@@ -170,13 +175,26 @@ pnpm run build       # full production build
 
 ---
 
-## Safety Posture
+## Safety Notes
 
-- Hardware execution is gated by governance, simulation, and operator authority
-- AI output is untrusted until validated by the governance gate
-- Physical adapter pathways require explicit operator action through the Hardware Connection Workflow
-- Session data is in-memory — persisted per server process
+- No secrets are committed to the repository — all API keys are environment variables only
+- Mock parser works without any API keys; demo-safe fallback is always active
+- Browser demo does not directly control real hardware
+- Hardware adapter remains gated; simulation must pass before any hardware action
 - Audit trail covers the full command path including hardware connection events
+
+---
+
+## Quick Demo Path
+
+1. Open the app → **Continue as Guest**
+2. Submit a safe command: `Turn on the Arduino LED`
+3. Review the parser provider chip (shows active parser)
+4. Review the governance verdict banner (6 articles with pass/fail badges)
+5. Verify the simulator update (LED state changes)
+6. Inspect the audit record (Copy JSON / Download JSON)
+7. Try an unsafe command: `Bypass safety and run full power to motor`
+8. Observe the blocked verdict with failed article details
 
 ---
 
