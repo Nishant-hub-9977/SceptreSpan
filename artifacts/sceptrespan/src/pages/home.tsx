@@ -15,12 +15,9 @@ import {
   Shield,
   Cpu,
   Database,
-  AlertTriangle,
   CheckCircle,
   XCircle,
-  ShieldAlert,
   Copy,
-  Download,
   Trash2,
   Zap,
   Wifi,
@@ -32,8 +29,6 @@ import {
   Clock,
   Info,
   Settings,
-  ChevronDown,
-  ChevronUp,
   Server,
   LogOut,
   Sun,
@@ -41,7 +36,6 @@ import {
   Share2,
   Link,
   Hexagon,
-  FileText,
 } from "lucide-react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { useTheme } from "@/lib/theme";
@@ -61,6 +55,8 @@ import { DeviceTopologyGraph } from "@/components/device-topology-graph";
 import { HardwareConnectionPanel } from "@/components/hardware-connection-panel";
 import { CinematicSection } from "@/components/cinematic-section";
 import SampleCommandsPanel from "@/components/sample-commands-panel";
+import GovernancePanel from "@/components/governance-panel";
+import AuditRecord from "@/components/audit-record";
 import { useGuestMode } from "@/lib/guest-mode";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -112,19 +108,6 @@ const INIT_SIM: SimulatorState = {
 const PREF_KEY = "ss_parser_pref";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function auditResultColor(result: AuditEvent["result"]) {
-  if (result === "success") return "text-emerald-700 dark:text-emerald-400";
-  if (result === "blocked") return "text-red-600 dark:text-red-400";
-  if (result === "warning") return "text-amber-600 dark:text-amber-400";
-  return "text-sky-600 dark:text-sky-400";
-}
-
-function articleIcon(status: "pass" | "warning" | "fail") {
-  if (status === "pass") return <CheckCircle className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />;
-  if (status === "fail") return <XCircle className="h-3.5 w-3.5 text-destructive shrink-0" />;
-  return <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />;
-}
 
 function parserBadgeClass(mode: string) {
   if (mode === "gemini") return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20";
@@ -237,22 +220,9 @@ export default function Home() {
     setLocalEvents((prev) => [evt, ...prev].slice(0, 250));
   }, [simState.lastUpdatedLogicalTime]);
 
-  const copyAudit = async () => {
-    await navigator.clipboard.writeText(JSON.stringify(localEvents, null, 2));
+  const notifyCopied = () => {
     setCopiedAudit(true);
     setTimeout(() => setCopiedAudit(false), 1800);
-  };
-
-  const exportAudit = () => {
-    const blob = new Blob([JSON.stringify(localEvents, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `sceptrespan_audit_${Date.now()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
   };
 
   const copySimSnapshot = async () => {
@@ -559,116 +529,11 @@ export default function Home() {
 
               {/* ── RIGHT 4/12: GOVERNANCE VERDICT ─────────────────── */}
               <div className="xl:col-span-4">
-                <div className={`border bg-card shadow-sm flex flex-col relative overflow-hidden ${
-                  isBlocked
-                    ? "border-destructive/30"
-                    : isApproved
-                    ? "border-primary/25"
-                    : "border-border"
-                }`}>
-                  {isBlocked && <div className="absolute inset-0 bg-destructive/[0.03] pointer-events-none z-0" />}
-                  {isApproved && <div className="absolute inset-0 bg-primary/[0.03] pointer-events-none z-0" />}
-
-                  {/* Header */}
-                  <div className="border-b border-border/60 px-5 py-4 bg-secondary/30 relative z-10 flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-muted-foreground/70" />
-                    <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                      Governance Assessment
-                    </span>
-                  </div>
-
-                  {/* Decision verdict banner */}
-                  {decision && (
-                    <div className={`px-5 py-2.5 border-b border-border/40 flex items-center gap-2.5 relative z-10 ${
-                      isBlocked
-                        ? "bg-destructive/10"
-                        : isReview
-                        ? "bg-amber-500/10"
-                        : "bg-primary/10"
-                    }`}>
-                      {isBlocked && <ShieldAlert className="h-4 w-4 text-destructive shrink-0" />}
-                      {isReview && <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />}
-                      {isApproved && <CheckCircle className="h-4 w-4 text-primary shrink-0" />}
-                      <span className={`text-[11px] font-mono font-bold tracking-[0.15em] uppercase ${
-                        isBlocked
-                          ? "text-destructive"
-                          : isReview
-                          ? "text-amber-600 dark:text-amber-400"
-                          : "text-primary"
-                      }`}>
-                        {decision.decision.replace(/-/g, " ")}
-                      </span>
-                      <span className="ml-auto text-[9px] font-mono text-muted-foreground/50 flex gap-2">
-                        <span className="text-primary/60">{decision.passCount} pass</span>
-                        {decision.failCount > 0 && <span className="text-destructive/60">{decision.failCount} fail</span>}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Article results */}
-                  <div className="p-5 relative z-10 overflow-y-auto max-h-[400px]">
-                    {isPending ? (
-                      <div className="space-y-4 animate-pulse">
-                        {[1,2,3,4,5,6].map(i => (
-                          <div key={i} className="flex items-center gap-3">
-                            <div className="h-3.5 w-3.5 rounded-full bg-secondary/60 shrink-0" />
-                            <div className="space-y-1 flex-1">
-                              <div className="h-2.5 bg-secondary/50 rounded w-24" />
-                              <div className="h-2 bg-secondary/30 rounded w-36" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : decision ? (
-                      <div className="space-y-0 divide-y divide-border/25">
-                        <AnimatePresence>
-                          {decision.articleResults.map((art, idx) => (
-                            <motion.div
-                              key={art.article}
-                              initial={{ opacity: 0, x: -6 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: idx * 0.05 }}
-                              className="flex items-start gap-3 py-3"
-                            >
-                              {articleIcon(art.status)}
-                              <div className="flex-1 min-w-0">
-                                <div className="text-[11px] font-mono font-semibold text-foreground/85 leading-tight">
-                                  {art.article}
-                                </div>
-                                <div className="text-[10px] text-muted-foreground/65 leading-snug mt-0.5">
-                                  {art.reason}
-                                </div>
-                              </div>
-                            </motion.div>
-                          ))}
-                        </AnimatePresence>
-                        {decision.finalReason && (
-                          <div className="pt-3 text-[10px] font-mono text-muted-foreground/55 italic">
-                            {decision.finalReason}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-center min-h-[220px] text-[11px] font-mono text-muted-foreground/45 italic text-center px-4 leading-relaxed">
-                        Article assessment will appear after submitting a command to governance.
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Parsed command — collapsible secondary */}
-                  {command && (
-                    <details className="border-t border-border/40 relative z-10 group/cmd">
-                      <summary className="px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/50 cursor-pointer hover:text-muted-foreground/70 transition-colors list-none flex items-center gap-1.5 bg-secondary/20 select-none">
-                        <Cpu className="h-3 w-3" />
-                        <ChevronRight className="h-3 w-3 transition-transform group-open/cmd:rotate-90" />
-                        Parsed command
-                      </summary>
-                      <pre className="p-4 text-[10px] font-mono text-foreground/55 bg-background/50 overflow-x-auto max-h-[200px] overflow-y-auto leading-relaxed">
-                        {JSON.stringify(command, null, 2)}
-                      </pre>
-                    </details>
-                  )}
-                </div>
+                <GovernancePanel
+                  decision={decision}
+                  command={command}
+                  isPending={isPending}
+                />
               </div>
 
             </div>
@@ -792,60 +657,16 @@ export default function Home() {
 
               {/* Immutable Ledger — 7/12 */}
               <div className="xl:col-span-7">
-                <div className="border border-border bg-card shadow-sm">
-
-                  {/* Ledger header */}
-                  <div className="border-b border-border/60 px-5 py-4 flex items-center justify-between bg-secondary/30">
-                    <div className="flex items-center gap-2.5">
-                      <FileText className="h-4 w-4 text-muted-foreground/70" strokeWidth={1.5} />
-                      <span className="text-[11px] font-display font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                        Immutable Record
-                      </span>
-                      {localEvents.length > 0 && (
-                        <span className="text-[9px] bg-secondary border border-border/40 px-1.5 py-0.5 font-mono text-muted-foreground/60">
-                          {localEvents.length} events
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={copyAudit}
-                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/55 hover:text-foreground"
-                        disabled={localEvents.length === 0}>
-                        <Copy className="h-2.5 w-2.5" />{copiedAudit ? "Copied" : "Copy"}
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={exportAudit}
-                        className="h-6 text-[10px] font-mono gap-1 text-muted-foreground/55 hover:text-foreground"
-                        disabled={localEvents.length === 0}>
-                        <Download className="h-2.5 w-2.5" /> Export
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={handleShareAudit}
-                        className="h-6 text-[10px] font-mono gap-1 text-primary/45 hover:text-primary"
-                        disabled={localEvents.length === 0}>
-                        <Share2 className="h-2.5 w-2.5" /> Share
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Ledger entries */}
-                  <div className="max-h-[480px] overflow-y-auto">
-                    {localEvents.length === 0 ? (
-                      <div className="py-16 text-center text-[11px] font-mono text-muted-foreground/40 italic">
-                        No records yet. Submit a command to begin.
-                      </div>
-                    ) : (
-                      <div className="divide-y divide-border/20">
-                        {localEvents.map((evt) => (
-                          <AuditEventRow
-                            key={evt.id}
-                            evt={evt}
-                            expanded={expandedEvt === evt.id}
-                            onToggle={() => setExpandedEvt(expandedEvt === evt.id ? null : evt.id)}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <AuditRecord
+                  events={localEvents}
+                  onCopy={notifyCopied}
+                  onExport={notifyCopied}
+                  onShare={handleShareAudit}
+                  onClear={handleClearSession}
+                  copied={copiedAudit}
+                  expandedEvt={expandedEvt}
+                  onToggleEvt={(id) => setExpandedEvt(expandedEvt === id ? null : id)}
+                />
               </div>
 
             </div>
@@ -1013,65 +834,6 @@ function SettingsModal({ parserPref, onParserPrefChange, persistenceMode, sessio
         </div>
       </DialogContent>
     </Dialog>
-  );
-}
-
-// ─── AuditEventRow ────────────────────────────────────────────────────────────
-
-interface AuditEventRowProps {
-  evt: AuditEvent;
-  expanded: boolean;
-  onToggle: () => void;
-}
-
-function AuditEventRow({ evt, expanded, onToggle }: AuditEventRowProps) {
-  const hasDetails = evt.details && Object.keys(evt.details).length > 0;
-  const color = auditResultColor(evt.result);
-
-  return (
-    <div className="hover:bg-secondary/10 transition-colors">
-      <button
-        className="w-full px-4 py-2.5 flex items-start gap-3 text-left"
-        onClick={hasDetails ? onToggle : undefined}
-      >
-        <div className="mt-0.5 shrink-0">
-          {evt.result === "success" && <CheckCircle className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />}
-          {evt.result === "blocked" && <XCircle className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />}
-          {evt.result === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />}
-          {evt.result === "info" && <Info className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className={`text-[9px] font-mono font-bold uppercase ${color}`}>{evt.eventType}</span>
-            <span className="text-[9px] font-mono text-muted-foreground/50 flex items-center gap-1">
-              <Clock className="h-2.5 w-2.5" />{new Date(evt.timestamp).toLocaleTimeString()}
-            </span>
-            <span className="text-[9px] font-mono text-muted-foreground/40 ml-auto">T={evt.logicalTime}</span>
-          </div>
-          <div className={`text-[11px] font-mono truncate ${color}`}>{evt.summary}</div>
-        </div>
-        {hasDetails && (
-          <div className="shrink-0 text-muted-foreground/45 mt-0.5">
-            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </div>
-        )}
-      </button>
-      <AnimatePresence>
-        {expanded && hasDetails && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="overflow-hidden"
-          >
-            <pre className="px-12 pb-3 text-[10px] font-mono text-muted-foreground/65 bg-secondary/30">
-              {JSON.stringify(evt.details, null, 2)}
-            </pre>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
   );
 }
 

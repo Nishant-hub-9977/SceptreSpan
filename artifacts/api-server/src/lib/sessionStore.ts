@@ -88,7 +88,7 @@ export function getOrCreateSession(sessionId: string | undefined): {
   if (sessionId && store.has(sessionId)) {
     return { sessionId, data: store.get(sessionId)!, isNew: false };
   }
-  const newId = randomUUID();
+  const newId = sessionId ? sessionId : randomUUID();
   const now = new Date().toISOString();
   const data: SessionData = {
     info: {
