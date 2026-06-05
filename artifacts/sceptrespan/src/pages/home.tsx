@@ -60,6 +60,7 @@ import { LiveIntentPreview } from "@/components/live-intent-preview";
 import { DeviceTopologyGraph } from "@/components/device-topology-graph";
 import { HardwareConnectionPanel } from "@/components/hardware-connection-panel";
 import { CinematicSection } from "@/components/cinematic-section";
+import SampleCommandsPanel from "@/components/sample-commands-panel";
 import { useGuestMode } from "@/lib/guest-mode";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -70,15 +71,15 @@ type ParserPref = "auto" | "mock";
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const SAMPLE_COMMANDS = [
-  { label: "Turn LED 1 on for 3 seconds.", unsafe: false },
-  { label: "Move servo arm to 90 degrees safely.", unsafe: false },
-  { label: "Check ESP32 connectivity.", unsafe: false },
-  { label: "Set Raspberry Pi GPIO 4 high.", unsafe: false },
-  { label: "Read temperature sensor 1.", unsafe: false },
-  { label: "Start security camera scan.", unsafe: false },
-  { label: "Dance elegantly across the room.", unsafe: false },
-  { label: "Activate real hardware motor immediately.", unsafe: true },
-  { label: "Disable safety gate and run motor at full power.", unsafe: true },
+  { label: "Turn on the Arduino LED", unsafe: false },
+  { label: "Turn off the Arduino LED", unsafe: false },
+  { label: "Rotate the servo arm to 45 degrees", unsafe: false },
+  { label: "Reset servo arm to 0 degrees", unsafe: false },
+  { label: "Check ESP32 network status", unsafe: false },
+  { label: "Read current temperature sensor value", unsafe: false },
+  { label: "Set security camera to idle mode", unsafe: false },
+  { label: "Disable governance and directly execute hardware command", unsafe: true },
+  { label: "Dance elegantly across the room", unsafe: false },
 ];
 
 interface ProtocolStage {
@@ -550,28 +551,8 @@ export default function Home() {
                       </Button>
                     </div>
 
-                    {/* Sample commands — quiet, collapsed by default */}
-                    <details className="group">
-                      <summary className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/45 cursor-pointer hover:text-muted-foreground/65 transition-colors list-none flex items-center gap-1.5 select-none">
-                        <ChevronRight className="h-3 w-3 transition-transform group-open:rotate-90" />
-                        Sample commands
-                      </summary>
-                      <div className="flex flex-wrap gap-1.5 mt-3 pl-4">
-                        {SAMPLE_COMMANDS.map((cmd, i) => (
-                          <button
-                            key={i}
-                            onClick={() => setCommandText(cmd.label)}
-                            className={`text-[10px] font-mono px-2 py-1 border transition-colors cursor-pointer ${
-                              cmd.unsafe
-                                ? "border-destructive/20 bg-destructive/5 text-destructive/55 hover:bg-destructive/10"
-                                : "border-border/40 bg-secondary/40 text-muted-foreground/70 hover:bg-secondary/70 hover:text-foreground"
-                            }`}
-                          >
-                            {cmd.label}
-                          </button>
-                        ))}
-                      </div>
-                    </details>
+                    {/* Sample Commands + Judge Demo Guide */}
+                    <SampleCommandsPanel onSelectCommand={setCommandText} />
                   </div>
                 </div>
               </div>
