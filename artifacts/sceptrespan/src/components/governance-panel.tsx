@@ -77,7 +77,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
         <div className="absolute inset-0 bg-red-500/[0.02] pointer-events-none z-0" />
       )}
       {isReview && (
-        <div className="absolute inset-0 bg-amber-500/[0.02] pointer-events-none z-0" />
+        <div className="absolute inset-0 bg-amber-500/[0.05] pointer-events-none z-0" />
       )}
 
       {/* Header */}
@@ -95,7 +95,7 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
             isBlocked
               ? "bg-destructive/8"
               : isReview
-              ? "bg-amber-500/8"
+              ? "bg-amber-500/12"
               : "bg-emerald-500/8"
           }`}
         >
@@ -104,12 +104,12 @@ export default function GovernancePanel({ decision, command, isPending }: Govern
               isBlocked
                 ? "bg-destructive/15"
                 : isReview
-                ? "bg-amber-500/15"
+                ? "bg-amber-500/20"
                 : "bg-emerald-500/15"
             }`}
           >
             {isBlocked && <ShieldAlert className="h-4 w-4 text-destructive" />}
-            {isReview && <AlertTriangle className="h-4 w-4 text-amber-500" />}
+            {isReview && <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
             {isApproved && <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
           </div>
           <div className="flex-1 min-w-0">

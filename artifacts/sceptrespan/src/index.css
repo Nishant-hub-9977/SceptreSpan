@@ -152,6 +152,27 @@
   }
 }
 
+/* ── Blueprint grid overlay for hero ─────────────────────────────────────── */
+.hero-blueprint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image:
+    linear-gradient(to right, hsl(var(--foreground) / 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .hero-blueprint::before {
+  opacity: 0.055;
+  background-image:
+    linear-gradient(to right, hsl(var(--foreground) / 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.18) 1px, transparent 1px);
+}
+
 .dark .hero-grain::after {
   opacity: 0.045;
 }

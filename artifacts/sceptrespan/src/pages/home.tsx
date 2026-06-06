@@ -110,10 +110,10 @@ const PREF_KEY = "ss_parser_pref";
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function parserBadgeClass(mode: string) {
-  if (mode === "gemini") return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20";
-  if (mode === "azure") return "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20";
-  if (mode === "fallback") return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20";
-  return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20";
+  if (mode === "gemini") return "bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/25";
+  if (mode === "azure") return "bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/25";
+  if (mode === "fallback") return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25";
+  return "bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25";
 }
 
 function getActiveStageIndex(isPending: boolean, latestRun: RunData | null): number {
