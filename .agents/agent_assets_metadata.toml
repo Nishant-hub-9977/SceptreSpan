@@ -1,5 +1,46 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "xpwUl6H38SOGcM5Ocd9oR"
+uri = "file://artifacts/sceptrespan/public/images/robot-arm.png"
+type = "image"
+title = "robotic arm blueprint"
+
+[[generated]]
+id = "VH3HueXEzBlZ7oVxNdZj6"
+uri = "file://artifacts/sceptrespan/public/images/edge-network.png"
+type = "image"
+title = "edge network schematic"
+
+[[generated]]
+id = "QGm4ZU3zDuuBjuwohpR6E"
+uri = "file://artifacts/sceptrespan/public/images/governance-flow.png"
+type = "image"
+title = "governance flow diagram"
+
+[[generated]]
+id = "ljN_BDFv_ZKv-nWeuYVEG"
+uri = "file://artifacts/sceptrespan/public/images/security-device.png"
+type = "image"
+title = "security device blueprint"
+
+[[generated]]
+id = "1L3gB_J3dUr-l523zRJIK"
+uri = "file://artifacts/sceptrespan/public/images/system-architecture.png"
+type = "image"
+title = "system architecture blueprint"
+
+[[generated]]
+id = "_7lS-CUkgVbvcqAXNB603"
+uri = "file://artifacts/sceptrespan/public/images/execution-pipeline.png"
+type = "image"
+title = "execution pipeline blueprint"
+
+[[generated]]
+id = "k_sPeJgm9mq8KBOZjjtfk"
+uri = "file://artifacts/sceptrespan/public/images/microcontroller-board.png"
+type = "image"
+title = "microcontroller board blueprint"
 
 [[outputs]]
 id = "cEQRzidiX7U7K7omdfyqw"

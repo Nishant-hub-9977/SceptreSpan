@@ -1,4 +1,4 @@
-import { Shield, Cpu, Activity, Lock, Eye, Zap, Sun, Moon } from "lucide-react";
+import { Shield, Cpu, Activity, Lock, Eye, Zap, Sun, Moon, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
 import { motion } from "framer-motion";
@@ -158,6 +158,253 @@ export default function AuthGate({ onLogin, onGuest, isLoading }: Props) {
 
         </motion.div>
       </main>
+
+      {/* ── Divider ──────────────────────────────────────────────────────── */}
+      <div className="px-6 max-w-4xl mx-auto w-full">
+        <div className="border-t border-border/50" />
+      </div>
+
+      {/* ── Spec Sheet Technical Section ─────────────────────────────────── */}
+      <section className="px-6 py-14 max-w-4xl mx-auto w-full">
+        {/* Section header */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5 }}
+          className="mb-10"
+        >
+          <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] uppercase mb-2">
+            Technical Specifications
+          </p>
+          <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-[-0.02em] text-foreground">
+            SceptreSpan <span className="italic text-emerald-700 dark:text-emerald-400">Spec Sheet</span>
+          </h2>
+        </motion.div>
+
+        {/* Spec Sheet Grid — Two-column technical layout */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mb-8">
+          {/* Left: Specs Table */}
+          <motion.div
+            initial={{ opacity: 0, x: -12 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="md:col-span-4 rounded-xl border border-border/50 bg-card/70 p-5"
+          >
+            <div className="space-y-3">
+              {[
+                { label: "Platform", value: "Edge-Native" },
+                { label: "Devices", value: "6 Node Types" },
+                { label: "Parser", value: "Dual AI Engine" },
+                { label: "Governance", value: "6-Article Gate" },
+                { label: "Latency", value: "< 50ms" },
+                { label: "Audit", value: "Immutable Trail" },
+                { label: "Simulator", value: "Hardware-Twin" },
+                { label: "Security", value: "Token-Rotated" },
+              ].map((spec, i) => (
+                <div key={i} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
+                  <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase">{spec.label}</span>
+                  <span className="font-mono text-[11px] text-foreground tracking-wide font-medium">{spec.value}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right: Blueprint Image 1 */}
+          <motion.div
+            initial={{ opacity: 0, x: 12 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="md:col-span-8 relative rounded-xl border border-border/50 bg-card/70 overflow-hidden group"
+          >
+            <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+              <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+                Fig 1. Robotic Arm
+              </span>
+            </div>
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+              <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-emerald-700/20 dark:border-emerald-500/20">
+                Top View
+              </span>
+            </div>
+            <img
+              src="/images/robot-arm.png"
+              alt="Robotic arm blueprint"
+              className="w-full h-full object-cover opacity-90 dark:opacity-80 transition-opacity"
+              loading="lazy"
+            />
+            {/* Blueprint measurement ticks overlay */}
+            <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-between px-4">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-wider">0mm</span>
+              <span className="font-mono text-[9px] text-muted-foreground tracking-wider">1200mm</span>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Second Row — Edge Network + Governance */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="relative rounded-xl border border-border/50 bg-card/70 overflow-hidden"
+          >
+            <div className="absolute top-3 left-3 z-10">
+              <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+                Fig 2. Edge Network Topology
+              </span>
+            </div>
+            <img
+              src="/images/edge-network.png"
+              alt="Edge network topology"
+              className="w-full h-64 object-cover opacity-90 dark:opacity-80"
+              loading="lazy"
+            />
+            <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-center">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-wider">6 Nodes · Mesh-Connected</span>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="relative rounded-xl border border-border/50 bg-card/70 overflow-hidden"
+          >
+            <div className="absolute top-3 left-3 z-10">
+              <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+                Fig 3. Governance Flow
+              </span>
+            </div>
+            <img
+              src="/images/governance-flow.png"
+              alt="Governance flow diagram"
+              className="w-full h-64 object-cover opacity-90 dark:opacity-80"
+              loading="lazy"
+            />
+            <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-center">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-wider">6-Article Validation Gate</span>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Third Row — Security Device Full Width */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="relative rounded-xl border border-border/50 bg-card/70 overflow-hidden"
+        >
+          <div className="absolute top-3 left-3 z-10">
+            <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+              Fig 4. Security Device Assembly
+            </span>
+          </div>
+          <div className="absolute top-3 right-3 z-10">
+            <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-emerald-700/20 dark:border-emerald-500/20">
+              Side View
+            </span>
+          </div>
+          <img
+            src="/images/security-device.png"
+            alt="Security device blueprint"
+            className="w-full h-72 object-cover opacity-90 dark:opacity-80"
+            loading="lazy"
+          />
+          <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-between px-4">
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Sensor Array</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Camera Module</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Mounting Bracket</span>
+          </div>
+        </motion.div>
+
+        {/* Fourth Row — System Architecture + Microcontroller */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="relative rounded-xl border border-border/50 bg-card/70 overflow-hidden"
+          >
+            <div className="absolute top-3 left-3 z-10">
+              <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+                Fig 5. System Architecture
+              </span>
+            </div>
+            <img
+              src="/images/system-architecture.png"
+              alt="System architecture blueprint"
+              className="w-full h-64 object-cover opacity-90 dark:opacity-80"
+              loading="lazy"
+            />
+            <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-center">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Gateway · Nodes · Mesh Topology</span>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="relative rounded-xl border border-border/50 bg-card/70 overflow-hidden"
+          >
+            <div className="absolute top-3 left-3 z-10">
+              <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+                Fig 6. Microcontroller Board
+              </span>
+            </div>
+            <img
+              src="/images/microcontroller-board.png"
+              alt="Microcontroller board blueprint"
+              className="w-full h-64 object-cover opacity-90 dark:opacity-80"
+              loading="lazy"
+            />
+            <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-center">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Processor · Sensors · I/O Pins</span>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Fifth Row — Execution Pipeline Full Width */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="relative rounded-xl border border-border/50 bg-card/70 overflow-hidden mt-6"
+        >
+          <div className="absolute top-3 left-3 z-10">
+            <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-border/30">
+              Fig 7. Execution Pipeline
+            </span>
+          </div>
+          <div className="absolute top-3 right-3 z-10">
+            <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 tracking-[0.12em] uppercase bg-background/80 backdrop-blur-sm px-2 py-1 rounded border border-emerald-700/20 dark:border-emerald-500/20">
+              Flow Diagram
+            </span>
+          </div>
+          <img
+            src="/images/execution-pipeline.png"
+            alt="Execution pipeline blueprint"
+            className="w-full h-64 object-cover opacity-90 dark:opacity-80"
+            loading="lazy"
+          />
+          <div className="absolute bottom-0 left-0 right-0 h-6 bg-background/60 backdrop-blur-sm border-t border-border/30 flex items-center justify-between px-4">
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Parse</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Govern</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Simulate</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Execute</span>
+            <span className="font-mono text-[9px] text-muted-foreground tracking-wider">Audit</span>
+          </div>
+        </motion.div>
+      </section>
 
       {/* ── Divider ──────────────────────────────────────────────────────── */}
       <div className="px-6 max-w-4xl mx-auto w-full">
