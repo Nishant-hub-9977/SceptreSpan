@@ -152,29 +152,81 @@
   }
 }
 
-/* ── Blueprint grid overlay for hero ─────────────────────────────────────── */
+/* ── Spec-sheet background layers for hero ───────────────────────────────── */
+
+/* Layer 1: fine grid + faint diagonal traces */
 .hero-blueprint::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.04;
+  opacity: 0.07;
   background-image:
-    linear-gradient(to right, hsl(var(--foreground) / 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--foreground) / 0.12) 1px, transparent 1px);
-  background-size: 48px 48px;
+    /* Fine grid */
+    linear-gradient(to right, hsl(var(--foreground) / 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.14) 1px, transparent 1px),
+    /* Subtle diagonal trace */
+    linear-gradient(135deg, transparent 48%, hsl(var(--foreground) / 0.07) 49%, hsl(var(--foreground) / 0.07) 51%, transparent 52%),
+    /* Subtle counter-diagonal trace */
+    linear-gradient(225deg, transparent 48%, hsl(var(--foreground) / 0.07) 49%, hsl(var(--foreground) / 0.07) 51%, transparent 52%),
+    /* Small node dots */
+    radial-gradient(circle at 20% 25%, hsl(var(--foreground) / 0.14) 0px, transparent 2px),
+    radial-gradient(circle at 80% 75%, hsl(var(--foreground) / 0.14) 0px, transparent 2px),
+    radial-gradient(circle at 50% 80%, hsl(var(--foreground) / 0.14) 0px, transparent 2px);
+  background-size:
+    48px 48px,
+    48px 48px,
+    144px 144px,
+    144px 144px,
+    144px 144px,
+    144px 144px,
+    144px 144px;
+}
+
+/* Layer 2: concentric schematic circles */
+.hero-blueprint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.05;
+  background-image:
+    /* Large faint circle */
+    radial-gradient(circle at 50% 50%, transparent 58%, hsl(var(--foreground) / 0.10) 59%, transparent 60%),
+    /* Medium circle */
+    radial-gradient(circle at 50% 50%, transparent 38%, hsl(var(--foreground) / 0.10) 39%, transparent 40%),
+    /* Small inner circle */
+    radial-gradient(circle at 50% 50%, transparent 18%, hsl(var(--foreground) / 0.10) 19%, transparent 20%),
+    /* Horizontal measurement line */
+    linear-gradient(to right, transparent 25%, hsl(var(--foreground) / 0.07) 25%, hsl(var(--foreground) / 0.07) 26%, transparent 26%, transparent 74%, hsl(var(--foreground) / 0.07) 74%, hsl(var(--foreground) / 0.07) 75%, transparent 75%);
+  background-size: 100% 100%;
 }
 
 .dark .hero-blueprint::before {
-  opacity: 0.055;
+  opacity: 0.09;
   background-image:
     linear-gradient(to right, hsl(var(--foreground) / 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--foreground) / 0.18) 1px, transparent 1px);
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.18) 1px, transparent 1px),
+    linear-gradient(135deg, transparent 48%, hsl(var(--foreground) / 0.10) 49%, hsl(var(--foreground) / 0.10) 51%, transparent 52%),
+    linear-gradient(225deg, transparent 48%, hsl(var(--foreground) / 0.10) 49%, hsl(var(--foreground) / 0.10) 51%, transparent 52%),
+    radial-gradient(circle at 20% 25%, hsl(var(--foreground) / 0.18) 0px, transparent 2px),
+    radial-gradient(circle at 80% 75%, hsl(var(--foreground) / 0.18) 0px, transparent 2px),
+    radial-gradient(circle at 50% 80%, hsl(var(--foreground) / 0.18) 0px, transparent 2px);
+}
+
+.dark .hero-blueprint::after {
+  opacity: 0.07;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 58%, hsl(var(--foreground) / 0.14) 59%, transparent 60%),
+    radial-gradient(circle at 50% 50%, transparent 38%, hsl(var(--foreground) / 0.14) 39%, transparent 40%),
+    radial-gradient(circle at 50% 50%, transparent 18%, hsl(var(--foreground) / 0.14) 19%, transparent 20%),
+    linear-gradient(to right, transparent 25%, hsl(var(--foreground) / 0.08) 25%, hsl(var(--foreground) / 0.08) 26%, transparent 26%, transparent 74%, hsl(var(--foreground) / 0.08) 74%, hsl(var(--foreground) / 0.08) 75%, transparent 75%);
 }
 
 .dark .hero-grain::after {
-  opacity: 0.045;
+  opacity: 0.04;
 }
 
 /* ── Cinematic section backgrounds ─────────────────────────────────────────── */

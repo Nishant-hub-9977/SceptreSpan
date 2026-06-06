@@ -1,0 +1,65 @@
+FINAL LITE PROMPT — MINIMAL LANDING HERO SPEC-SHEET BACKGROUND
+
+I am attaching reference images only as visual moodboard direction.
+
+Do not copy any layout, text, logos, robot diagrams, colors, or exact composition from the references. Use them only to understand the desired quality level: premium robotics spec-sheet, blueprint grid, thin schematic linework, technical product manual discipline.
+
+You are working inside the existing SceptreSpan project.
+
+Goal:
+Add a subtle premium industrial / robotics / governed-command background only to the landing page hero area.
+
+Keep this extremely lightweight and credit-efficient.
+
+Scope:
+Only inspect and edit the landing page component and the main CSS/theme file if needed.
+
+Do not touch:
+
+* backend
+* parser logic
+* governance logic
+* simulator logic
+* audit logic
+* auth/demo sandbox logic
+* README/docs
+* package.json
+* dependencies
+* routing
+
+Design requirements:
+
+1. Keep current SceptreSpan identity.
+2. Preserve ivory background, graphite text, deep green accents.
+3. Add only subtle decorative background elements:
+
+   * faint blueprint grid
+   * thin schematic lines
+   * small nodes
+   * abstract command-routing traces
+   * minimal measurement ticks
+4. Use CSS gradients, pseudo-elements, or lightweight inline SVG only.
+5. Do not add image assets unless already available in the project.
+6. Do not create fake UI, fake text, dashboards, logos, or heavy illustrations.
+7. Hero headline and CTA must remain fully readable.
+8. Background opacity should be very low and premium, not loud.
+9. In dark mode, make the same background barely visible with soft green/ivory linework.
+10. Check mobile width so the background does not break layout.
+
+Suggested implementation:
+Add one reusable class such as `hero-specsheet-bg` to the hero wrapper, then define subtle layered backgrounds in CSS using radial gradients, linear gradients, and pseudo-elements.
+
+Run only:
+
+* frontend typecheck
+* frontend build
+
+Deliverable:
+Short report only:
+
+* files changed
+* background approach used
+* light mode status
+* dark mode status
+* mobile status
+* build/typecheck result
